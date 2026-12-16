@@ -111,4 +111,5 @@ All of AsoPay's code was written during the Zura Hackathon (7–20 December 2026
 - [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) for ticket QR codes
 - [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0) for scanning QR codes with the camera
 - [Fraunces](https://fonts.google.com/specimen/Fraunces) and [Inter](https://fonts.google.com/specimen/Inter) from Google Fonts (OFL)
+- Landing page photos from Wikimedia Commons, cropped: Alexander Sarlay (CC BY-SA 3.0); Lyndadelz, Jamie Tubers, Kambai Akau, Daniel Anya and Pictureperfect photography (CC BY-SA 4.0)
 - Claude (Anthropic) was used as an AI coding assistant

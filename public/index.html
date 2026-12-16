@@ -5,132 +5,151 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AsoPay · Collect aso-ebi money without the wahala</title>
 <meta name="description" content="One link for your aso-ebi. Guests pick a package, pay, and get a pickup code. You see who paid, who owes and who has collected.">
-<meta name="theme-color" content="#0f6b4f">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta property="og:title" content="AsoPay · Collect aso-ebi money without the wahala">
 <meta property="og:description" content="Guests pick, pay and get a pickup code. You see who paid, who owes and who has collected.">
 <meta property="og:image" content="/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="/img/shop.jpg">
 <link rel="stylesheet" href="/app.css">
 <style>
-nav{display:flex;align-items:center;justify-content:space-between;height:72px}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:22px;text-decoration:none}
-.logo img{width:36px;height:36px;border-radius:11px}
-nav .links{display:flex;gap:8px}
-.hero{display:grid;gap:40px;align-items:center;padding:28px 0 60px}
-@media (min-width:980px){.hero{grid-template-columns:1.05fr .95fr;padding:40px 0 90px}}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--b-soft);color:#6b4b00;font-weight:700;font-size:13px}
-h1.big{font-family:var(--display);font-weight:800;font-size:clamp(42px,6.2vw,74px);line-height:.98;letter-spacing:-.03em;margin:18px 0 18px}
-h1.big em{font-style:italic;color:var(--a)}
-.lead{font-size:18.5px;color:var(--ink-2);max-width:520px}
-.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
-.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--ink-3);font-size:13.5px;font-weight:600}
-.trust span::before{content:"✓ ";color:var(--ok)}
-/* visual */
-.vis{position:relative;height:560px;max-width:520px;margin:0 auto;width:100%}
-.phone{position:absolute;left:50%;top:0;transform:translateX(-50%) rotate(-2deg);width:290px;height:560px;border-radius:42px;background:#111;padding:9px;box-shadow:0 40px 80px -30px rgba(0,0,0,.45)}
-.screen{width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--bg);position:relative}
-.sc-cover{height:200px;background-size:cover;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:#fff}
-.sc-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.7))}
-.sc-cover *{position:relative;z-index:1}
-.sc-cover small{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
-.sc-cover b{font-family:var(--display);font-size:24px;line-height:1}
-.sc-body{margin-top:-18px;position:relative;background:#fff;border-radius:22px 22px 0 0;padding:14px}
-.sc-pk{display:flex;align-items:center;gap:9px;padding:9px;border:1.5px solid var(--line);border-radius:14px;margin-bottom:7px;font-size:12px}
-.sc-pk.on{border-color:var(--a);background:var(--a-soft)}
-.sc-pk i{width:34px;height:34px;border-radius:10px;background-size:cover;flex:none}
-.sc-pk span{flex:1}
-.sc-pk b{display:block;font-size:12.5px}
-.sc-pk em{font-style:normal;font-family:var(--display);font-weight:700;color:var(--a-deep)}
-.sc-pay{position:absolute;left:10px;right:10px;bottom:10px;background:var(--ink);color:#fff;border-radius:16px;padding:9px 9px 9px 14px;display:flex;align-items:center;justify-content:space-between;font-family:var(--display);font-weight:700}
-.sc-pay span{background:var(--b);color:var(--b-ink);font-family:var(--body);font-size:12px;padding:8px 12px;border-radius:11px}
-.float{position:absolute;background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 24px 50px -20px rgba(0,0,0,.35);border:1px solid var(--line)}
-.f1{right:-6px;top:70px;width:230px;transform:rotate(2deg)}
-.f1 small{font-size:11.5px;color:var(--ink-3);font-weight:600}
-.f1 b{display:block;font-family:var(--display);font-size:28px;font-weight:800;color:var(--a-deep)}
-.f1 .p{height:8px;border-radius:9px;background:var(--bg-2);margin-top:8px;overflow:hidden}.f1 .p i{display:block;width:72%;height:100%;background:var(--b)}
-.f2{left:-10px;bottom:120px;display:flex;align-items:center;gap:10px;font-size:13.5px;transform:rotate(-2deg)}
-.f2 .av{width:36px;height:36px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;font-weight:700}
-.f3{right:10px;bottom:30px;font-size:13px;display:flex;gap:10px;align-items:center}
-.f3 .c{font-family:var(--display);font-weight:800;letter-spacing:.12em;font-size:18px}
-@media (max-width:560px){.f1{right:-10px;width:200px}.f2{left:-6px}.vis{height:540px}}
+:root{--bg:#fff;--bg-2:#f5f5f3;--line:#ebebe8;--ink:#111;--ink-2:#555;--ink-3:#8c8c88;--display:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+body{background:#fff}
+.btn{border-radius:99px}
+.btn.big{border-radius:99px;padding:15px 24px;font-size:15.5px}
+/* nav */
+nav{position:absolute;left:0;right:0;top:0;z-index:5}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;max-width:1280px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:18px;letter-spacing:-.02em;text-decoration:none}
+.logo img{width:30px;height:30px;border-radius:9px}
+nav .links{display:flex;gap:4px;align-items:center}
+nav .links a{font-size:14px}
+/* hero */
+.hero{position:relative;height:100svh;min-height:760px;max-height:1040px;overflow:hidden}
+.copy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,90vw);text-align:center;z-index:2}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;color:var(--ink-2);padding:6px 12px;border-radius:99px;background:var(--bg-2)}
+h1{text-wrap:balance;font-weight:600;font-size:clamp(38px,5.4vw,66px);line-height:1.02;letter-spacing:-.045em;margin:18px 0 16px}
+.lead{font-size:16px;color:var(--ink-3);max-width:400px;margin:0 auto;line-height:1.5}
+.cta{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+/* orbit */
+.ring{position:absolute;left:50%;top:50%;width:0;height:0;perspective:1100px;z-index:1}
+.oc{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform,opacity;opacity:0}
+.face{position:relative;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 22px 40px -20px rgba(0,0,0,.38)}
+.face img{width:100%;height:100%;object-fit:cover}
+.cap{display:block;text-align:center;font-size:11.5px;font-weight:500;color:#5c5c58;margin-top:9px;white-space:nowrap}
+.f-dark{background:#141414;color:#fff;padding:12px 13px;display:flex;flex-direction:column}
+.f-dark small{font-size:9.5px;color:#9a9a94;letter-spacing:.02em}
+.f-dark b{font-size:22px;font-weight:600;letter-spacing:-.03em;margin-top:2px}
+.f-dark .bars{display:flex;align-items:flex-end;gap:4px;flex:1;margin-top:8px}
+.f-dark .bars i{flex:1;background:#2c2c2a;border-radius:2px}
+.f-dark .bars i.on{background:#d4a017}
+.f-ticket{padding:11px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.f-ticket small{font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#8c8c88;font-weight:600;align-self:flex-start}
+.f-ticket svg{width:78px;height:78px}
+.f-ticket b{font-size:15px;letter-spacing:.16em;font-weight:700}
+.f-wa{background:#dff2e3;padding:12px;display:flex;flex-direction:column;justify-content:flex-end}
+.f-wa .bub{background:#fff;border-radius:9px 9px 9px 2px;padding:8px 9px;font-size:9.5px;line-height:1.35;color:#222;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.f-wa .bub u{color:#0b7d4f;text-decoration:none;font-weight:600}
+.f-wa .bub em{display:block;text-align:right;font-style:normal;font-size:8px;color:#8c8c88;margin-top:3px}
+.f-rcpt{padding:12px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.f-rcpt i{width:26px;height:26px;border-radius:50%;background:#17804f;display:grid;place-items:center;margin-bottom:4px}
+.f-rcpt small{font-size:8.5px;color:#8c8c88}
+.f-rcpt b{font-size:16px;letter-spacing:-.02em}
+.f-rcpt .ln{width:70%;height:4px;border-radius:3px;background:#eee;margin-top:4px}
+.f-yards{background:#ec6a22;color:#fff;padding:12px;display:flex;flex-direction:column}
+.f-yards b{font-size:40px;font-weight:600;letter-spacing:-.05em;line-height:1}
+.f-yards small{font-size:10px;opacity:.9}
+.f-yards ul{list-style:none;margin-top:auto;font-size:9px;display:grid;gap:3px}
+.f-yards li{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.3);padding-top:3px}
+.f-guests{padding:10px;display:grid;gap:7px;align-content:start}
+.f-guests div{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:600}
+.f-guests div i{width:18px;height:18px;border-radius:50%;background:#f0ece2;font-style:normal;font-size:7.5px;display:grid;place-items:center;color:#6b5a3c;flex:none}
+.f-guests div span{flex:1}
+.f-guests div em{font-style:normal;font-size:8px;padding:2px 6px;border-radius:99px;background:#e2f4ea;color:#17804f}
+.f-guests div em.o{background:#fdf0d6;color:#9a5b00}
 /* sections */
-section.band{padding:70px 0}
-.h2{font-family:var(--display);font-weight:800;font-size:clamp(30px,4vw,46px);letter-spacing:-.02em;line-height:1.05;max-width:720px}
-.sub{color:var(--ink-2);font-size:17px;margin-top:10px;max-width:620px}
-.pains{display:grid;gap:14px;margin-top:30px}
+section.band{padding:110px 0}
+.band .wrap{max-width:1180px}
+.h2{font-weight:600;font-size:clamp(30px,4vw,48px);letter-spacing:-.04em;line-height:1.05;max-width:640px}
+.sub{color:var(--ink-3);font-size:16px;margin-top:12px;max-width:520px}
+.pains{display:grid;gap:12px;margin-top:40px}
 @media (min-width:800px){.pains{grid-template-columns:repeat(4,1fr)}}
-.pain{padding:20px;border-radius:22px;background:#fff;border:1px solid var(--line)}
-.pain q{display:block;font-family:var(--display);font-size:19px;font-weight:600;line-height:1.2;margin-bottom:10px}
-.pain p{color:var(--ink-2);font-size:14.5px}
-.pain p b{color:var(--a-deep)}
-.how{display:grid;gap:14px;margin-top:30px}
+.pain{padding:22px;border-radius:14px;background:var(--bg-2);min-height:190px;display:flex;flex-direction:column}
+.pain q{display:block;font-size:19px;font-weight:600;letter-spacing:-.025em;line-height:1.2;quotes:"“" "”"}
+.pain p{color:var(--ink-3);font-size:14px;margin-top:auto;padding-top:18px}
+.pain p b{color:var(--ink);font-weight:600}
+.how{display:grid;gap:22px;margin-top:40px}
 @media (min-width:800px){.how{grid-template-columns:repeat(3,1fr)}}
-.how div{padding:22px;border-radius:22px;background:var(--a);color:var(--a-ink)}
-.how div:nth-child(2){background:var(--b);color:var(--b-ink)}
-.how div:nth-child(3){background:var(--ink);color:#fff}
-.how span{font-family:var(--display);font-size:44px;font-weight:800;opacity:.55;line-height:1}
-.how b{display:block;font-family:var(--display);font-size:22px;margin:10px 0 6px}
-.how p{opacity:.88;font-size:14.5px}
+.how img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--bg-2)}
+.how small{display:block;color:var(--ink-3);font-size:12.5px;font-weight:600;margin:16px 0 4px}
+.how b{display:block;font-size:19px;font-weight:600;letter-spacing:-.025em}
+.how p{color:var(--ink-3);font-size:14.5px;margin-top:6px}
 /* create */
-.create{display:grid;gap:28px;align-items:start}
+.create{display:grid;gap:32px;align-items:start}
 @media (min-width:980px){.create{grid-template-columns:.8fr 1.2fr}}
-.wiz{padding:22px}
+.wiz{padding:24px;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 30px 60px -40px rgba(0,0,0,.3)}
+.card{border-radius:16px}
 .dots{display:flex;gap:6px;margin-bottom:18px}
-.dots i{flex:1;height:5px;border-radius:9px;background:var(--bg-2)}
-.dots i.on{background:var(--a)}
-.wiz h3{font-family:var(--display);font-size:24px;font-weight:700;margin-bottom:14px}
+.dots i{flex:1;height:4px;border-radius:9px;background:var(--bg-2)}
+.dots i.on{background:var(--ink)}
+.wiz h3{font-size:22px;font-weight:600;letter-spacing:-.03em;margin-bottom:14px}
 .stepw{display:none;gap:14px}
 .stepw.on{display:grid}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .swatch{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:600}
 .swatch.on{border-color:var(--ink)}
 .swatch i{width:26px;height:26px;border-radius:50%;flex:none}
-.prev{height:150px;border-radius:20px;background-size:cover;background-position:center;position:relative;display:flex;align-items:flex-end;padding:14px;color:#fff;overflow:hidden}
+.prev{height:150px;border-radius:12px;background-size:cover;background-position:center;position:relative;display:flex;align-items:flex-end;padding:14px;color:#fff;overflow:hidden}
 .prev::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.65))}
-.prev b{position:relative;z-index:1;font-family:var(--display);font-size:22px}
+.prev b{position:relative;z-index:1;font-size:21px;font-weight:600;letter-spacing:-.03em}
 .pkrow{display:grid;grid-template-columns:1.6fr 1fr .7fr auto;gap:8px;align-items:end}
 .pkrow .x{width:40px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink-3)}
 .nav2{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
-footer{padding:40px 0 60px;color:var(--ink-3);font-size:13.5px;border-top:1px solid var(--line)}
+.demo{padding:22px;margin-top:26px;background:var(--bg-2);border-radius:14px}
+.demo b{font-size:18px;font-weight:600;letter-spacing:-.02em}
+footer{padding:36px 0 56px;color:var(--ink-3);font-size:13px;border-top:1px solid var(--line)}
+footer .wrap{max-width:1180px}
+footer p+p{margin-top:8px;font-size:11.5px}
 .linkbox{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:13.5px;word-break:break-all}
 .linkbox code{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
 .warnbox{padding:12px 14px;border-radius:14px;background:var(--warn-bg);color:#7a4a00;font-size:13.5px}
+@media (max-width:640px){
+  .hero{min-height:900px}
+  nav .links .ghost{display:none}
+  section.band{padding:80px 0}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <nav><a class="logo" href="/"><img src="/icon.svg" alt="">AsoPay</a>
-    <div class="links"><a class="btn ghost" href="#demo" id="demoNav">See demo</a><a class="btn dark" href="#create">Start</a></div></nav>
+<nav><div class="wrap"><a class="logo" href="/"><img src="/icon.svg" alt="">AsoPay</a>
+  <div class="links"><a class="btn ghost" href="#demo">Live demo</a><a class="btn dark" href="#create">Create a link</a></div></div></nav>
 
-  <div class="hero">
-    <div>
-      <span class="eyebrow">For aso-ebi organisers</span>
-      <h1 class="big">Collect aso-ebi money <em>without the wahala.</em></h1>
-      <p class="lead">One link for your guests. They pick a package, pay, and get a pickup code. You see who paid, who owes and who has collected, without a single screenshot.</p>
-      <div class="cta"><a class="btn pri big" href="#create">Create your aso-ebi link</a><a class="btn big" href="#demo" id="demoCta">See a live demo</a></div>
-      <div class="trust"><span>Free to set up</span><span>Paystack or bank transfer</span><span>Works on any phone</span></div>
-    </div>
-    <div class="vis" aria-hidden="true">
-      <div class="phone"><div class="screen">
-        <div class="sc-cover" id="scCover"><small>Aso-ebi for</small><b>Tola &amp; Dami's Wedding</b></div>
-        <div class="sc-body">
-          <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:8px"><b style="color:var(--ink)">26 guests have paid</b> · Bisi A. paid 2m ago</div>
-          <div class="sc-pk"><i class="sw"></i><span><b>Fabric only</b>5 yards</span><em>₦25,000</em></div>
-          <div class="sc-pk on"><i class="sw"></i><span><b>Fabric + Gele</b>5 yards + gele</span><em>₦40,000</em></div>
-          <div class="sc-pk"><i class="sw"></i><span><b>Fila for men</b>Matching cap</span><em>₦8,000</em></div>
-        </div>
-        <div class="sc-pay">₦40,000 <span>Pay now</span></div>
-      </div></div>
-      <div class="float f1"><small>Money collected</small><b class="num">₦1,240,000</b><div class="p"><i></i></div><small>26 of 38 guests paid</small></div>
-      <div class="float f2"><span class="av">BA</span><span><b>Bisi A. just paid</b><br><span class="muted">₦40,000 · Fabric + Gele</span></span></div>
-      <div class="float f3"><span class="muted">Pickup code</span><span class="c">K7M2QX</span><span class="badge s-paid">Paid</span></div>
-    </div>
+<header class="hero" id="hero">
+  <div class="ring" id="ring" aria-hidden="true">
+    <div class="oc" data-w="150" data-h="150"><div class="face"><img src="/img/shop.jpg" alt=""></div><span class="cap">Pick your fabric</span></div>
+    <div class="oc" data-w="122" data-h="150"><div class="face f-ticket"><small>Ticket</small><svg id="qr" viewBox="0 0 25 25" shape-rendering="crispEdges"></svg><b>K7M2QX</b></div><span class="cap">Pickup code</span></div>
+    <div class="oc" data-w="112" data-h="138"><div class="face"><img src="/img/gele3.jpg" alt=""></div><span class="cap">Fabric + Gele</span></div>
+    <div class="oc" data-w="196" data-h="128"><div class="face f-dark"><small>Money collected</small><b>₦1,240,000</b><div class="bars" id="bars"></div></div><span class="cap">Live collection</span></div>
+    <div class="oc" data-w="132" data-h="120"><div class="face"><img src="/img/fab1.jpg" alt=""></div><span class="cap">5 yards each</span></div>
+    <div class="oc" data-w="168" data-h="122"><div class="face f-wa"><div class="bub">Hi Bisi, your aso-ebi balance is ₦15,000. Pay here: <u>asopay/o/K7M2</u><em>9:41 ✓✓</em></div></div><span class="cap">WhatsApp reminders</span></div>
+    <div class="oc" data-w="164" data-h="132"><div class="face"><img src="/img/sew1.jpg" alt=""></div><span class="cap">Straight to the tailor</span></div>
+    <div class="oc" data-w="104" data-h="134"><div class="face f-rcpt"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></i><small>Transfer successful</small><b>₦25,000</b><span class="ln"></span><span class="ln" style="width:50%"></span></div><span class="cap">Transfer proof</span></div>
+    <div class="oc" data-w="124" data-h="146"><div class="face f-yards"><b>115</b><small>yards to buy</small><ul><li><span>Fabric only</span><span>4</span></li><li><span>Fabric + Gele</span><span>19</span></li><li><span>Fila</span><span>8</span></li></ul></div><span class="cap">Count for your vendor</span></div>
+    <div class="oc" data-w="154" data-h="124"><div class="face"><img src="/img/smile.jpg" alt=""></div><span class="cap">Your fabric vendor</span></div>
+    <div class="oc" data-w="150" data-h="140"><div class="face f-guests"><div><i>AN</i><span>Amaka N.</span><em>Paid</em></div><div><i>GO</i><span>Grace O.</span><em class="o">Owes ₦8k</em></div><div><i>KO</i><span>Kunle O.</span><em>Paid</em></div><div><i>TS</i><span>Toyin S.</span><em>Paid</em></div><div><i>BA</i><span>Bisi A.</span><em class="o">Owes ₦15k</em></div></div><span class="cap">Who has paid</span></div>
+    <div class="oc" data-w="176" data-h="136"><div class="face"><img src="/img/esan.jpg" alt=""></div><span class="cap">The big day</span></div>
   </div>
-</div>
+  <div class="copy" id="copy">
+    <span class="pill">For aso-ebi organisers</span>
+    <h1>Collect aso-ebi money without the wahala</h1>
+    <p class="lead">One link for your guests. They pick, pay and get a pickup code. You see who paid, who owes and who has collected.</p>
+    <div class="cta"><a class="btn dark big" href="#create">Create your aso-ebi link</a><a class="btn big" href="#demo">See the live demo</a></div>
+  </div>
+</header>
 
-<section class="band" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+<section class="band" style="background:#fff;border-top:1px solid var(--line)">
   <div class="wrap">
     <h2 class="h2">Every aso-ebi organiser knows this stress.</h2>
     <div class="pains">
@@ -142,13 +161,13 @@ footer{padding:40px 0 60px;color:var(--ink-3);font-size:13.5px;border-top:1px so
   </div>
 </section>
 
-<section class="band">
+<section class="band" style="padding-top:0">
   <div class="wrap">
     <h2 class="h2">Three steps. No spreadsheet.</h2>
     <div class="how">
-      <div><span>1</span><b>Create your link</b><p>Add the fabric photo, packages and prices, and how guests should pay.</p></div>
-      <div><span>2</span><b>Share on WhatsApp</b><p>Guests pick, pay and get a ticket with a pickup code. Remind anyone owing in one tap.</p></div>
-      <div><span>3</span><b>Hand out fabric</b><p>Scan the code at pickup. Paid? Hand it over. Already collected? You'll know.</p></div>
+      <div><img src="/img/fab1.jpg" alt="Folded ankara fabric" loading="lazy"><small>01</small><b>Create your link</b><p>Add the fabric photo, packages and prices, and how guests should pay.</p></div>
+      <div><img src="/img/esan.jpg" alt="Guests at a traditional wedding" loading="lazy"><small>02</small><b>Share on WhatsApp</b><p>Guests pick, pay and get a ticket with a pickup code. Remind anyone owing in one tap.</p></div>
+      <div><img src="/img/smile.jpg" alt="A fabric vendor with stacks of ankara" loading="lazy"><small>03</small><b>Hand out fabric</b><p>Scan the code at pickup. Paid? Hand it over. Already collected? You'll know.</p></div>
     </div>
   </div>
 </section>
@@ -158,10 +177,10 @@ footer{padding:40px 0 60px;color:var(--ink-3);font-size:13.5px;border-top:1px so
     <div>
       <h2 class="h2">Create your aso-ebi link</h2>
       <p class="sub">Takes about two minutes. You get a guest link to share and a private organiser link to manage everything.</p>
-      <div id="demo" class="card" style="padding:20px;margin-top:24px">
-        <b class="display" style="font-size:20px">Just looking? Try the demo.</b>
+      <div id="demo" class="demo" style="background:#fff">
+        <b>Just looking? Try the demo.</b>
         <p class="muted" style="margin:6px 0 14px">A wedding with 38 guests, some paid, some owing, some waiting for confirmation.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="/e/tola-and-dami" target="_blank" rel="noopener">Guest page</a><a class="btn" id="demoAdmin" href="/a/tola-and-dami#k=demo-2026" target="_blank" rel="noopener">Organiser dashboard</a></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn dark" href="/e/tola-and-dami" target="_blank" rel="noopener">Guest page</a><a class="btn" id="demoAdmin" href="/a/tola-and-dami#k=demo-2026" target="_blank" rel="noopener">Organiser dashboard</a></div>
       </div>
     </div>
     <form class="card wiz" id="wiz" novalidate>
@@ -195,24 +214,132 @@ footer{padding:40px 0 60px;color:var(--ink-3);font-size:13.5px;border-top:1px so
         <div class="row2"><label class="field"><span>Your name</span><input class="input" name="oname" placeholder="Guests will see this"></label>
         <label class="field"><span>Your WhatsApp</span><input class="input" name="ophone" type="tel" inputmode="tel" placeholder="0803 000 0000"></label></div>
       </div>
-      <div class="nav2"><button type="button" class="btn" id="back" style="visibility:hidden">Back</button><button type="button" class="btn pri" id="next">Next</button></div>
+      <div class="nav2"><button type="button" class="btn" id="back" style="visibility:hidden">Back</button><button type="button" class="btn dark" id="next">Next</button></div>
     </form>
   </div>
 </section>
 
-<footer><div class="wrap">AsoPay · built for Zura Hack: Beta Edition · Payments by Paystack</div></footer>
+<footer><div class="wrap">
+  <p>AsoPay · built for Zura Hack: Beta Edition · Payments by Paystack</p>
+  <p>Photos from Wikimedia Commons: Alexander Sarlay (CC BY-SA 3.0), Lyndadelz, Jamie Tubers, Kambai Akau, Daniel Anya, Pictureperfect photography (CC BY-SA 4.0). Cropped.</p>
+</div></footer>
 
 <script type="module">
-import { $, $$, esc, naira, api, toast, applyTheme, fabricURL, shrinkImage, sheet, closeSheet, waLink } from '/common.js';
+import { $, $$, esc, api, toast, applyTheme, fabricURL, shrinkImage, sheet, waLink } from '/common.js';
 
+// ---------- hero orbit ----------
+// a decorative QR-like pattern for the ticket card
+(function qr() {
+  let s = 7, cells = '';
+  const R = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const finder = (x, y) => `<path d="M${x} ${y}h7v7h-7z M${x + 1} ${y + 1}v5h5v-5z" fill-rule="evenodd"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3"/>`;
+  for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) {
+    if ((x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16)) continue;
+    if (R() > 0.52) cells += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  }
+  $('#qr').innerHTML = `<g fill="#111">${finder(0, 0)}${finder(18, 0)}${finder(0, 18)}${cells}</g>`;
+})();
+$('#bars').innerHTML = [30, 42, 38, 55, 48, 66, 60, 74, 70, 88].map((h, i) => `<i class="${i > 6 ? 'on' : ''}" style="height:${h}%"></i>`).join('');
+
+const hero = $('#hero'), copy = $('#copy');
+const all = $$('.oc').map((el) => {
+  const w = +el.dataset.w, h = +el.dataset.h;
+  el.style.width = w + 'px';
+  el.querySelector('.face').style.height = h + 'px';
+  return { el, w, h };
+});
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cards = [], RX, RY, K, box, cy, H, navL, navR, arc = [], L = 1;
+// cumulative length around the ellipse, so cards sit evenly spaced along it
+function buildArc() {
+  const n = 720; arc = [0]; L = 0;
+  let px = RX, py = 0;
+  for (let i = 1; i <= n; i++) {
+    const th = (i / n) * Math.PI * 2, x = Math.cos(th) * RX, y = Math.sin(th) * RY;
+    L += Math.hypot(x - px, y - py); arc.push(L); px = x; py = y;
+  }
+}
+function thetaAt(f) {
+  const target = (((f % 1) + 1) % 1) * L;
+  let lo = 0, hi = arc.length - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (arc[m] < target) lo = m + 1; else hi = m; }
+  return (lo / (arc.length - 1)) * Math.PI * 2;
+}
+// phones: a racetrack, so the cards run in a row above the text and a row below it
+let narrow = false, TA = 0, TR = 0, W2 = 1;
+function point(f) {
+  if (!narrow) {
+    const th = thetaAt(f), x = Math.cos(th) * RX, y = Math.sin(th) * RY;
+    return { x, y, nx: x / RX, ny: y / RY };
+  }
+  const len = 4 * TA + 2 * Math.PI * TR, s = (((f % 1) + 1) % 1) * len;
+  let x, y;
+  if (s < 2 * TA) { x = -TA + s; y = -TR; }
+  else if (s < 2 * TA + Math.PI * TR) { const p = (s - 2 * TA) / TR; x = TA + TR * Math.sin(p); y = -TR * Math.cos(p); }
+  else if (s < 4 * TA + Math.PI * TR) { x = TA - (s - 2 * TA - Math.PI * TR); y = TR; }
+  else { const p = (s - 4 * TA - Math.PI * TR) / TR; x = -TA - TR * Math.sin(p); y = TR * Math.cos(p); }
+  return { x, y: y + cy, nx: clamp(x / W2, -1, 1), ny: y / TR };
+}
+function measure() {
+  const w = hero.clientWidth, h = (H = hero.clientHeight);
+  narrow = w < 640;
+  cards = all;
+  cards.forEach((c, i) => (c.f = i / cards.length + 0.75 + (i % 2 ? 0.012 : -0.008)));
+  K = narrow ? 0.62 : w < 1100 ? 0.84 : 1;
+  RX = Math.min(w * 0.41, 640);
+  RY = Math.min(h * 0.385, 360);
+  buildArc();
+  const c = copy.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+  box = { w: c.width / 2 - (narrow ? 0 : 36), h: c.height / 2 - 8 };
+  cy = c.top + c.height / 2 - (hr.top + hr.height / 2);
+  W2 = w / 2; TA = w * 0.62; TR = Math.min(box.h + 78, h / 2 - 90);
+  navL = $('nav .logo').getBoundingClientRect().right + 14 - (hr.left + w / 2);
+  navR = $('nav .links').getBoundingClientRect().left - 14 - (hr.left + w / 2);
+  cards.forEach((c) => (c.full = c.el.offsetHeight));
+}
+measure();
+addEventListener('resize', measure);
+
+let mx = 0, my = 0, sx = 0, sy = 0, visible = true;
+addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(hero);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const t0 = performance.now();
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!visible) return;
+  const sec = (now - t0) / 1000;
+  const t = reduce ? 0 : sec / 150; // one lap every 2.5 minutes
+  sx += (mx - sx) * 0.05; sy += (my - sy) * 0.05;
+  const sp = clamp(scrollY / hero.clientHeight, 0, 1);
+  const spread = 1 + sp * 0.45, intro = reduce ? 1 : clamp(sec / 1.4, 0, 1), ease = 1 - Math.pow(1 - intro, 3);
+  cards.forEach((c, i) => {
+    const P = point(c.f + (narrow ? t * 2.5 : t));
+    const bob = reduce ? 0 : Math.sin(sec * 0.7 + i * 1.3) * 5;
+    const grow = spread * (0.55 + 0.45 * ease);
+    const x = P.x * grow, y = cy + (P.y - cy) * grow + bob;
+    const nx = P.nx, ny = P.ny;
+    // cards lean toward the headline, like they sit on the inside of a bowl
+    const rotY = nx * 34 + sx * 14, rotX = -ny * 24 - sy * 10, rotZ = nx * ny * -6;
+    const hw = (c.w * K) / 2, hh = (c.full * K) / 2;
+    // rounded-rectangle keep-out around the text: 1 at its edge, below 1 inside
+    const d = (Math.abs(x) / (box.w + hw)) ** 4 + (Math.abs(y - cy) / (box.h + hh)) ** 4;
+    // keep clear of the logo and the nav buttons at the top
+    const top = y - hh + H / 2, underNav = x - hw < navL || x + hw > navR;
+    const navFade = underNav ? clamp((top - 70) / 24, 0, 1) : 1;
+    const op = clamp((d - 0.9) / 0.45, 0, 1) * navFade * ease * (1 - sp * 0.85);
+    c.el.style.opacity = op.toFixed(3);
+    c.el.style.visibility = op < 0.01 ? 'hidden' : 'visible';
+    c.el.style.transform = `translate3d(${(x - c.w / 2).toFixed(1)}px,${(y - c.full / 2).toFixed(1)}px,0) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${K})`;
+  });
+}
+requestAnimationFrame(frame);
+
+// ---------- create wizard ----------
 const PRESETS = [['Emerald & Gold', '#0f6b4f', '#d4a017'], ['Wine & Gold', '#6d1a36', '#d4a017'], ['Royal & Silver', '#1f3a93', '#c0c6cf'], ['Peach & Lilac', '#e08a63', '#9b7bc4'], ['Orange & Teal', '#e8590c', '#0b7285'], ['Navy & Coral', '#1d3557', '#e76f51']];
 let colors = { a: PRESETS[0][1], b: PRESETS[0][2] }, photo = null, step = 0;
 let pks = [{ name: 'Fabric only', price: 25000, yards: 5 }, { name: 'Fabric + Gele', price: 40000, yards: 5 }, { name: 'Fila (cap) for men', price: 8000, yards: '' }];
-
-// hero art
-const heroFab = fabricURL('#0f6b4f', '#d4a017', 'hero');
-$('#scCover').style.backgroundImage = `url("${heroFab}")`;
-$$('.sc-pk .sw').forEach((i, n) => (i.style.backgroundImage = `url("${fabricURL('#0f6b4f', '#d4a017', 'hero' + n, { w: 200, h: 200 })}")`));
 
 function swatches() {
   $('#swatches').innerHTML = PRESETS.map(([n, a, b], i) => `<button type="button" class="swatch ${colors.a === a && colors.b === b ? 'on' : ''}" data-i="${i}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${n}</button>`).join('') +
@@ -291,7 +418,6 @@ $('#trChk').onchange = (e) => ($('#bankF').style.display = e.target.checked ? 'g
 $('#photo').onchange = async (e) => { try { photo = await shrinkImage(e.target.files[0]); preview(); } catch (err) { toast(err.message, 'bad'); } };
 $('#wiz').onkeydown = (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); $('#next').click(); } };
 swatches(); pkRows(); preview();
-// default dates: party in 3 weeks, deadline in 1 week
 const d = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 $('#wiz').date.value = d(21); $('#wiz').deadline.value = d(7);
 </script>
