@@ -1,0 +1,13 @@
+{
+  "name": "AsoPay",
+  "short_name": "AsoPay",
+  "description": "Collect aso-ebi money without the wahala.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fbf7f0",
+  "theme_color": "#0f6b4f",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AsoPay · Collect aso-ebi money without the wahala</title>
+<meta name="description" content="One link for your aso-ebi. Guests pick a package, pay, and get a pickup code. You see who paid, who owes and who has collected.">
+<meta name="theme-color" content="#0f6b4f">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:title" content="AsoPay · Collect aso-ebi money without the wahala">
+<meta property="og:description" content="Guests pick, pay and get a pickup code. You see who paid, who owes and who has collected.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/app.css">
+<style>
+nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:22px;text-decoration:none}
+.logo img{width:36px;height:36px;border-radius:11px}
+nav .links{display:flex;gap:8px}
+.hero{display:grid;gap:40px;align-items:center;padding:28px 0 60px}
+@media (min-width:980px){.hero{grid-template-columns:1.05fr .95fr;padding:40px 0 90px}}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--b-soft);color:#6b4b00;font-weight:700;font-size:13px}
+h1.big{font-family:var(--display);font-weight:800;font-size:clamp(42px,6.2vw,74px);line-height:.98;letter-spacing:-.03em;margin:18px 0 18px}
+h1.big em{font-style:italic;color:var(--a)}
+.lead{font-size:18.5px;color:var(--ink-2);max-width:520px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;color:var(--ink-3);font-size:13.5px;font-weight:600}
+.trust span::before{content:"✓ ";color:var(--ok)}
+/* visual */
+.vis{position:relative;height:560px;max-width:520px;margin:0 auto;width:100%}
+.phone{position:absolute;left:50%;top:0;transform:translateX(-50%) rotate(-2deg);width:290px;height:560px;border-radius:42px;background:#111;padding:9px;box-shadow:0 40px 80px -30px rgba(0,0,0,.45)}
+.screen{width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--bg);position:relative}
+.sc-cover{height:200px;background-size:cover;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;color:#fff}
+.sc-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.7))}
+.sc-cover *{position:relative;z-index:1}
+.sc-cover small{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.sc-cover b{font-family:var(--display);font-size:24px;line-height:1}
+.sc-body{margin-top:-18px;position:relative;background:#fff;border-radius:22px 22px 0 0;padding:14px}
+.sc-pk{display:flex;align-items:center;gap:9px;padding:9px;border:1.5px solid var(--line);border-radius:14px;margin-bottom:7px;font-size:12px}
+.sc-pk.on{border-color:var(--a);background:var(--a-soft)}
+.sc-pk i{width:34px;height:34px;border-radius:10px;background-size:cover;flex:none}
+.sc-pk span{flex:1}
+.sc-pk b{display:block;font-size:12.5px}
+.sc-pk em{font-style:normal;font-family:var(--display);font-weight:700;color:var(--a-deep)}
+.sc-pay{position:absolute;left:10px;right:10px;bottom:10px;background:var(--ink);color:#fff;border-radius:16px;padding:9px 9px 9px 14px;display:flex;align-items:center;justify-content:space-between;font-family:var(--display);font-weight:700}
+.sc-pay span{background:var(--b);color:var(--b-ink);font-family:var(--body);font-size:12px;padding:8px 12px;border-radius:11px}
+.float{position:absolute;background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 24px 50px -20px rgba(0,0,0,.35);border:1px solid var(--line)}
+.f1{right:-6px;top:70px;width:230px;transform:rotate(2deg)}
+.f1 small{font-size:11.5px;color:var(--ink-3);font-weight:600}
+.f1 b{display:block;font-family:var(--display);font-size:28px;font-weight:800;color:var(--a-deep)}
+.f1 .p{height:8px;border-radius:9px;background:var(--bg-2);margin-top:8px;overflow:hidden}.f1 .p i{display:block;width:72%;height:100%;background:var(--b)}
+.f2{left:-10px;bottom:120px;display:flex;align-items:center;gap:10px;font-size:13.5px;transform:rotate(-2deg)}
+.f2 .av{width:36px;height:36px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;font-weight:700}
+.f3{right:10px;bottom:30px;font-size:13px;display:flex;gap:10px;align-items:center}
+.f3 .c{font-family:var(--display);font-weight:800;letter-spacing:.12em;font-size:18px}
+@media (max-width:560px){.f1{right:-10px;width:200px}.f2{left:-6px}.vis{height:540px}}
+/* sections */
+section.band{padding:70px 0}
+.h2{font-family:var(--display);font-weight:800;font-size:clamp(30px,4vw,46px);letter-spacing:-.02em;line-height:1.05;max-width:720px}
+.sub{color:var(--ink-2);font-size:17px;margin-top:10px;max-width:620px}
+.pains{display:grid;gap:14px;margin-top:30px}
+@media (min-width:800px){.pains{grid-template-columns:repeat(4,1fr)}}
+.pain{padding:20px;border-radius:22px;background:#fff;border:1px solid var(--line)}
+.pain q{display:block;font-family:var(--display);font-size:19px;font-weight:600;line-height:1.2;margin-bottom:10px}
+.pain p{color:var(--ink-2);font-size:14.5px}
+.pain p b{color:var(--a-deep)}
+.how{display:grid;gap:14px;margin-top:30px}
+@media (min-width:800px){.how{grid-template-columns:repeat(3,1fr)}}
+.how div{padding:22px;border-radius:22px;background:var(--a);color:var(--a-ink)}
+.how div:nth-child(2){background:var(--b);color:var(--b-ink)}
+.how div:nth-child(3){background:var(--ink);color:#fff}
+.how span{font-family:var(--display);font-size:44px;font-weight:800;opacity:.55;line-height:1}
+.how b{display:block;font-family:var(--display);font-size:22px;margin:10px 0 6px}
+.how p{opacity:.88;font-size:14.5px}
+/* create */
+.create{display:grid;gap:28px;align-items:start}
+@media (min-width:980px){.create{grid-template-columns:.8fr 1.2fr}}
+.wiz{padding:22px}
+.dots{display:flex;gap:6px;margin-bottom:18px}
+.dots i{flex:1;height:5px;border-radius:9px;background:var(--bg-2)}
+.dots i.on{background:var(--a)}
+.wiz h3{font-family:var(--display);font-size:24px;font-weight:700;margin-bottom:14px}
+.stepw{display:none;gap:14px}
+.stepw.on{display:grid}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatch{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:600}
+.swatch.on{border-color:var(--ink)}
+.swatch i{width:26px;height:26px;border-radius:50%;flex:none}
+.prev{height:150px;border-radius:20px;background-size:cover;background-position:center;position:relative;display:flex;align-items:flex-end;padding:14px;color:#fff;overflow:hidden}
+.prev::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.65))}
+.prev b{position:relative;z-index:1;font-family:var(--display);font-size:22px}
+.pkrow{display:grid;grid-template-columns:1.6fr 1fr .7fr auto;gap:8px;align-items:end}
+.pkrow .x{width:40px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink-3)}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+footer{padding:40px 0 60px;color:var(--ink-3);font-size:13.5px;border-top:1px solid var(--line)}
+.linkbox{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:13.5px;word-break:break-all}
+.linkbox code{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.warnbox{padding:12px 14px;border-radius:14px;background:var(--warn-bg);color:#7a4a00;font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><a class="logo" href="/"><img src="/icon.svg" alt="">AsoPay</a>
+    <div class="links"><a class="btn ghost" href="#demo" id="demoNav">See demo</a><a class="btn dark" href="#create">Start</a></div></nav>
+
+  <div class="hero">
+    <div>
+      <span class="eyebrow">For aso-ebi organisers</span>
+      <h1 class="big">Collect aso-ebi money <em>without the wahala.</em></h1>
+      <p class="lead">One link for your guests. They pick a package, pay, and get a pickup code. You see who paid, who owes and who has collected, without a single screenshot.</p>
+      <div class="cta"><a class="btn pri big" href="#create">Create your aso-ebi link</a><a class="btn big" href="#demo" id="demoCta">See a live demo</a></div>
+      <div class="trust"><span>Free to set up</span><span>Paystack or bank transfer</span><span>Works on any phone</span></div>
+    </div>
+    <div class="vis" aria-hidden="true">
+      <div class="phone"><div class="screen">
+        <div class="sc-cover" id="scCover"><small>Aso-ebi for</small><b>Tola &amp; Dami's Wedding</b></div>
+        <div class="sc-body">
+          <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:8px"><b style="color:var(--ink)">26 guests have paid</b> · Bisi A. paid 2m ago</div>
+          <div class="sc-pk"><i class="sw"></i><span><b>Fabric only</b>5 yards</span><em>₦25,000</em></div>
+          <div class="sc-pk on"><i class="sw"></i><span><b>Fabric + Gele</b>5 yards + gele</span><em>₦40,000</em></div>
+          <div class="sc-pk"><i class="sw"></i><span><b>Fila for men</b>Matching cap</span><em>₦8,000</em></div>
+        </div>
+        <div class="sc-pay">₦40,000 <span>Pay now</span></div>
+      </div></div>
+      <div class="float f1"><small>Money collected</small><b class="num">₦1,240,000</b><div class="p"><i></i></div><small>26 of 38 guests paid</small></div>
+      <div class="float f2"><span class="av">BA</span><span><b>Bisi A. just paid</b><br><span class="muted">₦40,000 · Fabric + Gele</span></span></div>
+      <div class="float f3"><span class="muted">Pickup code</span><span class="c">K7M2QX</span><span class="badge s-paid">Paid</span></div>
+    </div>
+  </div>
+</div>
+
+<section class="band" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2 class="h2">Every aso-ebi organiser knows this stress.</h2>
+    <div class="pains">
+      <div class="pain"><q>Who has paid?</q><p>Screenshots buried in WhatsApp. <b>AsoPay keeps one list, updated live.</b></p></div>
+      <div class="pain"><q>Abeg, I sent it.</q><p>Fake alerts and "it will reflect". <b>Paystack payments confirm themselves. Transfers wait for your OK.</b></p></div>
+      <div class="pain"><q>How many yards?</q><p>Counting orders by hand for the vendor. <b>We add it up for you.</b></p></div>
+      <div class="pain"><q>She collected twice.</q><p>Chaos on pickup day. <b>Each guest gets a one-time pickup code.</b></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 class="h2">Three steps. No spreadsheet.</h2>
+    <div class="how">
+      <div><span>1</span><b>Create your link</b><p>Add the fabric photo, packages and prices, and how guests should pay.</p></div>
+      <div><span>2</span><b>Share on WhatsApp</b><p>Guests pick, pay and get a ticket with a pickup code. Remind anyone owing in one tap.</p></div>
+      <div><span>3</span><b>Hand out fabric</b><p>Scan the code at pickup. Paid? Hand it over. Already collected? You'll know.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="create" style="background:var(--bg-2)">
+  <div class="wrap create">
+    <div>
+      <h2 class="h2">Create your aso-ebi link</h2>
+      <p class="sub">Takes about two minutes. You get a guest link to share and a private organiser link to manage everything.</p>
+      <div id="demo" class="card" style="padding:20px;margin-top:24px">
+        <b class="display" style="font-size:20px">Just looking? Try the demo.</b>
+        <p class="muted" style="margin:6px 0 14px">A wedding with 38 guests, some paid, some owing, some waiting for confirmation.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="/e/tola-and-dami" target="_blank" rel="noopener">Guest page</a><a class="btn" id="demoAdmin" href="/a/tola-and-dami#k=demo-2026" target="_blank" rel="noopener">Organiser dashboard</a></div>
+      </div>
+    </div>
+    <form class="card wiz" id="wiz" novalidate>
+      <div class="dots"><i class="on"></i><i></i><i></i></div>
+      <div class="stepw on" data-step="0">
+        <h3>The party</h3>
+        <div class="prev" id="prev"><b id="prevT">Your event</b></div>
+        <label class="field"><span>Event name</span><input class="input" name="title" placeholder="e.g. Tola & Dami's Wedding" maxlength="70" required></label>
+        <div class="row2"><label class="field"><span>Party date</span><input class="input" type="date" name="date"></label>
+        <label class="field"><span>Venue <span class="muted">(optional)</span></span><input class="input" name="venue" placeholder="e.g. Eko Hotel, Lagos"></label></div>
+        <div class="field"><span>Colours of the day</span><div class="swatches" id="swatches"></div></div>
+        <label class="field"><span>Photo of the fabric <span class="muted">(optional, we make a print from your colours if you skip it)</span></span><input class="input" type="file" accept="image/*" id="photo"></label>
+      </div>
+      <div class="stepw" data-step="1">
+        <h3>Packages and prices</h3>
+        <p class="muted" style="margin-top:-8px">What can guests buy? Add yards so we can count fabric for your vendor.</p>
+        <div id="pks" style="display:grid;gap:10px"></div>
+        <button type="button" class="btn" id="addPk">+ Add a package</button>
+      </div>
+      <div class="stepw" data-step="2">
+        <h3>Money and pickup</h3>
+        <div class="row2"><label class="field"><span>Orders close on</span><input class="input" type="date" name="deadline"></label>
+        <label class="field"><span>Pickup place and time</span><input class="input" name="pickup" placeholder="e.g. My shop, Ikeja · Saturdays"></label></div>
+        <label class="check"><input type="checkbox" name="online" checked><span><b>Online payment</b><small>Card, bank transfer or USSD through Paystack. Confirms by itself.</small></span></label>
+        <label class="check"><input type="checkbox" name="transfer" id="trChk"><span><b>Direct bank transfer</b><small>Guests send to your account and tap "I've sent it". You confirm.</small></span></label>
+        <div id="bankF" style="display:none;gap:12px">
+          <div class="row2"><label class="field"><span>Bank</span><input class="input" name="bank" placeholder="e.g. GTBank"></label>
+          <label class="field"><span>Account number</span><input class="input num" name="acct" inputmode="numeric" maxlength="10" placeholder="10 digits"></label></div>
+          <label class="field"><span>Account name</span><input class="input" name="acctName"></label>
+        </div>
+        <div class="row2"><label class="field"><span>Your name</span><input class="input" name="oname" placeholder="Guests will see this"></label>
+        <label class="field"><span>Your WhatsApp</span><input class="input" name="ophone" type="tel" inputmode="tel" placeholder="0803 000 0000"></label></div>
+      </div>
+      <div class="nav2"><button type="button" class="btn" id="back" style="visibility:hidden">Back</button><button type="button" class="btn pri" id="next">Next</button></div>
+    </form>
+  </div>
+</section>
+
+<footer><div class="wrap">AsoPay · built for Zura Hack: Beta Edition · Payments by Paystack</div></footer>
+
+<script type="module">
+import { $, $$, esc, naira, api, toast, applyTheme, fabricURL, shrinkImage, sheet, closeSheet, waLink } from '/common.js';
+
+const PRESETS = [['Emerald & Gold', '#0f6b4f', '#d4a017'], ['Wine & Gold', '#6d1a36', '#d4a017'], ['Royal & Silver', '#1f3a93', '#c0c6cf'], ['Peach & Lilac', '#e08a63', '#9b7bc4'], ['Orange & Teal', '#e8590c', '#0b7285'], ['Navy & Coral', '#1d3557', '#e76f51']];
+let colors = { a: PRESETS[0][1], b: PRESETS[0][2] }, photo = null, step = 0;
+let pks = [{ name: 'Fabric only', price: 25000, yards: 5 }, { name: 'Fabric + Gele', price: 40000, yards: 5 }, { name: 'Fila (cap) for men', price: 8000, yards: '' }];
+
+// hero art
+const heroFab = fabricURL('#0f6b4f', '#d4a017', 'hero');
+$('#scCover').style.backgroundImage = `url("${heroFab}")`;
+$$('.sc-pk .sw').forEach((i, n) => (i.style.backgroundImage = `url("${fabricURL('#0f6b4f', '#d4a017', 'hero' + n, { w: 200, h: 200 })}")`));
+
+function swatches() {
+  $('#swatches').innerHTML = PRESETS.map(([n, a, b], i) => `<button type="button" class="swatch ${colors.a === a && colors.b === b ? 'on' : ''}" data-i="${i}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${n}</button>`).join('') +
+    `<label class="swatch" title="Pick your own"><input type="color" id="ca" value="${colors.a}" style="width:26px;height:26px;border:0;padding:0;background:none"><input type="color" id="cb" value="${colors.b}" style="width:26px;height:26px;border:0;padding:0;background:none">Custom</label>`;
+  $$('.swatch[data-i]').forEach((b) => (b.onclick = () => { const p = PRESETS[+b.dataset.i]; colors = { a: p[1], b: p[2] }; swatches(); preview(); }));
+  $('#ca').oninput = (e) => { colors.a = e.target.value; preview(); };
+  $('#cb').oninput = (e) => { colors.b = e.target.value; preview(); };
+}
+function preview() {
+  const t = $('#wiz').title.value.trim();
+  $('#prevT').textContent = t || 'Your event';
+  $('#prev').style.backgroundImage = `url("${photo || fabricURL(colors.a, colors.b, t || 'preview')}")`;
+  applyTheme(colors);
+}
+function pkRows() {
+  $('#pks').innerHTML = pks.map((p, i) => `<div class="pkrow">
+    <label class="field"><span>${i ? '' : 'Package'}</span><input class="input" data-i="${i}" data-f="name" value="${esc(p.name)}" placeholder="e.g. Fabric + Gele"></label>
+    <label class="field"><span>${i ? '' : 'Price ₦'}</span><input class="input num" data-i="${i}" data-f="price" inputmode="numeric" value="${p.price ?? ''}" placeholder="25000"></label>
+    <label class="field"><span>${i ? '' : 'Yards'}</span><input class="input num" data-i="${i}" data-f="yards" inputmode="numeric" value="${p.yards ?? ''}" placeholder="–"></label>
+    <button type="button" class="x" data-rm="${i}" aria-label="Remove">✕</button></div>`).join('');
+  $$('#pks input').forEach((inp) => (inp.oninput = () => { const p = pks[+inp.dataset.i]; p[inp.dataset.f] = inp.dataset.f === 'name' ? inp.value : inp.value.replace(/\D/g, ''); }));
+  $$('#pks [data-rm]').forEach((b) => (b.onclick = () => { if (pks.length > 1) { pks.splice(+b.dataset.rm, 1); pkRows(); } }));
+}
+function go(n) {
+  step = n;
+  $$('.stepw').forEach((s) => s.classList.toggle('on', +s.dataset.step === n));
+  $$('.dots i').forEach((d, i) => d.classList.toggle('on', i <= n));
+  $('#back').style.visibility = n ? 'visible' : 'hidden';
+  $('#next').textContent = n === 2 ? 'Create my link' : 'Next';
+}
+function valid(n) {
+  const f = $('#wiz');
+  if (n === 0 && f.title.value.trim().length < 3) { toast('Give the event a name', 'bad'); f.title.focus(); return false; }
+  if (n === 1) {
+    const ok = pks.filter((p) => p.name.trim() && Number(p.price) > 0);
+    if (!ok.length) { toast('Add at least one package with a price', 'bad'); return false; }
+  }
+  if (n === 2) {
+    if (!f.online.checked && !f.transfer.checked) { toast('Turn on at least one way to pay', 'bad'); return false; }
+    if (f.transfer.checked && (!f.bank.value.trim() || f.acct.value.replace(/\D/g, '').length !== 10 || !f.acctName.value.trim())) { toast('Add the bank, a 10-digit account number and the account name', 'bad'); return false; }
+  }
+  return true;
+}
+async function create() {
+  const f = $('#wiz'), b = $('#next');
+  b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  try {
+    const r = await api('/events', { method: 'POST', body: {
+      title: f.title.value, date: f.date.value, venue: f.venue.value, deadline: f.deadline.value, pickup: f.pickup.value, colors, image: photo,
+      packages: pks.filter((p) => p.name.trim() && Number(p.price) > 0).map((p) => ({ name: p.name, price: Number(p.price), yards: p.yards === '' ? null : Number(p.yards) })),
+      payModes: { online: f.online.checked, transfer: f.transfer.checked },
+      bank: { bank: f.bank.value, number: f.acct.value, name: f.acctName.value },
+      organiser: { name: f.oname.value, phone: f.ophone.value },
+    } });
+    localStorage.setItem('asopay.key.' + r.slug, r.key);
+    const admin = `${location.origin}/a/${r.slug}#k=${r.key}`, guest = `${location.origin}/e/${r.slug}`;
+    sheet('Your aso-ebi link is ready 🎉', `
+      <p class="muted" style="margin-bottom:10px">Share this with guests:</p>
+      <div class="linkbox"><code>${esc(guest)}</code><button class="btn sm" id="cG">Copy</button></div>
+      <a class="btn wa wide" style="margin-top:10px" target="_blank" rel="noopener" href="${waLink('', `Aso-ebi for ${f.title.value} is open! Pick your package and pay here: ${guest}`)}">Share on WhatsApp</a>
+      <p class="muted" style="margin:18px 0 10px">Your private organiser link. Save it, it's how you get back in:</p>
+      <div class="linkbox"><code>${esc(admin)}</code><button class="btn sm" id="cA">Copy</button></div>
+      <div class="warnbox" style="margin-top:10px">Don't share the organiser link. Anyone with it can manage your event.</div>`,
+      `<a class="btn pri" href="${admin}">Open my dashboard</a>`);
+    $('#cG').onclick = () => navigator.clipboard.writeText(guest).then(() => toast('Copied', 'ok'));
+    $('#cA').onclick = () => navigator.clipboard.writeText(admin).then(() => toast('Copied', 'ok'));
+  } catch (e) { toast(e.message, 'bad'); }
+  b.disabled = false; b.textContent = 'Create my link';
+}
+
+$('#next').onclick = () => { if (!valid(step)) return; if (step < 2) go(step + 1); else create(); };
+$('#back').onclick = () => go(Math.max(0, step - 1));
+$('#addPk').onclick = () => { if (pks.length < 8) { pks.push({ name: '', price: '', yards: '' }); pkRows(); } };
+$('#wiz').title.oninput = preview;
+$('#trChk').onchange = (e) => ($('#bankF').style.display = e.target.checked ? 'grid' : 'none');
+$('#photo').onchange = async (e) => { try { photo = await shrinkImage(e.target.files[0]); preview(); } catch (err) { toast(err.message, 'bad'); } };
+$('#wiz').onkeydown = (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); $('#next').click(); } };
+swatches(); pkRows(); preview();
+// default dates: party in 3 weeks, deadline in 1 week
+const d = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+$('#wiz').date.value = d(21); $('#wiz').deadline.value = d(7);
+</script>
+</body>
+</html>

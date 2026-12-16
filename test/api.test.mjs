@@ -1,0 +1,116 @@
+// node test/api.test.mjs  -> starts a throwaway server and walks the whole money flow
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DATA = mkdtempSync(path.join(tmpdir(), 'asopay-'));
+const PORT = 5399;
+const B = `http://127.0.0.1:${PORT}/api`;
+const env = { ...process.env, PORT: String(PORT), DATA_DIR: DATA, PAYSTACK_SECRET_KEY: '' };
+const srv = spawn(process.execPath, ['server.js'], { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'inherit'] });
+await new Promise((r) => srv.stdout.once('data', r));
+
+let pass = 0, fail = 0;
+const ok = (cond, msg) => { if (cond) { pass++; console.log('ok   ', msg); } else { fail++; console.log('FAIL ', msg); } };
+async function call(p, { method = 'GET', body, key, origin } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (key) headers['X-Admin-Key'] = key;
+  if (origin) headers.Origin = origin;
+  const r = await fetch(B + p, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  return { status: r.status, json: await r.json().catch(() => ({})) };
+}
+
+try {
+  let r = await call('/config');
+  ok(r.status === 200 && r.json.paystack === false, 'config says demo payments');
+
+  r = await call('/events/tola-and-dami');
+  ok(r.status === 200 && r.json.stats.orders === 38 && r.json.pay.test === true, 'demo event seeded with 38 orders');
+  ok(!('adminHash' in r.json) && !JSON.stringify(r.json).includes('token'), 'public event leaks no secrets');
+
+  // create
+  r = await call('/events', { method: 'POST', body: { title: 'x', packages: [] } });
+  ok(r.status === 400, 'rejects bad event');
+  r = await call('/events', { method: 'POST', body: { title: 'Ada @ 60', packages: [{ name: 'Fabric', price: 20000, yards: 6 }, { name: 'Gele', price: 9000 }], payModes: { online: true, transfer: true }, bank: { bank: 'GTBank', number: '0123456789', name: 'Ada Obi' }, deadline: '2099-01-01', organiser: { name: 'Ngozi', phone: '0803 111 2222' } } });
+  ok(r.status === 201 && /^ada-60-/.test(r.json.slug) && r.json.key.length === 24, 'creates event ' + r.json.slug);
+  const { slug, key } = r.json;
+  r = await call('/events', { method: 'POST', origin: 'https://evil.example', body: { title: 'Nope nope', packages: [{ name: 'a', price: 1 }] } });
+  ok(r.status === 403, 'blocks cross-site create');
+
+  // order: price comes from the server, not the client
+  r = await call(`/events/${slug}`);
+  const [fab, gele] = r.json.packages;
+  r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'Chidinma Eze', phone: '08031234567', items: [{ packageId: fab.id, qty: 2 }, { packageId: gele.id, qty: 1 }], amount: 1 } });
+  ok(r.status === 201 && r.json.amount === 49000, 'order total computed on server (49,000)');
+  const o1 = r.json;
+  r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'A', phone: '1', items: [] } });
+  ok(r.status === 400, 'rejects bad order');
+
+  // guest view + wrong token
+  r = await call(`/orders/${slug}/${o1.id}?k=wrong`);
+  ok(r.status === 404, 'wrong ticket token is refused');
+  r = await call(`/orders/${slug}/${o1.id}?k=${o1.token}`);
+  ok(r.json.order.status === 'unpaid' && r.json.order.code.length === 6, 'ticket shows unpaid + pickup code');
+
+  // demo payment
+  r = await call(`/orders/${slug}/${o1.id}/pay?k=${o1.token}`, { method: 'POST' });
+  ok(r.json.paid && r.json.test && r.json.order.status === 'paid', 'demo payment marks order paid');
+
+  // transfer claim -> organiser confirms part, then cash for the rest
+  r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'Bola Ade', phone: '08039990000', items: [{ packageId: fab.id, qty: 1 }] } });
+  const o2 = r.json;
+  r = await call(`/orders/${slug}/${o2.id}/claim?k=${o2.token}`, { method: 'POST', body: { amount: 15000, note: 'Narration: Bola' } });
+  ok(r.json.order.status === 'awaiting', 'transfer claim -> awaiting');
+
+  r = await call(`/admin/${slug}`, { key: 'nope' });
+  ok(r.status === 401, 'wrong organiser key refused');
+  r = await call(`/admin/${slug}`, { key });
+  ok(r.status === 200 && r.json.orders.length === 2, 'organiser sees both orders');
+  const claim = r.json.orders.find((o) => o.id === o2.id).claims[0];
+  r = await call(`/admin/${slug}/orders/${o2.id}`, { method: 'POST', key, body: { action: 'confirm', claim: claim.id } });
+  ok(r.json.order.status === 'part' && r.json.order.paid === 15000, 'confirmed claim -> part paid 15,000');
+  r = await call(`/admin/${slug}/orders/${o2.id}`, { method: 'POST', key, body: { action: 'collect' } });
+  ok(r.status === 409, 'cannot hand over fabric before full payment');
+  r = await call(`/admin/${slug}/orders/${o2.id}`, { method: 'POST', key, body: { action: 'cash', amount: 5000 } });
+  ok(r.json.order.status === 'paid', 'cash top-up -> paid');
+
+  // pickup by code (QR payload form) and no double collection
+  r = await call(`/orders/${slug}/${o1.id}?k=${o1.token}`);
+  const code = r.json.order.code;
+  r = await call(`/admin/${slug}/pickup`, { method: 'POST', key, body: { code: `ASOPAY:${slug}:${code}` } });
+  ok(r.json.order?.id === o1.id, 'QR payload finds the order');
+  r = await call(`/admin/${slug}/orders/${o1.id}`, { method: 'POST', key, body: { action: 'collect' } });
+  ok(!!r.json.order.collectedAt, 'collected');
+  r = await call(`/admin/${slug}/orders/${o1.id}`, { method: 'POST', key, body: { action: 'collect' } });
+  ok(r.status === 409, 'second collection blocked');
+
+  // close orders
+  r = await call(`/admin/${slug}`, { method: 'PATCH', key, body: { closed: true } });
+  r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'Late Guest', phone: '08030000001', items: [{ packageId: fab.id, qty: 1 }] } });
+  ok(r.status === 409, 'closed event takes no new orders');
+
+  // demo reset
+  r = await call('/demo/reset', { method: 'POST' });
+  r = await call('/events/tola-and-dami');
+  ok(r.json.stats.orders === 38, 'demo reset');
+
+  // pages
+  for (const p of ['/', `/e/${slug}`, `/o/${slug}/${o1.id}`, `/a/${slug}`, '/common.js', '/app.css', '/icon.svg']) {
+    const x = await fetch(`http://127.0.0.1:${PORT}${p}`);
+    ok(x.status === 200, `page ${p}`);
+  }
+  const prev = await (await fetch(`http://127.0.0.1:${PORT}/e/tola-and-dami`)).text();
+  ok(prev.includes('og:title" content="Aso-ebi for Tola &amp; Dami&#39;s Wedding"') && prev.includes(`http://127.0.0.1:${PORT}/og.png`), 'guest page link preview');
+  const home = await (await fetch(`http://127.0.0.1:${PORT}/`)).text();
+  ok(home.includes(`content="http://127.0.0.1:${PORT}/og.png"`), 'landing og image is absolute');
+  const t = await fetch(`http://127.0.0.1:${PORT}/../server.js`);
+  ok(t.status === 404, 'no path traversal');
+} finally {
+  srv.kill();
+  setTimeout(() => rmSync(DATA, { recursive: true, force: true }), 300);
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exitCode = fail ? 1 : 0;
+}

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Organiser · AsoPay</title>
+<meta name="theme-color" content="#0f6b4f">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<style>
+body{background:var(--bg)}
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:64px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;text-decoration:none}
+.logo img{width:30px;height:30px;border-radius:9px}
+.bar .t{flex:1;min-width:0;font-family:var(--display);font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t small{font-family:var(--body);font-weight:600;font-size:12px;color:var(--ink-3);display:block}
+.icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:#fff}
+.icon svg{width:19px;height:19px}
+.demo{background:var(--b-soft);border-bottom:1px solid color-mix(in srgb,var(--b) 40%,transparent);font-size:13.5px}
+.demo .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-top:8px;padding-bottom:8px}
+main.wrap{padding-top:22px;padding-bottom:80px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.grid > *{min-width:0}
+@media (min-width:960px){.grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.span2{grid-column:span 2}}
+@media (max-width:520px){.hero .big{font-size:42px}}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px;color:var(--a-ink);background:var(--a);box-shadow:var(--shadow)}
+.hero .fab{position:absolute;inset:0;background-size:cover;opacity:.22}
+.hero > *{position:relative}
+.hero small{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.hero .big{font-family:var(--display);font-size:52px;font-weight:800;line-height:1;margin:8px 0 4px;letter-spacing:-.02em}
+.hero .of{opacity:.85;font-size:14.5px}
+.prog{height:12px;border-radius:99px;background:rgba(255,255,255,.22);margin:16px 0 10px;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:99px;background:var(--b);transition:width .6s}
+.hero .share{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hero .share .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+.hero .share .btn.gold{background:var(--b);border-color:var(--b);color:var(--b-ink)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{padding:16px;border-radius:20px;background:#fff;border:1px solid var(--line);text-align:left}
+.tile small{font-size:12.5px;color:var(--ink-3);font-weight:600}
+.tile b{display:block;font-family:var(--display);font-size:28px;font-weight:700;margin-top:2px}
+.tile span{font-size:12.5px;color:var(--ink-3)}
+.tile.hot{background:var(--info-bg);border-color:#c9d7f7}
+.tile.hot b{color:var(--info)}
+.sec{padding:18px}
+.sec h2{font-family:var(--display);font-size:20px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.sec h2 .btn{font-family:var(--body)}
+.claim{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--bg);margin-bottom:10px}
+.claim .pf{width:52px;height:52px;border-radius:12px;background:#e9e1d2 center/cover;flex:none;display:grid;place-items:center;font-size:11px;color:var(--ink-3);cursor:zoom-in}
+.claim .m{flex:1;min-width:0}
+.claim .m b{display:block}
+.claim .m small{color:var(--ink-3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.claim .acts{display:flex;gap:6px}
+.vendor div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line)}
+.vendor div:last-child{border:0}
+.vendor .total{font-weight:700}
+.filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.filters button{padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.filters button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.filters button span{opacity:.6;margin-left:4px}
+.tools{display:flex;gap:10px;margin:12px 0}
+.tools .input{flex:1}
+.ord{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.ord:last-child{border:0}
+.ord:hover{background:color-mix(in srgb,var(--bg) 60%,#fff)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13.5px;background:var(--a-soft);color:var(--a-deep)}
+.ord .m b{display:block;font-weight:600}
+.ord .m small{color:var(--ink-3);font-size:13px;display:block}
+.ord .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.ord .r .amt{font-weight:700}
+.ord .r .badges{display:flex;gap:4px}
+.empty{padding:28px;text-align:center;color:var(--ink-3)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:4px 0 14px}
+.kv dt{color:var(--ink-3)}
+.hist div{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line)}
+video{width:100%;border-radius:18px;background:#111;aspect-ratio:1/1;object-fit:cover}
+.scanframe{position:relative}
+.scanframe::after{content:"";position:absolute;inset:18%;border:3px solid var(--b);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.found{padding:16px;border-radius:20px;border:2px solid var(--line);margin-top:12px}
+.found.ok{border-color:var(--ok);background:var(--ok-bg)}
+.found.bad{border-color:var(--bad);background:var(--bad-bg)}
+.found b{font-family:var(--display);font-size:22px;display:block}
+.login{max-width:420px;margin:12vh auto;padding:26px}
+</style>
+</head>
+<body>
+<div id="app"><div class="login card"><div class="skeleton" style="height:120px"></div></div></div>
+<script type="module">
+import { $, $$, esc, naira, initials, api, toast, dateLong, daysLeft, ago, when, applyTheme, cover, waLink, sheet, closeSheet, loadScript, firstName } from '/common.js';
+
+const slug = location.pathname.split('/')[2];
+const KEYN = 'asopay.key.' + slug;
+let key = '';
+const hk = new URLSearchParams(location.hash.slice(1)).get('k');
+if (hk) { localStorage.setItem(KEYN, hk); history.replaceState(null, '', location.pathname); }
+key = localStorage.getItem(KEYN) || '';
+let ev, orders = [], view = { f: 'all', q: '' }, lastPaid = null, timer;
+
+const guestLink = () => `${location.origin}/e/${slug}`;
+const ticketLink = (o) => `${location.origin}/o/${slug}/${o.id}?k=${o.token}`;
+const due = (o) => Math.max(0, o.amount - o.paid);
+const itemsTxt = (o) => o.items.map((i) => `${i.qty > 1 ? i.qty + ' × ' : ''}${i.name}`).join(', ');
+
+async function load(quiet) {
+  if (!key) return login();
+  try {
+    const d = await api('/admin/' + slug, { key });
+    const newlyPaid = lastPaid ? d.orders.filter((o) => o.status === 'paid' && !lastPaid.has(o.id)) : [];
+    ev = d.event; orders = d.orders;
+    lastPaid = new Set(orders.filter((o) => o.status === 'paid').map((o) => o.id));
+    if (!quiet || !$('#hero')) { applyTheme(ev.colors); document.title = `${ev.title} · Organiser · AsoPay`; shell(); }
+    paint();
+    newlyPaid.slice(0, 2).forEach((o) => toast(`${firstName(o.name)} just paid ${naira(o.amount)}`, 'ok'));
+  } catch (e) {
+    if (e.status === 401 || e.status === 404) { localStorage.removeItem(KEYN); key = ''; return login(e.message); }
+    if (!quiet) toast(e.message, 'bad');
+  }
+  clearTimeout(timer); timer = setTimeout(() => load(true), 12000);
+}
+
+function login(msg = '') {
+  $('#app').innerHTML = `<div class="login card"><a class="logo" href="/"><img src="/icon.svg" alt="">AsoPay</a>
+    <h1 class="display" style="font-size:26px;margin:18px 0 6px">Organiser login</h1>
+    <p class="muted" style="margin-bottom:16px">Open the private organiser link you got when you created the event, or paste your organiser key.</p>
+    ${msg ? `<p style="color:var(--bad);margin-bottom:10px">${esc(msg)}</p>` : ''}
+    <form id="lf" style="display:grid;gap:12px"><input class="input" id="lk" placeholder="Organiser key" autocomplete="off"><button class="btn pri">Open dashboard</button></form></div>`;
+  $('#lf').onsubmit = (e) => { e.preventDefault(); key = $('#lk').value.trim(); if (key) { localStorage.setItem(KEYN, key); load(); } };
+}
+
+function shell() {
+  $('#app').innerHTML = `
+  <div class="bar"><div class="wrap">
+    <a class="logo" href="/"><img src="/icon.svg" alt=""></a>
+    <div class="t">${esc(ev.title)}<small>Organiser dashboard</small></div>
+    <button class="btn dark" id="pickupBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg><span>Pickup</span></button>
+    <button class="icon" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+  </div></div>
+  ${ev.demo ? `<div class="demo"><div class="wrap"><span><b>Demo event.</b> Try anything: confirm transfers, scan a pickup, open the guest page.</span><button class="btn sm" id="resetDemo">Reset demo</button></div></div>` : ''}
+  <main class="wrap"><div class="grid">
+    <section id="hero" class="hero"></section>
+    <section class="tiles" id="tiles"></section>
+    <section class="card sec" id="claimsSec"></section>
+    <section class="card sec vendor" id="vendor"></section>
+    <section class="card sec span2" id="ordersSec">
+      <h2>Guests <span style="display:flex;gap:8px"><button class="btn sm" id="remindAll">Remind owing</button><button class="btn sm" id="csv">Export CSV</button></span></h2>
+      <div class="filters" id="filters"></div>
+      <div class="tools"><input class="input" id="q" placeholder="Search name or phone" value="${esc(view.q)}"></div>
+      <div id="list"></div>
+    </section>
+  </div></main>`;
+  $('#pickupBtn').onclick = pickup;
+  $('#setBtn').onclick = settings;
+  $('#csv').onclick = csv;
+  $('#remindAll').onclick = remindAll;
+  $('#q').oninput = (e) => { view.q = e.target.value; list(); };
+  $('#resetDemo')?.addEventListener('click', async () => { await api('/demo/reset', { method: 'POST' }); lastPaid = null; toast('Demo reset', 'ok'); load(); });
+}
+
+function counts() {
+  const c = { all: orders.length, paid: 0, awaiting: 0, owing: 0, collected: 0, ready: 0 };
+  for (const o of orders) {
+    if (o.status === 'paid') c.paid++;
+    if (o.status === 'awaiting') c.awaiting++;
+    if (o.status !== 'paid') c.owing++;
+    if (o.collectedAt) c.collected++;
+    if (o.status === 'paid' && !o.collectedAt) c.ready++;
+  }
+  return c;
+}
+
+function paint() {
+  const collected = orders.reduce((s, o) => s + o.paid, 0);
+  const expected = orders.reduce((s, o) => s + o.amount, 0);
+  const owing = orders.reduce((s, o) => s + due(o), 0);
+  const c = counts();
+  const pct = expected ? Math.round((collected / expected) * 100) : 0;
+  const left = daysLeft(ev.deadline);
+  $('#hero').innerHTML = `<div class="fab" style="background-image:url('${cover(ev)}')"></div>
+    <small>Money collected</small>
+    <div class="big num">${naira(collected)}</div>
+    <div class="of">of ${naira(expected)} ordered · ${c.paid} of ${c.all} guests fully paid</div>
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    <div class="of">${ev.closed ? 'Orders are closed' : left == null ? 'No deadline set' : left <= 0 ? 'Orders close today' : `Orders close in ${left} day${left > 1 ? 's' : ''} · ${esc(dateLong(ev.deadline))}`}</div>
+    <div class="share"><button class="btn gold sm" id="shareWa">Share guest link</button><button class="btn sm" id="copyLink">Copy link</button><a class="btn sm" href="/e/${slug}" target="_blank" rel="noopener">Open guest page</a></div>`;
+  $('#shareWa').onclick = () => window.open(waLink('', `Aso-ebi for ${ev.title} is open! Pick your package and pay here, you'll get a pickup code: ${guestLink()}${ev.deadline ? `\nOrders close ${dateLong(ev.deadline)}.` : ''}`), '_blank');
+  $('#copyLink').onclick = async () => { try { await navigator.clipboard.writeText(guestLink()); toast('Guest link copied', 'ok'); } catch { toast(guestLink()); } };
+
+  $('#tiles').innerHTML = `
+    <button class="tile ${c.awaiting ? 'hot' : ''}" data-go="awaiting"><small>Transfers to confirm</small><b class="num">${c.awaiting}</b><span>${c.awaiting ? 'Tap to check' : 'All clear'}</span></button>
+    <button class="tile" data-go="owing"><small>Still owing</small><b class="num">${naira(owing)}</b><span>${c.owing} guest${c.owing === 1 ? '' : 's'}</span></button>
+    <button class="tile" data-go="ready"><small>Ready for pickup</small><b class="num">${c.ready}</b><span>paid, not collected</span></button>
+    <button class="tile" data-go="collected"><small>Collected</small><b class="num">${c.collected}</b><span>of ${c.paid} paid</span></button>`;
+  $$('#tiles [data-go]').forEach((b) => (b.onclick = () => { view.f = b.dataset.go; list(); $('#ordersSec').scrollIntoView({ behavior: 'smooth' }); }));
+
+  // claims to confirm
+  const claims = orders.flatMap((o) => o.claims.filter((x) => x.state === 'pending').map((x) => ({ o, c: x })));
+  $('#claimsSec').innerHTML = `<h2>Confirm transfers ${claims.length ? `<span class="badge s-awaiting">${claims.length}</span>` : ''}</h2>
+    ${claims.length ? claims.map(({ o, c }) => `<div class="claim">
+      <span class="pf" ${c.proof ? `data-proof="${esc(c.proof)}" style="background-image:url('/api/admin/${slug}/proof/${encodeURIComponent(c.proof)}?key=${encodeURIComponent(key)}')"` : ''}>${c.proof ? '' : 'No pic'}</span>
+      <span class="m"><b>${esc(o.name)} · <span class="num">${naira(c.amount)}</span></b><small>${esc(c.note || '')} · ${ago(c.at)}</small><small>Order ${naira(o.amount)} · ${esc(itemsTxt(o))}</small></span>
+      <span class="acts"><button class="btn sm bad" data-rej="${o.id}|${c.id}">Reject</button><button class="btn sm pri" data-conf="${o.id}|${c.id}">Confirm</button></span></div>`).join('')
+      : `<div class="empty">No transfers waiting. When a guest says "I've sent it", it shows here so you can check your bank app.</div>`}`;
+  $$('[data-conf]').forEach((b) => (b.onclick = () => { const [oid, cid] = b.dataset.conf.split('|'); act(oid, { action: 'confirm', claim: cid }, 'Payment confirmed'); }));
+  $$('[data-rej]').forEach((b) => (b.onclick = () => { const [oid, cid] = b.dataset.rej.split('|'); if (confirm('Reject this transfer? The guest will be told it was not confirmed.')) act(oid, { action: 'reject', claim: cid }, 'Marked as not received'); }));
+  $$('[data-proof]').forEach((p) => (p.onclick = () => sheet('Transfer screenshot', `<img src="/api/admin/${slug}/proof/${encodeURIComponent(p.dataset.proof)}?key=${encodeURIComponent(key)}" style="border-radius:16px;margin:auto" alt="">`)));
+
+  // vendor summary (paid orders)
+  const by = {};
+  for (const o of orders) if (o.paid > 0) for (const i of o.items) { const k2 = i.name; (by[k2] ||= { n: k2, q: 0, y: 0 }); by[k2].q += i.qty; by[k2].y += (i.yards || 0) * i.qty; }
+  const rows = Object.values(by);
+  const yards = rows.reduce((s, r) => s + r.y, 0);
+  const vendorMsg = `Order for ${ev.title}:\n${rows.map((r) => `- ${r.n}: ${r.q}${r.y ? ` (${r.y} yards)` : ''}`).join('\n')}${yards ? `\nTotal fabric: ${yards} yards` : ''}`;
+  $('#vendor').innerHTML = `<h2>Tell your vendor <button class="btn sm" id="copyVendor">Copy</button></h2>
+    ${rows.length ? rows.map((r) => `<div><span>${esc(r.n)}</span><span class="num"><b>${r.q}</b>${r.y ? ` · ${r.y} yds` : ''}</span></div>`).join('') + (yards ? `<div class="total"><span>Fabric to buy</span><span class="num">${yards} yards</span></div>` : '') : '<div class="empty">Counts appear once guests pay.</div>'}
+    <p class="muted" style="font-size:12.5px;margin-top:8px">Counts guests who have paid something.</p>`;
+  $('#copyVendor').onclick = async () => { try { await navigator.clipboard.writeText(vendorMsg); toast('Copied for your vendor', 'ok'); } catch {} };
+  list();
+}
+
+const FILTERS = [['all', 'All'], ['awaiting', 'To confirm'], ['owing', 'Owing'], ['paid', 'Paid'], ['ready', 'Ready for pickup'], ['collected', 'Collected']];
+function list() {
+  const c = counts();
+  $('#filters').innerHTML = FILTERS.map(([k2, l]) => `<button class="${view.f === k2 ? 'on' : ''}" data-f="${k2}">${l}<span>${c[k2]}</span></button>`).join('');
+  $$('#filters button').forEach((b) => (b.onclick = () => { view.f = b.dataset.f; list(); }));
+  const q = view.q.trim().toLowerCase();
+  const rows = orders.filter((o) => {
+    if (view.f === 'awaiting' && o.status !== 'awaiting') return false;
+    if (view.f === 'owing' && o.status === 'paid') return false;
+    if (view.f === 'paid' && o.status !== 'paid') return false;
+    if (view.f === 'ready' && !(o.status === 'paid' && !o.collectedAt)) return false;
+    if (view.f === 'collected' && !o.collectedAt) return false;
+    return !q || `${o.name} ${o.phone}`.toLowerCase().includes(q);
+  }).sort((a, b) => b.createdAt - a.createdAt);
+  $('#list').innerHTML = rows.length ? rows.map((o) => `<div class="ord" data-o="${o.id}">
+      <span class="av">${esc(initials(o.name))}</span>
+      <span class="m"><b>${esc(o.name)}</b><small>${esc(itemsTxt(o))} · ${ago(o.createdAt)}</small></span>
+      <span class="r"><span class="amt num">${naira(o.amount)}</span><span class="badges">${badge(o)}</span></span></div>`).join('')
+    : `<div class="empty">${orders.length ? 'Nobody here.' : 'No orders yet. Share the guest link on WhatsApp to start.'}</div>`;
+  $$('.ord').forEach((r) => (r.onclick = () => detail(r.dataset.o)));
+}
+function badge(o) {
+  const s = { paid: 'Paid', awaiting: 'To confirm', part: `Owes ${naira(due(o))}`, unpaid: 'Not paid' }[o.status];
+  return `<span class="badge s-${o.status}">${s}</span>${o.collectedAt ? '<span class="badge s-collected">Collected</span>' : ''}`;
+}
+
+function remindText(o) {
+  return `Hello ${firstName(o.name)}, a friendly reminder about your aso-ebi for ${ev.title}: ${o.paid ? `${naira(due(o))} is left to pay` : `${naira(o.amount)} is still unpaid`}.${ev.deadline ? ` Orders close ${dateLong(ev.deadline)}.` : ''} You can pay here: ${ticketLink(o)} Thank you!`;
+}
+function detail(id) {
+  const o = orders.find((x) => x.id === id); if (!o) return;
+  sheet(o.name, `
+    <div style="margin:-4px 0 12px">${badge(o)}</div>
+    <dl class="kv"><dt>Phone</dt><dd>${esc(o.phone)}</dd><dt>Ordered</dt><dd>${esc(itemsTxt(o))}</dd><dt>Total</dt><dd class="num">${naira(o.amount)}</dd><dt>Paid</dt><dd class="num">${naira(o.paid)}${due(o) ? ` · owes <b>${naira(due(o))}</b>` : ''}</dd>
+    ${o.note ? `<dt>Note</dt><dd>${esc(o.note)}</dd>` : ''}<dt>Pickup code</dt><dd class="num"><b>${esc(o.code)}</b></dd>${o.collectedAt ? `<dt>Collected</dt><dd>${esc(when(o.collectedAt))}</dd>` : ''}</dl>
+    <div class="hist">${o.payments.map((p) => `<div><span>${{ paystack: 'Paystack', transfer: 'Bank transfer', cash: 'Cash', test: 'Demo payment' }[p.method] || p.method} · ${esc(when(p.at))}</span><b class="num">${naira(p.amount)}</b></div>`).join('')}
+    ${o.claims.filter((c) => c.state !== 'accepted').map((c) => `<div><span>Transfer claim · ${c.state === 'pending' ? 'waiting' : 'rejected'} · ${esc(when(c.at))}</span><span class="num">${naira(c.amount)}</span></div>`).join('')}</div>
+    <div style="display:grid;gap:8px;margin-top:14px">
+      ${due(o) ? `<a class="btn wa" target="_blank" rel="noopener" href="${waLink(o.phone, remindText(o))}">Remind on WhatsApp</a><button class="btn" id="dCash">Record cash or transfer I received</button>` : ''}
+      ${o.status === 'paid' && !o.collectedAt ? `<button class="btn pri" id="dCollect">Mark as collected</button>` : ''}
+      ${o.collectedAt ? `<button class="btn" id="dUncollect">Undo collected</button>` : ''}
+      <a class="btn" target="_blank" rel="noopener" href="${waLink(o.phone, `Hello ${firstName(o.name)}, here is your aso-ebi ticket for ${ev.title}: ${ticketLink(o)}`)}">Send their ticket link</a>
+      <button class="btn bad" id="dDel">Delete order</button>
+    </div>`);
+  $('#dCash')?.addEventListener('click', () => {
+    const v = prompt(`How much did ${firstName(o.name)} pay you? (₦)`, String(due(o)));
+    const n = Number(String(v || '').replace(/\D/g, ''));
+    if (n) act(o.id, { action: 'cash', amount: n }, 'Payment recorded');
+  });
+  $('#dCollect')?.addEventListener('click', () => act(o.id, { action: 'collect' }, 'Marked as collected'));
+  $('#dUncollect')?.addEventListener('click', () => act(o.id, { action: 'uncollect' }, 'Undone'));
+  $('#dDel').onclick = () => { if (confirm(`Delete ${o.name}'s order? This cannot be undone.`)) act(o.id, { action: 'delete' }, 'Order deleted'); };
+}
+async function act(id, body, msg) {
+  try { await api(`/admin/${slug}/orders/${id}`, { method: 'POST', body, key }); closeSheet(); toast(msg, 'ok'); await load(true); }
+  catch (e) { toast(e.message, 'bad'); }
+}
+
+function remindAll() {
+  const owing = orders.filter((o) => o.status === 'unpaid' || o.status === 'part');
+  sheet(`Remind ${owing.length} guest${owing.length === 1 ? '' : 's'}`, owing.length ? `
+    <p class="muted" style="margin-bottom:12px">Each button opens WhatsApp with a polite message and their personal payment link.</p>
+    ${owing.map((o) => `<div class="claim"><span class="av">${esc(initials(o.name))}</span><span class="m"><b>${esc(o.name)}</b><small>Owes ${naira(due(o))}</small></span><a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(o.phone, remindText(o))}">Remind</a></div>`).join('')}
+    <button class="btn wide" id="copyGroup" style="margin-top:6px">Copy one message for the WhatsApp group</button>` : '<div class="empty">Everyone has paid or sent a transfer.</div>');
+  $('#copyGroup')?.addEventListener('click', async () => {
+    const t = `Aso-ebi for ${ev.title}: if you have not paid yet, please do${ev.deadline ? ` before ${dateLong(ev.deadline)}` : ''}. Pay here and get your pickup code: ${guestLink()}`;
+    try { await navigator.clipboard.writeText(t); toast('Copied', 'ok'); } catch {}
+  });
+}
+
+// ---------- pickup: scan QR or type the code ----------
+let stream = null, scanning = false;
+function pickup() {
+  sheet('Pickup', `
+    <div class="scanframe" id="sf" style="display:none"><video id="vid" playsinline muted></video></div>
+    <button class="btn wide" id="camBtn" style="margin-bottom:12px">Scan ticket QR with camera</button>
+    <form id="pf" style="display:flex;gap:8px"><input class="input num" id="pc" placeholder="Or type the 6-letter code" maxlength="6" style="text-transform:uppercase;letter-spacing:.15em;font-weight:700" autocomplete="off"><button class="btn pri">Find</button></form>
+    <div id="found"></div>`);
+  sheet.onclose = stopCam;
+  $('#pf').onsubmit = (e) => { e.preventDefault(); find($('#pc').value); };
+  $('#camBtn').onclick = startCam;
+  setTimeout(() => $('#pc')?.focus(), 300);
+}
+async function startCam() {
+  try {
+    if (!window.jsQR) await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js');
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+  } catch { toast('Camera not available. Type the code instead.', 'bad'); return; }
+  const v = $('#vid'); v.srcObject = stream; await v.play();
+  $('#sf').style.display = ''; $('#camBtn').style.display = 'none';
+  scanning = true;
+  const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+  const tick = () => {
+    if (!scanning || !$('#vid')) return;
+    if (v.readyState >= 2) {
+      c.width = v.videoWidth; c.height = v.videoHeight; g.drawImage(v, 0, 0);
+      const r = window.jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+      if (r?.data) { scanning = false; navigator.vibrate?.(80); find(r.data); setTimeout(() => { scanning = true; tick(); }, 2500); return; }
+    }
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+function stopCam() { scanning = false; stream?.getTracks().forEach((t) => t.stop()); stream = null; }
+async function find(code) {
+  if (!code.trim()) return;
+  try {
+    const { order: o } = await api(`/admin/${slug}/pickup`, { method: 'POST', body: { code }, key });
+    const ok = o.status === 'paid' && !o.collectedAt;
+    $('#found').innerHTML = `<div class="found ${ok ? 'ok' : 'bad'}"><b>${esc(o.name)}</b><div style="margin:4px 0 10px">${esc(itemsTxt(o))}</div>
+      ${o.collectedAt ? `<div><b style="font-size:16px">Already collected</b> on ${esc(when(o.collectedAt))}. Do not hand over again.</div>`
+        : o.status !== 'paid' ? `<div><b style="font-size:16px">Not fully paid.</b> Owes ${naira(due(o))}.</div>`
+        : `<button class="btn pri big wide" id="hand">Hand over fabric</button>`}</div>`;
+    $('#hand')?.addEventListener('click', async () => {
+      try { await api(`/admin/${slug}/orders/${o.id}`, { method: 'POST', body: { action: 'collect' }, key }); $('#found').innerHTML = `<div class="found ok"><b>Done ✓</b>${esc(firstName(o.name))} has collected. Next guest!</div>`; $('#pc').value = ''; load(true); }
+      catch (e) { toast(e.message, 'bad'); }
+    });
+  } catch (e) { $('#found').innerHTML = `<div class="found bad"><b>Not found</b>${esc(e.message)}</div>`; }
+}
+
+// ---------- settings ----------
+function settings() {
+  sheet('Event settings', `<form id="sf2" style="display:grid;gap:12px">
+    <label class="check"><input type="checkbox" name="closed" ${ev.closedFlag ? 'checked' : ''}><span><b>Close orders</b><small>Guests can still see their tickets and pay what they owe.</small></span></label>
+    <label class="field"><span>Event name</span><input class="input" name="title" value="${esc(ev.title)}"></label>
+    <div class="row2"><label class="field"><span>Party date</span><input class="input" type="date" name="date" value="${esc(ev.date)}"></label>
+    <label class="field"><span>Orders close</span><input class="input" type="date" name="deadline" value="${esc(ev.deadline)}"></label></div>
+    <label class="field"><span>Venue</span><input class="input" name="venue" value="${esc(ev.venue)}"></label>
+    <label class="field"><span>Pickup place and time</span><input class="input" name="pickup" value="${esc(ev.pickup)}"></label>
+    <div class="row2"><label class="field"><span>Your name</span><input class="input" name="oname" value="${esc(ev.organiser?.name)}"></label>
+    <label class="field"><span>Your WhatsApp</span><input class="input" name="ophone" value="${esc(ev.organiser?.phone)}"></label></div>
+    <p class="muted" style="font-size:12.5px">Your organiser link is private. Anyone with it can manage this event.</p>
+  </form>`, `<button class="btn" id="logout">Log out</button><button class="btn pri" id="saveSet">Save</button>`);
+  $('#logout').onclick = () => { localStorage.removeItem(KEYN); location.reload(); };
+  $('#saveSet').onclick = async () => {
+    const f = $('#sf2');
+    try {
+      await api('/admin/' + slug, { method: 'PATCH', key, body: { closed: f.closed.checked, title: f.title.value, date: f.date.value, deadline: f.deadline.value, venue: f.venue.value, pickup: f.pickup.value, organiser: { name: f.oname.value, phone: f.ophone.value } } });
+      closeSheet(); toast('Saved', 'ok'); load();
+    } catch (e) { toast(e.message, 'bad'); }
+  };
+}
+
+function csv() {
+  const head = ['name', 'phone', 'items', 'amount', 'paid', 'owing', 'status', 'pickup_code', 'collected_at', 'note', 'ordered_at'];
+  const q = (v) => (v == null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+  const rows = orders.map((o) => [o.name, o.phone, itemsTxt(o), o.amount, o.paid, due(o), o.status, o.code, o.collectedAt ? new Date(o.collectedAt).toISOString() : '', o.note, new Date(o.createdAt).toISOString()].map(q).join(','));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([[head.join(','), ...rows].join('\n')], { type: 'text/csv' }));
+  a.download = `${slug}-asoebi.csv`; a.click();
+}
+
+load();
+</script>
+</body>
+</html>

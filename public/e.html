@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aso-ebi · AsoPay</title>
+<meta name="theme-color" content="#0f6b4f">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<style>
+body{background:var(--bg)}
+.page{display:grid;min-height:100vh}
+.cover{position:relative;min-height:330px;background:var(--a) center/cover no-repeat;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 20px 64px;overflow:hidden}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.72) 100%)}
+.cover > *{position:relative;z-index:1}
+.brand{position:absolute;top:16px;left:16px;display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:99px;background:rgba(255,255,255,.92);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none;z-index:2}
+.brand img{width:22px;height:22px;border-radius:7px}
+.kicker{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.cover h1{font-family:var(--display);font-weight:700;font-size:38px;line-height:1.02;letter-spacing:-.02em;margin:6px 0 12px;text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.25)}
+.chip.hot{background:var(--b);color:var(--b-ink);border-color:var(--b)}
+.main{position:relative;margin:-40px auto 0;width:100%;max-width:600px;padding:0 14px 140px}
+.panel{background:var(--card);border-radius:26px;box-shadow:var(--shadow);border:1px solid var(--line);padding:18px}
+.proof{display:flex;align-items:center;gap:12px;padding:2px 2px 16px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.stack{display:flex}
+.stack span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;border:2.5px solid #fff;margin-left:-9px;background:var(--a-soft);color:var(--a-deep)}
+.stack span:first-child{margin-left:0}
+.stack span:nth-child(2n){background:var(--b-soft);color:#6b4b00}
+.proof b{display:block;font-size:15px}
+.proof small{color:var(--ink-3);font-size:13px;display:block;min-height:18px;transition:opacity .3s}
+h2{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.01em;margin:4px 0 12px}
+.pk{display:flex;align-items:center;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:18px;margin-bottom:10px;background:#fff;transition:border-color .15s,background .15s}
+.pk.on{border-color:var(--a);background:var(--a-soft)}
+.pk .sw{width:48px;height:48px;border-radius:14px;background:var(--a) center/cover;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.pk .t{flex:1;min-width:0}
+.pk .t b{display:block;font-weight:700}
+.pk .t small{display:block;color:var(--ink-3);font-size:13px}
+.pk .t .price{font-family:var(--display);font-weight:700;font-size:18px;color:var(--a-deep);margin-top:2px}
+.step{display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:12px;padding:3px;border:1px solid var(--line)}
+.step button{width:34px;height:34px;border-radius:10px;font-size:20px;font-weight:600;display:grid;place-items:center}
+.step button:hover{background:#fff}
+.step b{min-width:22px;text-align:center;font-weight:700}
+.form{display:grid;gap:12px;margin-top:22px}
+.info{margin-top:18px;display:grid;gap:10px}
+.info div{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--bg)}
+.info svg{width:20px;height:20px;flex:none;color:var(--a);margin-top:1px}
+.info b{display:block;font-size:13px;color:var(--ink-3);font-weight:600}
+.paybar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 14px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
+.paybar .in{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:22px;padding:10px 10px 10px 18px;pointer-events:auto;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);transform:translateY(130%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.paybar.on .in{transform:none}
+.paybar:not(.on) .in{pointer-events:none}
+.paybar .tot{flex:1}
+.paybar .tot small{display:block;font-size:12px;opacity:.7}
+.paybar .tot b{font-family:var(--display);font-size:22px}
+.paybar .btn{background:var(--b);border-color:var(--b);color:var(--b-ink);padding:14px 18px}
+.alt{display:block;margin:16px auto 0;color:var(--ink-2);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.bankbox{background:var(--b-soft);border:1px dashed color-mix(in srgb,var(--b) 70%,#000 0%);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.bankbox .n{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:.04em}
+.mine{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--a-soft);margin-bottom:14px;text-decoration:none}
+.mine b{flex:1}
+.closed{padding:14px;border-radius:16px;background:var(--bad-bg);color:var(--bad);font-weight:600;margin-bottom:14px}
+.testnote{font-size:12.5px;color:var(--ink-3);text-align:center;margin-top:10px}
+.upload{display:flex;align-items:center;gap:10px;padding:12px;border:1.5px dashed var(--line);border-radius:14px;cursor:pointer;color:var(--ink-2);font-weight:600}
+.upload img{width:44px;height:44px;object-fit:cover;border-radius:9px}
+@media (min-width:980px){
+  .page{grid-template-columns:minmax(0,1fr) 560px;align-items:start}
+  .cover{position:sticky;top:0;height:100vh;padding:48px 48px 56px}
+  .cover h1{font-size:60px;max-width:620px}
+  .main{margin:0;padding:40px 36px 140px;max-width:none}
+  .paybar{left:auto;width:560px;padding-left:36px;padding-right:36px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="cover" id="cover">
+    <a class="brand" href="/"><img src="/icon.svg" alt="">AsoPay</a>
+    <div class="kicker" id="kicker">Aso-ebi</div>
+    <h1 id="title"><span class="skeleton" style="display:block;height:40px;width:70%"></span></h1>
+    <div class="chips" id="chips"></div>
+  </header>
+  <main class="main">
+    <div class="panel" id="panel">
+      <div class="skeleton" style="height:56px;margin-bottom:16px"></div>
+      <div class="skeleton" style="height:76px;margin-bottom:10px"></div>
+      <div class="skeleton" style="height:76px"></div>
+    </div>
+  </main>
+</div>
+<div class="paybar" id="paybar"><div class="in"><div class="tot"><small id="pbLabel">Total</small><b class="num" id="pbTotal">₦0</b></div><button class="btn" id="pbPay">Continue</button></div></div>
+
+<script type="module">
+import { $, $$, esc, naira, initials, api, toast, dateLong, daysLeft, ago, applyTheme, cover, fabricURL, sheet, closeSheet, shrinkImage, waLink, firstName } from '/common.js';
+
+const slug = location.pathname.split('/')[2];
+let ev, qty = {}, busy = false, proof = null;
+const store = () => { try { return JSON.parse(localStorage.getItem('asopay.orders') || '[]'); } catch { return []; } };
+
+async function load() {
+  try { ev = await api('/events/' + slug); }
+  catch (e) { $('#title').textContent = 'Event not found'; $('#panel').innerHTML = `<p>${esc(e.message)}</p><a class="btn pri" style="margin-top:14px" href="/">Go to AsoPay</a>`; return; }
+  applyTheme(ev.colors);
+  document.title = `Aso-ebi for ${ev.title} · AsoPay`;
+  $('#cover').style.backgroundImage = `url("${cover(ev)}")`;
+  $('#kicker').textContent = 'Aso-ebi for';
+  $('#title').textContent = ev.title;
+  const left = daysLeft(ev.deadline);
+  $('#chips').innerHTML = [
+    ev.date ? `<span class="chip">${esc(dateLong(ev.date))}</span>` : '',
+    ev.closed ? '<span class="chip hot">Orders closed</span>' : left != null ? `<span class="chip hot">${left <= 0 ? 'Closes today' : left === 1 ? 'Closes tomorrow' : `Closes in ${left} days`}</span>` : '',
+  ].join('');
+  render();
+}
+
+function render() {
+  const mine = store().filter((o) => o.slug === slug);
+  const sw = (p, i) => `background-image:url("${ev.image || fabricURL(ev.colors.a, ev.colors.b, ev.slug + i, { w: 200, h: 200 })}")`;
+  $('#panel').innerHTML = `
+    ${mine.length ? `<a class="mine" href="/o/${slug}/${mine[mine.length - 1].id}?k=${mine[mine.length - 1].token}"><b>You have a ticket for this event</b><span class="btn sm pri">View</span></a>` : ''}
+    ${ev.closed ? `<div class="closed">Orders for this aso-ebi are closed. Contact ${esc(ev.organiser?.name || 'the organiser')} if you still need one.</div>` : ''}
+    <div class="proof">
+      <div class="stack">${ev.recent.slice(0, 4).map((r) => `<span>${esc(initials(r.name))}</span>`).join('') || `<span>✦</span>`}</div>
+      <div><b>${ev.stats.paid ? `${ev.stats.paid} ${ev.stats.paid === 1 ? 'guest has' : 'guests have'} paid` : 'Be the first to pay'}</b><small id="ticker">${ev.recent[0] ? `${esc(ev.recent[0].name)} paid ${ago(ev.recent[0].at)}` : 'Pick your package below'}</small></div>
+    </div>
+    <h2>Pick your aso-ebi</h2>
+    ${ev.packages.map((p, i) => `<div class="pk ${qty[p.id] ? 'on' : ''}" data-pk="${p.id}">
+      <span class="sw" style='${sw(p, i)}'></span>
+      <span class="t"><b>${esc(p.name)}</b>${p.desc ? `<small>${esc(p.desc)}</small>` : ''}<div class="price num">${naira(p.price)}</div></span>
+      <span class="step"><button type="button" data-d="-1" aria-label="Less">−</button><b class="num">${qty[p.id] || 0}</b><button type="button" data-d="1" aria-label="More">+</button></span>
+    </div>`).join('')}
+    <form class="form" id="form" autocomplete="on">
+      <h2 style="margin-top:10px">Your details</h2>
+      <label class="field"><span>Full name</span><input class="input" name="name" autocomplete="name" placeholder="As the organiser knows you" required></label>
+      <label class="field"><span>WhatsApp number</span><input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 000 0000" required><small>Your ticket and updates come here.</small></label>
+      <label class="field"><span>Note for the organiser <span class="muted">(optional)</span></span><input class="input" name="note" placeholder="e.g. cap size L, deliver to Ikeja"></label>
+      <div id="acts">
+      ${ev.pay.paystack || ev.pay.test ? `<button class="btn pri big wide" type="submit" id="payBtn" ${ev.closed ? 'disabled' : ''}>Pay now</button>
+        <p class="testnote">${ev.pay.test ? 'Demo mode: payments here are simulated, no real money moves.' : ev.pay.testKey ? 'Paystack test mode: use a Paystack test card.' : 'Secured by Paystack · card, bank transfer or USSD'}</p>` : ''}
+      ${ev.pay.transfer ? `<button class="${ev.pay.paystack || ev.pay.test ? 'alt' : 'btn pri big wide'}" type="button" id="transferBtn" ${ev.closed ? 'disabled' : ''}>${ev.pay.paystack || ev.pay.test ? 'I prefer to pay by bank transfer' : 'Pay by bank transfer'}</button>` : ''}
+      </div>
+    </form>
+    <div class="info">
+      ${ev.venue ? `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>The party</b>${esc(ev.venue)}${ev.date ? ' · ' + esc(dateLong(ev.date)) : ''}</span></div>` : ''}
+      ${ev.pickup ? `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4l1.5 13h13z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg><span><b>Pick up your fabric</b>${esc(ev.pickup)}</span></div>` : ''}
+      ${ev.organiser?.phone ? `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.4A9 9 0 1 1 21 12z"/></svg><span><b>Questions?</b><a href="${waLink(ev.organiser.phone, `Hello ${ev.organiser.name || ''}, I have a question about the aso-ebi for ${ev.title}.`)}" target="_blank" rel="noopener">Chat with ${esc(ev.organiser.name || 'the organiser')} on WhatsApp</a></span></div>` : ''}
+    </div>`;
+  wire();
+  updateTotal();
+  rotateTicker();
+}
+
+function total() { return ev.packages.reduce((s, p) => s + (qty[p.id] || 0) * p.price, 0); }
+function updateTotal() {
+  const t = total();
+  const n = Object.values(qty).reduce((a, b) => a + b, 0);
+  $('#pbTotal').textContent = naira(t);
+  $('#pbLabel').textContent = n ? `${n} item${n > 1 ? 's' : ''}` : 'Total';
+  $('#paybar').classList.toggle('on', t > 0 && !ev.closed && !actsVisible);
+  const pb = $('#payBtn'); if (pb) pb.textContent = t ? `Pay ${naira(t)}` : 'Pay now';
+}
+
+// the floating pay bar is only a shortcut: hide it while the form's own pay buttons are on screen
+let actsVisible = false, io;
+function wire() {
+  io?.disconnect();
+  io = new IntersectionObserver(([en]) => { actsVisible = en.isIntersecting; updateTotal(); }, { rootMargin: '0px 0px -40px 0px' });
+  io.observe($('#acts'));
+  $$('.pk').forEach((el) => {
+    el.onclick = (e) => {
+      const id = el.dataset.pk;
+      const d = e.target.closest('[data-d]') ? +e.target.closest('[data-d]').dataset.d : (qty[id] ? 0 : 1);
+      if (!d && !e.target.closest('[data-d]')) return;
+      qty[id] = Math.max(0, Math.min(20, (qty[id] || 0) + d));
+      el.classList.toggle('on', !!qty[id]);
+      el.querySelector('.step b').textContent = qty[id];
+      updateTotal();
+    };
+  });
+  $('#form').onsubmit = (e) => { e.preventDefault(); start('online'); };
+  const tb = $('#transferBtn'); if (tb) tb.onclick = () => start('transfer');
+  $('#pbPay').onclick = () => {
+    const f = $('#form');
+    if (!f.name.value.trim() || !f.phone.value.trim()) { f.name.value.trim() ? f.phone.focus() : f.name.focus(); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Add your name and WhatsApp number'); return; }
+    start(ev.pay.paystack || ev.pay.test ? 'online' : 'transfer');
+  };
+}
+
+let tick = 0;
+function rotateTicker() {
+  clearInterval(rotateTicker.t);
+  if (ev.recent.length < 2) return;
+  rotateTicker.t = setInterval(() => {
+    const el = $('#ticker'); if (!el) return;
+    tick = (tick + 1) % ev.recent.length;
+    el.style.opacity = 0;
+    setTimeout(() => { el.textContent = `${ev.recent[tick].name} paid ${ago(ev.recent[tick].at)}`; el.style.opacity = 1; }, 300);
+  }, 3500);
+}
+
+function details() {
+  const f = $('#form');
+  const items = ev.packages.filter((p) => qty[p.id]).map((p) => ({ packageId: p.id, qty: qty[p.id] }));
+  if (!items.length) { toast('Pick at least one package'); $('.pk')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return null; }
+  const name = f.name.value.trim(), phone = f.phone.value.trim();
+  if (name.length < 2) { toast('Enter your full name'); f.name.focus(); return null; }
+  if (phone.replace(/\D/g, '').length < 10) { toast('Enter a working WhatsApp number'); f.phone.focus(); return null; }
+  return { name, phone, note: f.note.value.trim(), items };
+}
+async function createOrder(d) {
+  const o = await api(`/events/${slug}/orders`, { method: 'POST', body: d });
+  const list = store().filter((x) => !(x.slug === slug && x.id === o.id));
+  list.push({ slug, id: o.id, token: o.token, title: ev.title, at: Date.now() });
+  localStorage.setItem('asopay.orders', JSON.stringify(list.slice(-30)));
+  return o;
+}
+const ticket = (o, extra = '') => `/o/${slug}/${o.id}?k=${o.token}${extra}`;
+
+async function start(mode) {
+  if (busy || ev.closed) return;
+  const d = details(); if (!d) return;
+  if (mode === 'transfer') return transferSheet(d);
+  if (ev.pay.test) return testCheckout(d);
+  busy = true; setBusy(true);
+  try {
+    const o = await createOrder(d);
+    const p = await api(`/orders/${slug}/${o.id}/pay?k=${o.token}`, { method: 'POST' });
+    if (p.url) location.href = p.url; else location.href = ticket(o, '&new=1');
+  } catch (e) { toast(e.message, 'bad'); busy = false; setBusy(false); }
+}
+function setBusy(on) { [$('#payBtn'), $('#pbPay')].forEach((b) => { if (!b) return; b.disabled = on; if (on) b.innerHTML = '<span class="spin"></span>'; }); if (!on) updateTotal(); if (!on) $('#pbPay').textContent = 'Continue'; }
+
+function testCheckout(d) {
+  const t = total();
+  sheet('Demo checkout', `
+    <div style="text-align:center;padding:6px 0 4px">
+      <div class="muted" style="font-size:13px">Paying for</div>
+      <div class="display" style="font-size:20px;font-weight:700">${esc(ev.title)}</div>
+      <div class="display num" style="font-size:44px;font-weight:800;margin:8px 0 4px">${naira(t)}</div>
+      <div class="muted" style="font-size:13.5px">${ev.packages.filter((p) => qty[p.id]).map((p) => `${qty[p.id]} × ${esc(p.name)}`).join(' · ')}</div>
+    </div>
+    <div style="margin-top:16px;padding:14px;border-radius:16px;background:var(--info-bg);color:#1d3f99;font-size:13.5px">This site is in demo mode, so no real money moves. With a Paystack key, this step opens Paystack checkout (card, bank transfer or USSD).</div>`,
+    `<button class="btn" id="tcCancel">Cancel</button><button class="btn pri" id="tcPay">Pay ${naira(t)}</button>`);
+  $('#tcCancel').onclick = closeSheet;
+  $('#tcPay').onclick = async () => {
+    const b = $('#tcPay'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Paying…';
+    try {
+      const o = await createOrder(d);
+      await api(`/orders/${slug}/${o.id}/pay?k=${o.token}`, { method: 'POST' });
+      location.href = ticket(o, '&new=1');
+    } catch (e) { toast(e.message, 'bad'); b.disabled = false; b.textContent = `Pay ${naira(t)}`; }
+  };
+}
+
+function transferSheet(d) {
+  const t = total();
+  proof = null;
+  sheet('Pay by bank transfer', `
+    <div class="bankbox"><div class="muted" style="font-size:13px">Send exactly <b class="num" style="color:var(--ink)">${naira(t)}</b> to</div>
+      <div class="n num">${esc(ev.bank.number)}</div><div><b>${esc(ev.bank.bank)}</b> · ${esc(ev.bank.name)}</div>
+      <button class="btn sm" style="margin-top:10px" id="copyAcc">Copy account number</button></div>
+    <p class="muted" style="font-size:13.5px;margin-bottom:12px">Use <b style="color:var(--ink)">${esc(firstName(d.name))}</b> as the narration. ${esc(ev.organiser?.name || 'The organiser')} will confirm it and your ticket turns green.</p>
+    <div style="display:grid;gap:12px">
+      <label class="field"><span>Amount you sent</span><input class="input num" id="trAmt" inputmode="numeric" value="${t}"></label>
+      <label class="upload" id="upl"><input type="file" accept="image/*" id="trProof" hidden><span id="uplIn">＋ Add the transfer screenshot <span class="muted">(optional)</span></span></label>
+    </div>`,
+    `<button class="btn" id="trCancel">Cancel</button><button class="btn pri" id="trSent">I have sent it</button>`);
+  $('#trCancel').onclick = closeSheet;
+  $('#copyAcc').onclick = async () => { try { await navigator.clipboard.writeText(ev.bank.number); toast('Account number copied', 'ok'); } catch {} };
+  $('#trProof').onchange = async (e) => {
+    try { proof = await shrinkImage(e.target.files[0], 1100, 0.75); $('#uplIn').innerHTML = `<span style="display:flex;align-items:center;gap:10px"><img src="${proof}" alt="">Screenshot added</span>`; }
+    catch (err) { toast(err.message, 'bad'); }
+  };
+  $('#trSent').onclick = async () => {
+    const b = $('#trSent'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    try {
+      const o = await createOrder(d);
+      await api(`/orders/${slug}/${o.id}/claim?k=${o.token}`, { method: 'POST', body: { amount: Number(String($('#trAmt').value).replace(/\D/g, '')) || t, note: `Narration: ${firstName(d.name)}`, proof } });
+      location.href = ticket(o, '&sent=1');
+    } catch (e) { toast(e.message, 'bad'); b.disabled = false; b.textContent = 'I have sent it'; }
+  };
+}
+
+load();
+</script>
+</body>
+</html>

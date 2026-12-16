@@ -1,0 +1,8 @@
+{
+  "name": "asopay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Collect aso-ebi money without the wahala: guests pick, pay and get a pickup code; organisers see who paid, who owes and who collected.",
+  "type": "module",
+  "engines": { "node": ">=20" }
+}
