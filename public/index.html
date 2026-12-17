@@ -16,19 +16,28 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap">
 <link rel="stylesheet" href="/app.css">
 <style>
-:root{--night:#0f0e0a;--olive-ink:#262a10;--olive:#2f3510;--lime:#d2ea74;--lime-2:#e6f5ab;
-  --bg:#fff;--bg-2:#f3f2ec;--line:#e7e6df;--ink:#16170f;--ink-2:#4c4e44;--ink-3:#8f9187;
+:root{--night:#0f0e0a;--olive-ink:#1f2508;--olive:#2d3702;--olive-2:#3b4610;--lime:#dff56b;--lime-2:#ecfaa8;--sky:#d8e8ec;--lilac:#e3e5fb;
+  --bg:#fff;--bg-2:#f4f4f0;--line:#e6e7e0;--ink:#1c2107;--ink-2:#4b4f3e;--ink-3:#8b8e80;
   --body:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;--display:'Geist',system-ui,sans-serif}
 html{scroll-behavior:smooth}
-body{background:var(--night);font-family:var(--body);color:#fff}
-.btn{border-radius:99px;font-weight:500}
-.btn.white{background:#fff;color:var(--ink);border-color:#fff}
-.btn.glass{background:rgba(12,11,8,.42);color:#fff;border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.btn.lime{background:var(--lime);border-color:var(--lime);color:var(--olive-ink)}
-.btn.dark{background:var(--olive-ink);border-color:var(--olive-ink)}
+body{background:#fff;font-family:var(--body);color:var(--ink)}
 .sheet{color:var(--ink)}
+.btn{border-radius:99px;font-weight:500}
+.btn.dark{background:var(--olive);border-color:var(--olive);color:#fff}
+.wrap{max-width:1320px;margin:0 auto;padding:0 48px}
 
-/* ---------- nav (as in the reference) ---------- */
+/* pill buttons, as in the reference */
+.b{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:99px;font-size:14.5px;font-weight:500;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;border:1px solid transparent;transition:transform .2s,background .2s}
+.b:hover{transform:translateY(-1px)}
+.b.sm{padding:9px 16px;font-size:13.5px}
+.b.dark{background:var(--olive);color:#fff}
+.b.dark:hover{background:var(--olive-2)}
+.b.line{background:#fff;color:var(--ink);border-color:#d9dbd0}
+.b.grey{background:#7d806c;color:#fff}
+.b.lime{background:var(--lime);color:var(--olive-ink)}
+.ar::after{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4' stroke='black' stroke-width='1.7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4' stroke='black' stroke-width='1.7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* ---------- nav ---------- */
 .nav{position:absolute;left:0;right:0;top:0;z-index:30}
 .nav .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:104px;padding:0 48px;max-width:1600px;margin:0 auto}
 .pill{display:flex;align-items:center;gap:2px;padding:6px;border-radius:99px;background:rgba(12,11,8,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -47,10 +56,9 @@ body{background:var(--night);font-family:var(--body);color:#fff}
 .drawer a:hover{background:rgba(255,255,255,.07)}
 .nav.open .drawer{display:flex}
 
-/* ---------- scenes: full-bleed photo, headline bottom-left, white card bottom-right ---------- */
+/* ---------- hero ---------- */
 .scene{position:relative;height:100svh;min-height:700px;max-height:1000px;overflow:hidden;background:#15120d;color:#fff;isolation:isolate}
 .scene .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 30%);z-index:-2}
-.scene .bg.flip{transform:scaleX(-1)}
 .scene::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(90deg,rgba(12,10,6,.62) 0%,rgba(12,10,6,.22) 38%,rgba(12,10,6,0) 60%),linear-gradient(0deg,rgba(12,10,6,.7) 0%,rgba(12,10,6,.12) 34%,rgba(12,10,6,0) 50%),linear-gradient(180deg,rgba(12,10,6,.35) 0%,rgba(12,10,6,0) 16%)}
 #top .bg{scale:1.07;transition:scale 3s cubic-bezier(.2,.7,.2,1)}
@@ -60,9 +68,10 @@ body{background:var(--night);font-family:var(--body);color:#fff}
 .big .ln{display:block;white-space:nowrap}
 .big .s1{color:rgba(255,255,255,.86)}
 .big .s2{color:rgba(255,255,255,.6)}
-.big .wd{display:inline-block}
-.sub{margin-top:24px;font-size:16px;color:rgba(255,255,255,.45);letter-spacing:-.005em}
-@media (min-width:861px){.sub{white-space:nowrap}}
+.wd{display:inline-block}
+.sub{margin-top:24px;font-size:16px;color:rgba(255,255,255,.62);letter-spacing:-.005em}
+@media (min-width:861px){.scene .sub{white-space:nowrap}}
+.after{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
 .js .scene .big .wd{opacity:0;filter:blur(16px);transform:translateY(10px)}
 .js .scene .sub{opacity:0;filter:blur(10px)}
 .js .scene .card,.js .scene .after{opacity:0;transform:translateY(26px)}
@@ -72,7 +81,7 @@ body{background:var(--night);font-family:var(--body);color:#fff}
 @keyframes focus{to{opacity:1;filter:blur(0);transform:none}}
 @keyframes rise{to{opacity:1;transform:none}}
 
-/* the white card */
+/* hero card */
 .card{flex:none;width:316px;min-height:316px;background:#fff;color:var(--olive-ink);border:0;border-radius:28px;padding:26px 26px 22px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);display:flex;flex-direction:column}
 .card .hd{display:flex;align-items:center;gap:10px}
 .card .hd b{font-size:26px;font-weight:600;letter-spacing:-.045em}
@@ -83,70 +92,182 @@ body{background:var(--night);font-family:var(--body);color:#fff}
 .tabs button{border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:500;color:#c4c6bc;cursor:pointer;letter-spacing:-.01em}
 .tabs button:nth-child(2){color:#9fa196}
 .tabs button.on{color:var(--olive-ink);font-weight:600}
-/* floating bars, as in the reference chart */
 .float{position:relative;flex:1;min-height:150px;margin-top:10px}
 .float .col{position:absolute;bottom:0;top:0;width:19%}
 .float .col:nth-child(1){left:0}.float .col:nth-child(2){left:27%}.float .col:nth-child(3){left:54%}.float .col:nth-child(4){left:81%}
-.float span{position:absolute;left:0;right:0;border-radius:5px;background:var(--olive-ink);transition:bottom .9s cubic-bezier(.3,1.1,.4,1),height .9s cubic-bezier(.3,1.1,.4,1),opacity .4s;bottom:var(--b);height:var(--h)}
+.float span{position:absolute;left:0;right:0;border-radius:5px;background:var(--olive);transition:bottom .9s cubic-bezier(.3,1.1,.4,1),height .9s cubic-bezier(.3,1.1,.4,1),opacity .4s;bottom:var(--b);height:var(--h)}
 .float span.ghost{background:#b9bcaa;height:3px!important;border-radius:2px;left:6%;right:6%}
 .float span.lime{background:var(--lime)}
 .float span.thin{border-radius:3px}
-/* list rows */
-.rows{margin-top:16px;display:grid;gap:10px;flex:1}
-.rows div{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:-.01em;transition:opacity .3s}
-.rows .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none;background:#eef0e4;color:var(--olive-ink)}
-.rows .nm{flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rows .am{color:#8f9187;font-size:13px}
-.rows .st{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(210,234,116,.28)}
-.rows .st.o{background:#e8a33d;box-shadow:0 0 0 3px rgba(232,163,61,.2)}
-.rows .st.p{background:var(--olive-ink);box-shadow:none}
-/* transfer */
-.rcpt{margin-top:16px;display:flex;gap:12px;align-items:center}
-.rcpt .shot{width:54px;height:72px;border-radius:10px;background:linear-gradient(160deg,#eceee2,#d9dccb);position:relative;flex:none}
-.rcpt .shot::before{content:"";position:absolute;left:9px;right:9px;top:12px;height:5px;border-radius:3px;background:#b9bcaa;box-shadow:0 11px 0 #c9cbbd,0 22px 0 #c9cbbd,0 38px 0 var(--lime)}
-.rcpt b{display:block;font-size:17px;font-weight:600;letter-spacing:-.03em}
-.rcpt small{color:#8f9187;font-size:13px}
-.acts{display:flex;gap:8px;margin-top:auto;padding-top:18px}
-.acts button{flex:1;border-radius:99px;padding:11px 10px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--olive-ink)}
-.acts button.ok{background:var(--olive-ink);border-color:var(--olive-ink);color:var(--lime)}
-/* pickup */
-.qrbox{display:flex;gap:14px;align-items:center;margin-top:16px;flex:1}
-.qrbox svg{width:112px;height:112px;flex:none}
-.qrbox b{display:block;font-size:20px;font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums}
-.qrbox small{display:block;color:#8f9187;font-size:12.5px;margin-top:4px;line-height:1.4}
 
-/* ---------- how it works ---------- */
-.how{background:var(--night);padding:140px 0 120px}
-.how .wrap{max-width:1600px;padding:0 48px}
-.how .head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap}
-.how .sub{margin-top:0;max-width:380px;white-space:normal}
-.steps{display:grid;gap:16px;margin-top:56px}
-@media (min-width:861px){.steps{grid-template-columns:repeat(3,1fr)}}
-.step{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;max-height:620px;width:100%;isolation:isolate}
-.step img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
-.step:hover img{transform:scale(1.04)}
-.step::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(12,10,6,.85) 0%,rgba(12,10,6,.1) 50%,rgba(12,10,6,0) 70%)}
-.step .n{position:absolute;left:22px;top:22px}
-.step .t{position:absolute;left:26px;right:26px;bottom:26px}
-.step .t b{display:block;font-size:30px;font-weight:500;letter-spacing:-.045em;line-height:1.05}
-.step .t p{color:rgba(255,255,255,.55);font-size:15px;margin-top:10px;line-height:1.45}
+/* ---------- light sections: headings ink in word by word ---------- */
+.sec{position:relative}
+.h2{--hc:var(--ink);--hs:#cfd1c5;font-weight:500;font-size:clamp(34px,3.7vw,58px);line-height:1.04;letter-spacing:-.05em;color:var(--hc)}
+.js [data-reveal] .wd{color:var(--hs);opacity:.35;filter:blur(8px);transform:translateY(6px)}
+.in [data-reveal] .wd{animation:ink 1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i) * 90ms + .1s)}
+@keyframes ink{to{color:var(--hc);opacity:1;filter:blur(0);transform:none}}
+.js .sec .rv{opacity:0;transform:translateY(28px)}
+.sec.in .rv{animation:rise 1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--d,0) * 1ms + .35s)}
+.p{font-size:14.5px;line-height:1.5;color:var(--ink-3);max-width:420px;letter-spacing:-.005em}
+.p b{color:var(--ink);font-weight:500}
 
-/* ---------- create ---------- */
-.scene.create{height:auto;max-height:none;min-height:100svh;padding:150px 0 48px}
-.scene.create .inner{position:relative;inset:auto;align-items:flex-end}
-.scene.create::after{background:linear-gradient(90deg,rgba(12,10,6,.75) 0%,rgba(12,10,6,.3) 45%,rgba(12,10,6,.2) 100%),linear-gradient(0deg,rgba(12,10,6,.6),rgba(12,10,6,0) 40%)}
-.after{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
-.after .btn{padding:14px 22px;font-size:15px}
-.wiz.card{width:min(540px,100%);min-height:0;padding:28px;color:var(--ink)}
+/* trust strip */
+.trust{padding:34px 0 0;text-align:center}
+.tag{display:inline-block;padding:8px 18px;border-radius:99px;background:var(--bg-2);font-size:13.5px;color:var(--ink-2);letter-spacing:-.01em}
+.marq{margin-top:34px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.track{display:flex;gap:64px;width:max-content;animation:marq 38s linear infinite}
+.track span{display:flex;align-items:center;gap:9px;font-size:22px;font-weight:600;letter-spacing:-.045em;color:#3b4126;white-space:nowrap}
+.track svg{width:24px;height:24px;flex:none}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* intro */
+.intro{padding:120px 0 110px}
+.intro .g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:start}
+.intro .btns{display:flex;gap:10px;margin:30px 0 56px;flex-wrap:wrap}
+.intro .p+.p{margin-top:18px}
+.duo{display:flex;gap:16px;align-items:flex-end;padding-top:46px}
+.fc{border-radius:18px;position:relative;overflow:hidden}
+.fc.sky{width:340px;background:var(--sky);padding:30px 26px 26px}
+.fc h3{font-size:24px;font-weight:500;letter-spacing:-.045em;line-height:1.15}
+.fc ul{list-style:none;margin:30px 0 20px;display:grid;gap:7px}
+.fc li{font-size:12.5px;color:var(--ink-2);display:flex;gap:8px}
+.fc li::before{content:"→";color:var(--ink-3)}
+.fc.ink{width:300px;height:326px;background:#1b2006;color:var(--lime);padding:22px}
+.fc.ink::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 70% at 20% 0%,rgba(223,245,107,.08),transparent 60%)}
+.fc.ink h3{position:absolute;left:22px;right:22px;bottom:24px;font-size:23px}
+.mini{position:relative;width:158px;padding:10px;border-radius:13px;background:#a8ac8c}
+.mini .t,.mini2 .t{display:inline-block;font-size:10.5px;font-weight:500;padding:4px 9px;border-radius:99px;background:#fff;color:var(--ink)}
+.avs{display:flex;margin-top:14px}
+.avs img,.avs i{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid #a8ac8c;margin-right:-8px;background:#e9ebdc}
+.avs i{display:grid;place-items:center;font-style:normal;color:var(--ink);font-size:16px;background:#fff}
+.mini2{position:absolute;left:186px;top:58px;width:150px;padding:10px;border-radius:13px;border:1px solid rgba(223,245,107,.5);background:#1b2006}
+.mini2 .t{background:var(--lime)}
+.pm{display:flex;gap:6px;margin-top:14px}
+.pm i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:600}
+.pm i:nth-child(1){background:var(--lime);color:var(--olive)}
+.pm i:nth-child(2){background:#fff;color:var(--olive)}
+.pm i:nth-child(3){background:#4f5a1a;color:var(--lime)}
+.pm svg{width:15px;height:15px}
+
+/* three cards */
+.access{padding:80px 0 120px}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:46px}
+.tc{position:relative;height:400px;border-radius:18px;overflow:hidden;isolation:isolate}
+.tc h3{font-size:34px;font-weight:500;letter-spacing:-.05em;line-height:1.02}
+.tc.green{background:linear-gradient(125deg,#5f8f25 0%,#a9d264 22%,#eaf6cf 42%,#b7dc78 60%,#79aa34 82%,#c8e79a 100%)}
+.tc.green::before{content:"";position:absolute;inset:-20%;z-index:-1;background:radial-gradient(40% 30% at 30% 80%,rgba(255,255,255,.55),transparent),radial-gradient(30% 40% at 80% 20%,rgba(60,110,20,.45),transparent);filter:blur(20px)}
+.inw{background:#fff;border-radius:14px;padding:22px}
+.tc.green .inw{position:absolute;left:34px;right:34px;top:56px;bottom:56px;display:flex;flex-direction:column}
+.inw b{font-size:20px;font-weight:500;letter-spacing:-.04em;color:var(--ink)}
+.chips{margin:22px -22px 0;display:grid;gap:8px;overflow:hidden}
+.cr{display:flex;gap:6px;width:max-content;animation:marq 22s linear infinite}
+.cr.r2{animation-direction:reverse;animation-duration:26s}
+.cr i{font-style:normal;font-size:12px;font-weight:500;padding:7px 13px;border-radius:99px;background:#eef0e6;color:var(--ink-2);white-space:nowrap}
+.cr i.d{background:var(--olive);color:#fff}.cr i.l{background:var(--lime);color:var(--olive)}.cr i.s{background:#dcebee}
+.inw p{margin-top:auto;font-size:12px;line-height:1.45;color:var(--ink-3)}
+.tc.lilac{background:var(--lilac);padding:30px 28px}
+.tc.lilac h3{color:var(--ink)}
+.tc.lilac .inw{position:absolute;left:28px;right:28px;bottom:30px;padding:20px}
+.inw small{font-size:11.5px;color:var(--ink-2)}
+.amt{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.amt b{font-size:30px;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.amt span{font-size:11.5px;color:var(--ink-3)}
+.lgd{display:flex;gap:22px;margin-top:16px;font-size:10.5px;color:var(--ink-2)}
+.lgd span{display:grid;gap:2px}
+.lgd i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.lgd em{font-style:normal;color:var(--ink-3);padding-left:10px}
+.dbar{display:flex;height:11px;margin-top:16px;border-radius:2px;overflow:hidden;background:#e3e4dc}
+.dbar i{height:100%;transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.tc.photo{color:#fff}
+.tc.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;z-index:-2;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.tc.photo:hover img{transform:scale(1.04)}
+.tc.photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,10,6,.45) 0%,rgba(10,10,6,0) 30%,rgba(10,10,6,0) 55%,rgba(10,10,6,.65) 100%)}
+.tc.photo h3{position:absolute;left:28px;top:28px;right:28px}
+.tc.photo p{position:absolute;left:28px;right:28px;bottom:26px;font-size:18px;letter-spacing:-.03em;line-height:1.2}
+
+/* fee + calculator */
+.fee{padding:60px 0 140px}
+.fee .g{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.fee .g>div:first-child{padding-left:6%}
+.fee .p{margin:28px 0 30px;color:var(--ink-2)}
+.calc{position:relative;justify-self:center;width:min(100%,470px);background:var(--lime);border-radius:20px;padding:30px 30px 34px;color:var(--olive-ink);overflow:hidden}
+.calc .deco{position:absolute;right:-6px;top:-10px;width:120px;height:120px;opacity:.35}
+.calc .ct{display:block;font-size:19px;font-weight:500;letter-spacing:-.03em;padding-bottom:20px;border-bottom:1px solid rgba(31,37,8,.14)}
+.calc label{display:block;font-size:13.5px;margin-top:22px;color:var(--ink-2)}
+.calc .v{display:block;font-size:42px;font-weight:500;letter-spacing:-.05em;margin-top:8px;font-variant-numeric:tabular-nums}
+.calc .v.fade{color:rgba(31,37,8,.38)}
+.calc input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:9px;margin:16px 0 4px;background:linear-gradient(90deg,var(--olive) var(--p,20%),rgba(31,37,8,.16) var(--p,20%));outline-offset:6px}
+.calc input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--olive);border:3px solid var(--lime);box-shadow:0 0 0 1px var(--olive);cursor:pointer}
+.calc input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--olive);border:3px solid var(--lime);cursor:pointer}
+.calc hr{border:0;border-top:1px solid rgba(31,37,8,.14);margin:22px 0 0}
+.prices{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.prices button{border:1px solid rgba(31,37,8,.2);background:transparent;color:var(--olive-ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
+.prices button.on{background:var(--olive);border-color:var(--olive);color:var(--lime)}
+.calc .note{display:block;font-size:12px;color:var(--ink-2);margin-top:10px;line-height:1.45}
+
+/* faq */
+.faq{background:var(--olive);color:var(--lime);padding:150px 0}
+.faq .g{display:grid;grid-template-columns:1fr 1.1fr;gap:60px;align-items:center}
+.faq .h2{--hc:var(--lime);--hs:rgba(223,245,107,.3);font-size:clamp(36px,3.6vw,54px)}
+.faq .lead p{margin-top:22px;font-size:14.5px;color:rgba(223,245,107,.72);max-width:320px;line-height:1.5}
+.qa{display:grid;gap:6px}
+.qa .q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 0;border:0;background:none;color:var(--lime);font:inherit;font-size:18px;font-weight:500;letter-spacing:-.03em;text-align:left;cursor:pointer}
+.qa .q i{position:relative;width:14px;height:14px;flex:none}
+.qa .q i::before,.qa .q i::after{content:"";position:absolute;left:0;right:0;top:6px;height:1.6px;background:currentColor;transition:transform .3s}
+.qa .q i::after{transform:rotate(90deg)}
+.qa .it.open .q i::after{transform:rotate(0)}
+.qa .a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.7,.2,1)}
+.qa .it.open .a{grid-template-rows:1fr}
+.qa .a>div{overflow:hidden}
+.qa .a p{padding:0 40px 14px 0;font-size:14px;line-height:1.55;color:rgba(223,245,107,.66)}
+
+/* voices */
+.voice{position:relative;height:100svh;min-height:620px;max-height:900px;overflow:hidden;background:var(--olive);color:#fff;isolation:isolate}
+.voice img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:0;transform:scale(1.06);transition:opacity 1.1s,transform 6s cubic-bezier(.2,.7,.2,1)}
+.voice img.on{opacity:1;transform:scale(1)}
+.voice::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(12,16,4,.82) 0%,rgba(12,16,4,.35) 38%,rgba(12,16,4,0) 60%),linear-gradient(90deg,rgba(12,16,4,.45),rgba(12,16,4,0) 55%)}
+.voice .wrap{position:absolute;left:0;right:0;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+.vq{max-width:940px;transition:opacity .5s,filter .5s}
+.vq.out{opacity:0;filter:blur(8px)}
+.vq small{display:block;font-size:15px;color:var(--lime);letter-spacing:-.01em;margin-bottom:16px}
+.vq blockquote{font-size:clamp(28px,2.9vw,42px);font-weight:500;letter-spacing:-.045em;line-height:1.12;color:var(--lime)}
+.vq blockquote span{color:rgba(255,255,255,.78)}
+.arrows{display:flex;gap:10px;flex:none}
+.arrows button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(8px)}
+.arrows button:hover{background:rgba(255,255,255,.14)}
+.arrows svg{width:16px;height:16px}
+
+/* events */
+.events{padding:120px 0 80px}
+.events .hrow a{font-size:13.5px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px}
+.ev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:44px}
+.ev a{position:relative;display:block;aspect-ratio:4/3.1;border-radius:16px;overflow:hidden;color:#fff;text-decoration:none;isolation:isolate}
+.ev img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.ev a:hover img{transform:scale(1.05)}
+.ev a::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(10,10,6,.72) 0%,rgba(10,10,6,0) 50%)}
+.ev b{position:absolute;left:22px;right:22px;bottom:20px;font-size:21px;font-weight:500;letter-spacing:-.04em;line-height:1.15}
+
+/* call to action + wizard + footer on a lime fade */
+.cta{padding:110px 0 0;background:linear-gradient(180deg,#fff 0%,#fbfdf0 18%,#eef9bd 52%,#e2f77e 82%,var(--lime) 100%);text-align:center}
+.cta .h2{font-size:clamp(36px,3.8vw,58px)}
+.cta .lede{margin:20px auto 0;max-width:520px;font-size:15px;line-height:1.5;color:var(--ink-2)}
+.ex{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:28px;flex-wrap:wrap}
+.ex .lb{font-size:13.5px;color:var(--ink-2)}
+.ex .avs{margin:0}
+.ex .avs img,.ex .avs i{border-color:#f6fbe0;width:34px;height:34px}
+.ex .avs i{background:var(--olive);color:var(--lime);font-size:11px;font-weight:600}
+.ex .sep{width:1px;height:22px;background:#c8cbb9}
+.wiz.card{width:min(560px,100%);min-height:0;padding:30px;color:var(--ink);text-align:left;margin:56px auto 0;box-shadow:0 40px 80px -40px rgba(45,55,2,.45);border-radius:24px}
 .dots{display:flex;gap:6px;margin-bottom:18px}
 .dots i{flex:1;height:4px;border-radius:9px;background:#ecece5}
-.dots i.on{background:var(--olive-ink)}
+.dots i.on{background:var(--olive)}
 .wiz h3{font-size:26px;font-weight:600;letter-spacing:-.045em;margin-bottom:14px;color:var(--olive-ink)}
 .stepw{display:none;gap:14px}
 .stepw.on{display:grid}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .swatch{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:500;color:var(--ink)}
-.swatch.on{border-color:var(--olive-ink)}
+.swatch.on{border-color:var(--olive)}
 .swatch i{width:26px;height:26px;border-radius:50%;flex:none}
 .prev{height:140px;border-radius:18px;background-size:cover;background-position:center;position:relative;display:flex;align-items:flex-end;padding:14px;color:#fff;overflow:hidden}
 .prev::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.65))}
@@ -158,17 +279,33 @@ body{background:var(--night);font-family:var(--body);color:#fff}
 .linkbox code{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
 .warnbox{padding:12px 14px;border-radius:14px;background:var(--warn-bg);color:#7a4a00;font-size:13.5px}
 
-/* ---------- footer (mirrors the nav) ---------- */
-footer{background:var(--night);padding:40px 0 48px;color:rgba(255,255,255,.42);font-size:13px}
-footer .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;max-width:1600px;margin:0 auto;padding:0 48px}
-footer .right{justify-self:end}
-footer .left{justify-self:start}
-footer .pill{background:rgba(255,255,255,.06)}
-footer .base{max-width:1600px;margin:36px auto 0;padding:24px 48px 0;border-top:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-footer .base p{max-width:760px;line-height:1.6}
+footer{background:var(--lime);padding:90px 24px 24px}
+.fcard{max-width:1320px;margin:0 auto;background:var(--olive);border-radius:24px;padding:40px 44px 30px;color:rgba(223,245,107,.6);font-size:13px;display:grid;grid-template-columns:1fr auto;gap:40px 60px}
+.fcard .logo{color:#fff;font-size:23px}
+.fcard .ds{margin-top:22px;max-width:360px;line-height:1.55}
+.fcard .more{display:inline-flex;align-items:center;gap:8px;margin-top:16px;color:rgba(223,245,107,.75);text-decoration:none}
+.fcard .more::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lime)}
+.fnav{display:flex;gap:28px;flex-wrap:wrap}
+.fnav a{color:rgba(255,255,255,.8);text-decoration:none;font-size:13.5px}
+.fnav a:hover{color:#fff}
+.fcols{display:grid;gap:26px;align-content:start;margin-top:80px}
+.fcols b{display:block;color:#fff;font-weight:500;font-size:14px;margin-bottom:6px}
+.fcols a{color:inherit}
+.fbot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding-top:16px}
+.soc{display:flex;gap:8px}
+.soc a{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--olive);display:grid;place-items:center}
+.soc svg{width:16px;height:16px}
+.fbot p{max-width:520px;line-height:1.5;font-size:12px}
 
 /* ---------- phones ---------- */
+@media (max-width:1100px){
+  .intro .g{grid-template-columns:1fr}
+  .duo{padding-top:0}
+  .tri{grid-template-columns:1fr 1fr}
+  .tc.photo{grid-column:1/-1}
+}
 @media (max-width:860px){
+  .wrap{padding:0 20px}
   .nav .row{grid-template-columns:auto 1fr;padding:0 18px;height:84px}
   .nav .left{display:none}
   .logo{justify-self:start;font-size:22px}
@@ -181,31 +318,46 @@ footer .base p{max-width:760px;line-height:1.6}
   .inner{position:relative;min-height:100svh;flex-direction:column;align-items:stretch;justify-content:flex-end;padding:120px 20px 28px;gap:26px}
   .big{font-size:42px}
   .big .ln{white-space:normal}
-  .card{width:100%;min-height:0}
   #top .card{display:none}
-  .float{min-height:120px}
-  .how{padding:90px 0 70px}.how .wrap{padding:0 20px}
-  .step{aspect-ratio:4/4.4}
-  .scene.create{padding:110px 0 24px}
-  .scene.create .inner{padding-top:0}
-  footer .row{grid-template-columns:1fr;gap:18px;padding:0 20px}
-  footer .row > *{justify-self:start!important}
-  footer .base{padding:22px 20px 0}
+  .track{gap:40px}.track span{font-size:18px}
+  .intro{padding:80px 0 70px}
+  .duo{flex-direction:column;align-items:stretch}
+  .fc.sky,.fc.ink{width:auto}
+  .access{padding:40px 0 80px}
+  .tri{grid-template-columns:1fr}
+  .tc{height:380px}
+  .fee{padding:30px 0 90px}
+  .fee .g{grid-template-columns:1fr;gap:36px}
+  .fee .g>div:first-child{padding-left:0}
+  .faq{padding:90px 0}
+  .faq .g{grid-template-columns:1fr;gap:30px}
+  .qa .q{font-size:16.5px}
+  .voice .wrap{bottom:30px;flex-direction:column;align-items:flex-start;gap:22px}
+  .events{padding:80px 0 50px}
+  .ev{grid-template-columns:1fr}
+  .cta{padding:80px 0 0}
+  .wiz.card{padding:22px;margin-top:40px;border-radius:20px}
+  footer{padding:60px 12px 12px}
+  .fcard{grid-template-columns:1fr;padding:30px 24px 24px;gap:28px}
+  .fcols{margin-top:26px}
 }
-@media (prefers-reduced-motion:reduce){.js .scene .big .wd,.js .scene .sub,.js .scene .card,.js .scene .after{opacity:1;filter:none;transform:none;animation:none!important}#top .bg{scale:1}}
+@media (prefers-reduced-motion:reduce){
+  .js .scene .big .wd,.js .scene .sub,.js .scene .card,.js .scene .after,.js [data-reveal] .wd,.js .sec .rv{opacity:1;filter:none;transform:none;color:var(--hc);animation:none!important}
+  #top .bg{scale:1}.track,.cr{animation:none}
+}
 </style>
 </head>
 <body>
 <nav class="nav" id="nav">
   <div class="row">
-    <div class="pill left"><a href="#how">How it works</a><a href="#guests">For organisers</a><a href="#pickup">Pickup</a></div>
-    <a class="logo" href="/" aria-label="AsoPay home"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#16170f" d="M19 9.5h2v3h-2zM19 14.5h2v3h-2zM19 19.5h2v3h-2z"/></svg>AsoPay.</a>
+    <div class="pill left"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+    <a class="logo" href="/" aria-label="AsoPay home"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#16170f" d="M12 11h2v10h-2zM18 13.5l3.5 2.5-3.5 2.5z"/></svg>AsoPay.</a>
     <div class="right">
-      <div class="pill"><a href="#create">Demo</a><a class="solid" href="#create">Create link</a></div>
+      <div class="pill"><a href="/e/tola-and-dami" target="_blank" rel="noopener">Demo</a><a class="solid" href="#create">Create link</a></div>
       <button class="circle" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8h12M6 12h12M6 16h12"/></svg></button>
     </div>
   </div>
-  <div class="drawer" id="drawer"><a href="#how">How it works</a><a href="#guests">For organisers</a><a href="#transfers">Transfers</a><a href="#pickup">Pickup</a><a href="#create">Create your link</a><a href="/e/tola-and-dami" target="_blank" rel="noopener">See a guest page ↗</a></div>
+  <div class="drawer" id="drawer"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#create">Create your link</a><a href="/e/tola-and-dami" target="_blank" rel="noopener">See a guest page ↗</a></div>
 </nav>
 
 <header class="scene" id="top" style="--pos:58% 30%;--mpos:62% 30%">
@@ -214,6 +366,7 @@ footer .base p{max-width:760px;line-height:1.6}
     <div>
       <h1 class="big" data-split><span class="ln">Collect aso-ebi money</span><span class="ln"><span class="s1">without</span> <span class="s2">the wahala</span></span></h1>
       <p class="sub">One link for your aso-ebi: guests pick, pay and get a pickup code.</p>
+      <div class="after"><a class="b lime ar" href="#create">Get started</a></div>
     </div>
     <div class="card" aria-label="Example: money collected for a demo wedding">
       <div class="hd"><b id="cT">Collected</b><span class="chip" id="cC">+23%</span><i></i></div>
@@ -223,75 +376,131 @@ footer .base p{max-width:760px;line-height:1.6}
   </div>
 </header>
 
-<section class="scene" id="guests" style="--pos:50% 30%;--mpos:42% 30%">
-  <img class="bg" src="/img/scenes/crowd-2560.jpg" srcset="/img/scenes/crowd-1600.jpg 1600w, /img/scenes/crowd-2560.jpg 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="Guests in matching aso-ebi at a party" loading="lazy">
-  <div class="inner">
+<section class="sec trust" aria-label="Made for every kind of party">
+  <p class="tag">Made for every owambe, from Lagos to Kano</p>
+  <div class="marq"><div class="track" id="track"></div></div>
+</section>
+
+<section class="sec intro" id="features">
+  <div class="wrap g">
     <div>
-      <h2 class="big" data-split><span class="ln">Every guest pays</span><span class="ln"><span class="s1">through</span> <span class="s2">one link</span></span></h2>
-      <p class="sub">Packages, prices and yards in one place. No more screenshots in the group chat.</p>
+      <h2 class="h2" data-reveal>Built for your next<br>aso-ebi collection</h2>
+      <div class="btns rv"><a class="b dark ar" href="#create">Create your link</a><a class="b line" href="/e/tola-and-dami" target="_blank" rel="noopener">See a guest page</a></div>
+      <p class="p rv" style="--d:100"><b>One link, every guest.</b> Guests pick a package, pay and get a ticket with a pickup code, straight from WhatsApp.</p>
+      <p class="p rv" style="--d:200"><b>The power of a spreadsheet,</b> with none of the wahala. AsoPay counts the money, the yards and who has collected.</p>
     </div>
-    <div class="card">
-      <div class="hd"><b>Guests</b><span class="chip" id="gC">31 / 38</span><i></i></div>
-      <div class="tabs" id="gTabs"><button class="on" data-k="paid">Paid</button><button data-k="owing">Owing</button><button data-k="picked">Picked up</button></div>
-      <div class="rows" id="gRows"></div>
+    <div class="duo">
+      <div class="fc sky rv" style="--d:150">
+        <h3>Track every naira,<br>at any size</h3>
+        <ul><li>See who has paid, who owes and who has collected</li><li>Remind anyone owing on WhatsApp in one tap</li></ul>
+        <a class="b dark sm ar" href="/a/tola-and-dami#k=demo-2026" target="_blank" rel="noopener">Open the dashboard</a>
+      </div>
+      <div class="fc ink rv" style="--d:300">
+        <div class="mini"><span class="t">Paid online</span><div class="avs"><img src="/img/scenes/step1.jpg" alt=""><img src="/img/scenes/step2.jpg" alt=""><img src="/img/scenes/step3.jpg" alt=""><i>+</i></div></div>
+        <div class="mini2"><span class="t">Pay your way</span><div class="pm"><i>₦</i><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg></i><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></i></div></div>
+        <h3>Get paid by card, transfer or USSD</h3>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="scene" id="transfers" style="--pos:40% 30%;--mpos:44% 25%">
-  <img class="bg flip" src="/img/scenes/transfer-2560.jpg" srcset="/img/scenes/transfer-1600.jpg 1600w, /img/scenes/transfer-2560.jpg 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="A guest in a red gele looking to the side" loading="lazy">
-  <div class="inner">
-    <div>
-      <h2 class="big" data-split><span class="ln">No more</span><span class="ln"><span class="s1">“abeg,</span> <span class="s2">I sent it”</span></span></h2>
-      <p class="sub">Paystack payments confirm themselves. Bank transfers wait for your one-tap OK.</p>
-    </div>
-    <div class="card">
-      <div class="hd"><b>Transfer</b><span class="chip" id="tC">Awaiting</span><i></i></div>
-      <div class="tabs"><button class="on" type="button">Today</button><button type="button">This week</button><button type="button">All</button></div>
-      <div class="rcpt"><span class="shot" aria-hidden="true"></span><div><b>Tolu Bakare</b><small>₦40,000 · GTBank<br>Fabric + Gele</small></div></div>
-      <div class="acts"><button class="ok" id="tOk" type="button">Confirm</button><button id="tNo" type="button">Not received</button></div>
-    </div>
-  </div>
-</section>
-
-<section class="scene" id="pickup" style="--pos:62% 30%;--mpos:58% 30%">
-  <img class="bg" src="/img/scenes/pickup-2560.jpg" srcset="/img/scenes/pickup-1600.jpg 1600w, /img/scenes/pickup-2560.jpg 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="Two friends in matching red gele, smiling" loading="lazy">
-  <div class="inner">
-    <div>
-      <h2 class="big" data-split><span class="ln">Pickup day,</span><span class="ln"><span class="s1">without</span> <span class="s2">the chaos</span></span></h2>
-      <p class="sub">Every guest gets a one-time code. Scan it, hand over the fabric.</p>
-    </div>
-    <div class="card">
-      <div class="hd"><b>Pickup</b><span class="chip" id="pC">Paid</span><i></i></div>
-      <div class="tabs"><button class="on" type="button">Scan</button><button type="button">Code</button><button type="button">History</button></div>
-      <div class="qrbox"><svg id="qr" viewBox="0 0 29 29" shape-rendering="crispEdges" aria-hidden="true"></svg><div><b>HR2J RY3E</b><small>Bisi Adeyemi<br>Fabric + Gele · 5 yards</small></div></div>
-    </div>
-  </div>
-</section>
-
-<section class="how" id="how">
+<section class="sec access" id="how">
   <div class="wrap">
-    <div class="head">
-      <h2 class="big"><span class="ln">Three steps.</span><span class="ln"><span class="s1">No</span> <span class="s2">spreadsheet.</span></span></h2>
-      <p class="sub">From the first WhatsApp message to the last bundle of fabric, in one place.</p>
-    </div>
-    <div class="steps">
-      <div class="step"><img src="/img/scenes/step1.jpg" alt="An organiser in a dark gele, smiling" loading="lazy"><span class="chip n">01</span><div class="t"><b>Create your link</b><p>Add the fabric photo, packages and prices, and how guests should pay.</p></div></div>
-      <div class="step"><img src="/img/scenes/step2.jpg" alt="A guest in blue lace and a silver gele" loading="lazy"><span class="chip n">02</span><div class="t"><b>Share on WhatsApp</b><p>Guests pick, pay and get a ticket with a pickup code. Remind anyone owing in one tap.</p></div></div>
-      <div class="step"><img src="/img/scenes/step3.jpg" alt="A guest in purple aso-ebi holding her clutch" loading="lazy"><span class="chip n">03</span><div class="t"><b>Hand out fabric</b><p>Scan the code at pickup. Paid? Hand it over. Already collected? You'll know.</p></div></div>
+    <div class="hrow"><h2 class="h2" data-reveal>Collect your aso-ebi money, fast</h2><a class="b line sm ar rv" href="/e/tola-and-dami" target="_blank" rel="noopener">See the demo</a></div>
+    <div class="tri">
+      <div class="tc green rv">
+        <div class="inw">
+          <b>No more chasing guests</b>
+          <div class="chips" aria-hidden="true">
+            <div class="cr"><i>Fabric only</i><i class="d">Fabric + Gele</i><i>Fila for men</i><i class="l">Aso-oke</i><i>Lace</i><i>Fabric only</i><i class="d">Fabric + Gele</i><i>Fila for men</i><i class="l">Aso-oke</i><i>Lace</i></div>
+            <div class="cr r2"><i class="l">Card payment</i><i>USSD</i><i class="s">Bank transfer</i><i>Cash recorded</i><i class="l">Card payment</i><i>USSD</i><i class="s">Bank transfer</i><i>Cash recorded</i></div>
+          </div>
+          <p>Guests choose a package and pay in one go, so you never have to ask twice.</p>
+        </div>
+      </div>
+      <div class="tc lilac rv" style="--d:120">
+        <h3>Live<br>dashboard.</h3>
+        <div class="inw" id="dash">
+          <small>Collected so far</small>
+          <div class="amt"><b id="dAmt">₦0</b><span>of ₦1,600,000</span></div>
+          <div class="lgd"><span><span><i style="background:var(--olive)"></i>Online</span><em>52%</em></span><span><span><i style="background:#8a9152"></i>Transfer</span><em>26%</em></span><span><span><i style="background:#d6d8cc"></i>Owing</span><em>22%</em></span></div>
+          <div class="dbar"><i id="dOn" style="width:0;background:var(--olive)"></i><i id="dTr" style="width:0;background:#8a9152"></i></div>
+        </div>
+      </div>
+      <div class="tc photo rv" style="--d:240">
+        <img src="/img/scenes/step3.jpg" alt="A guest in purple aso-ebi holding her clutch" loading="lazy">
+        <h3>Pickup, sorted</h3>
+        <p>Every guest gets a pickup code the moment they pay, so the fabric goes to the right person.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="scene create" id="create" style="--pos:50% 30%;--mpos:50% 20%">
-  <img class="bg" src="/img/scenes/create-2400.jpg" srcset="/img/scenes/create-1600.jpg 1600w, /img/scenes/create-2400.jpg 2400w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="A guest in an emerald gele holding a fan" loading="lazy">
-  <div class="inner">
-    <div id="demo">
-      <h2 class="big" data-split><span class="ln">Create your</span><span class="ln"><span class="s1">aso‑ebi</span> <span class="s2">link</span></span></h2>
-      <p class="sub">Two minutes. A guest link to share, and a private link to manage it all.</p>
-      <div class="after"><a class="btn white" href="/e/tola-and-dami" target="_blank" rel="noopener">See a guest page</a><a class="btn glass" id="demoAdmin" href="/a/tola-and-dami#k=demo-2026" target="_blank" rel="noopener">Organiser dashboard ↗</a></div>
+<section class="sec fee" id="pricing">
+  <div class="wrap g">
+    <div>
+      <h2 class="h2" data-reveal>No AsoPay fee.<br>No hidden costs.</h2>
+      <p class="p rv">AsoPay is free for organisers. Online payments carry Paystack's standard fee (1.5% + ₦100, capped at ₦2,000). Direct bank transfers cost nothing.</p>
+      <a class="b grey sm ar rv" href="#create">Create your link</a>
     </div>
-    <form class="card wiz" id="wiz" novalidate>
+    <div class="calc rv" style="--d:150">
+      <svg class="deco" viewBox="0 0 120 120" fill="none" stroke="#1f2508" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 112C40 96 70 70 104 16M104 16l-24 4M104 16l-2 24"/><path d="M60 118c10-20 30-36 56-44" opacity=".5"/></svg>
+      <b class="ct">Calculations</b>
+      <label for="gR">Guests on your list</label>
+      <output class="v" id="gV" for="gR">40 guests</output>
+      <input type="range" id="gR" min="5" max="300" step="5" value="40" aria-label="Number of guests">
+      <div class="prices" id="prices" role="group" aria-label="Package price"><button type="button" data-p="8000">₦8,000</button><button type="button" data-p="25000">₦25,000</button><button type="button" class="on" data-p="40000">₦40,000</button></div>
+      <hr>
+      <label>You collect</label>
+      <output class="v fade" id="cV">₦1,600,000</output>
+      <span class="note" id="fV">Paystack fees if everyone pays online: ₦28,000. Bank transfers: ₦0.</span>
+    </div>
+  </div>
+</section>
+
+<section class="sec faq" id="faq">
+  <div class="wrap g">
+    <div class="lead">
+      <h2 class="h2" data-reveal>Frequently<br>Asked Questions</h2>
+      <p class="rv">Clear answers about payments, transfers and pickup day.</p>
+    </div>
+    <div class="qa rv" id="qa" style="--d:150">
+      <div class="it open"><button class="q" type="button" aria-expanded="true">Do my guests need to download an app?<i></i></button><div class="a"><div><p>No. They open your link in any browser, pick a package and pay. Their ticket and pickup code open in the browser too.</p></div></div></div>
+      <div class="it"><button class="q" type="button" aria-expanded="false">How are bank transfers confirmed?<i></i></button><div class="a"><div><p>Guests send to your account and tap "I've sent it", with a screenshot if they like. You check your bank and tap Confirm in your dashboard. Paystack payments confirm themselves.</p></div></div></div>
+      <div class="it"><button class="q" type="button" aria-expanded="false">Can I record cash payments?<i></i></button><div class="a"><div><p>Yes. Add a cash payment to a guest's order from your dashboard, so your totals and their ticket stay right.</p></div></div></div>
+      <div class="it"><button class="q" type="button" aria-expanded="false">What stops someone collecting twice?<i></i></button><div class="a"><div><p>Each ticket has a one-time pickup code. Scan it at pickup: if it has already been used, you'll see who collected it and when.</p></div></div></div>
+      <div class="it"><button class="q" type="button" aria-expanded="false">Does AsoPay charge a fee?<i></i></button><div class="a"><div><p>No. Online payments carry Paystack's standard fee. Direct bank transfers and cash are free.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="voice" id="voices" aria-roledescription="carousel" aria-label="What organisers hear">
+  <img class="on" src="/img/scenes/transfer-2560.jpg" srcset="/img/scenes/transfer-1600.jpg 1600w, /img/scenes/transfer-2560.jpg 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" loading="lazy">
+  <img src="/img/scenes/pickup-2560.jpg" srcset="/img/scenes/pickup-1600.jpg 1600w, /img/scenes/pickup-2560.jpg 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" loading="lazy">
+  <img src="/img/scenes/hero-2560.jpg" srcset="/img/scenes/hero-1600.jpg 1600w, /img/scenes/hero-2560.jpg 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="" loading="lazy">
+  <div class="wrap">
+    <div class="vq" id="vq" aria-live="polite"><small id="vL"></small><blockquote id="vT"></blockquote></div>
+    <div class="arrows"><button type="button" id="vPrev" aria-label="Previous"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4 3 8l4 4"/></svg></button><button type="button" id="vNext" aria-label="Next"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></div>
+  </div>
+</section>
+
+<section class="sec events" id="events">
+  <div class="wrap">
+    <div class="hrow"><h2 class="h2" data-reveal>Made for every owambe</h2><a class="rv" href="#create">Start one</a></div>
+    <div class="ev">
+      <a class="rv" href="#create"><img src="/img/scenes/crowd-1600.jpg" alt="Guests in matching aso-ebi at a party" loading="lazy"><b>Weddings: one link<br>for both families</b></a>
+      <a class="rv" style="--d:120" href="#create"><img src="/img/scenes/pickup-1600.jpg" alt="Two friends in matching red gele" loading="lazy"><b>Milestone birthdays:<br>matching gele, sorted</b></a>
+      <a class="rv" style="--d:240" href="#create"><img src="/img/scenes/create-1600.jpg" alt="A guest in an emerald gele holding a fan" loading="lazy"><b>Family and church events:<br>collect, confirm, hand out</b></a>
+    </div>
+  </div>
+</section>
+
+<section class="sec cta" id="create">
+  <div class="wrap" id="demo">
+    <h2 class="h2" data-reveal>Create your<br>aso-ebi link</h2>
+    <p class="lede rv">Two minutes. You get a guest link to share on WhatsApp, and a private link to manage everything.</p>
+    <div class="ex rv" style="--d:100"><span class="lb">Try the demo</span><a class="avs" href="/e/tola-and-dami" target="_blank" rel="noopener" aria-label="See a guest page"><img src="/img/scenes/step1.jpg" alt=""><img src="/img/scenes/step2.jpg" alt=""><img src="/img/scenes/step3.jpg" alt=""><i>38</i></a><span class="sep"></span><a class="b dark sm ar" id="demoAdmin" href="/a/tola-and-dami#k=demo-2026" target="_blank" rel="noopener">Organiser dashboard</a></div>
+    <form class="card wiz rv" style="--d:200" id="wiz" novalidate>
       <div class="dots"><i class="on"></i><i></i><i></i></div>
       <div class="stepw on" data-step="0">
         <h3>The party</h3>
@@ -328,14 +537,24 @@ footer .base p{max-width:760px;line-height:1.6}
 </section>
 
 <footer>
-  <div class="row">
-    <div class="pill left"><a href="#how">How it works</a><a href="#guests">For organisers</a><a href="#pickup">Pickup</a></div>
-    <a class="logo" href="#top" aria-label="Back to top"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#0f0e0a" d="M19 9.5h2v3h-2zM19 14.5h2v3h-2zM19 19.5h2v3h-2z"/></svg>AsoPay.</a>
-    <div class="right"><div class="pill"><a href="/e/tola-and-dami" target="_blank" rel="noopener">Demo</a><a class="solid" href="#create">Create link</a></div></div>
-  </div>
-  <div class="base">
-    <p>AsoPay · built for Zura Hack: Beta Edition · Payments by Paystack</p>
-    <p>Photos from Pexels (free licence), colour-graded and cropped. Type: Geist.</p>
+  <div class="fcard">
+    <div>
+      <a class="logo" href="#top" aria-label="Back to top"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#2d3702" d="M12 11h2v10h-2zM18 13.5l3.5 2.5-3.5 2.5z"/></svg>AsoPay.</a>
+      <p class="ds">One link for your aso-ebi. Guests pick, pay and get a pickup code. You see every naira, every yard and every pickup in one place.</p>
+      <a class="more" href="#features">About AsoPay</a>
+    </div>
+    <div>
+      <nav class="fnav" aria-label="Footer"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+      <div class="fcols">
+        <div><b>Try it</b><a href="/e/tola-and-dami" target="_blank" rel="noopener">Guest page demo</a><br><a href="/a/tola-and-dami#k=demo-2026" target="_blank" rel="noopener">Organiser dashboard demo</a></div>
+        <div><b>Built for</b>Zura Hack: Beta Edition<br>Payments by Paystack</div>
+      </div>
+    </div>
+    <div class="fbot">
+      <div class="soc"><a id="shareWa" href="#" target="_blank" rel="noopener" aria-label="Share AsoPay on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></a></div>
+      <p>© 2026 AsoPay · Photos from Pexels (free licence), colour-graded and cropped · Type: Geist</p>
+      <span>₦ NGN · English</span>
+    </div>
   </div>
 </footer>
 
@@ -344,31 +563,41 @@ import { $, $$, esc, api, toast, applyTheme, fabricURL, shrinkImage, sheet, waLi
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.documentElement.classList.add('js');
+const naira = (n) => '₦' + Math.round(n).toLocaleString('en-NG');
 
-// ---------- headlines: words come into focus one by one when a scene arrives ----------
-$$('[data-split]').forEach((h) => {
+// ---------- headlines: split into words that come into focus one by one ----------
+$$('[data-split],[data-reveal]').forEach((h) => {
   let i = 0;
   h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
   const walk = (node) => [...node.childNodes].forEach((n) => {
     if (n.nodeType === 3) {
-      const parts = n.textContent.split(/(\s+)/);
       const frag = document.createDocumentFragment();
-      parts.forEach((p) => {
+      n.textContent.split(/(\s+)/).forEach((p) => {
         if (!p) return;
         if (/^\s+$/.test(p)) { frag.append(' '); return; }
-        const s = document.createElement('span'); s.className = 'wd'; s.style.setProperty('--i', i++); s.textContent = p; frag.append(s);
+        const s = document.createElement('span'); s.className = 'wd'; s.style.setProperty('--i', i++); s.textContent = p; s.setAttribute('aria-hidden', 'true'); frag.append(s);
       });
       n.replaceWith(frag);
-    } else walk(n);
+    } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
   });
   walk(h);
-  $$('.ln', h).forEach((l) => l.setAttribute('aria-hidden', 'true'));
 });
-const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.35 });
-$$('.scene').forEach((s) => io.observe(s));
+const onIn = new Map();
+const io = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in'); io.unobserve(e.target);
+  onIn.get(e.target)?.();
+}), { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
+$$('.scene,.sec').forEach((s) => io.observe(s));
 const heroImg = $('#top .bg');
 const ready = () => requestAnimationFrame(() => document.documentElement.classList.add('loaded'));
 heroImg.complete ? ready() : heroImg.addEventListener('load', ready);
+const countUp = (el, to, fmt, ms = 1400) => {
+  if (reduce) { el.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const step = (t) => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+};
 
 // ---------- menu ----------
 const nav = $('#nav'), menuBtn = $('#menuBtn');
@@ -377,7 +606,6 @@ document.addEventListener('click', (e) => { if (!e.target.closest('#drawer')) { 
 
 // ---------- hero card: floating bars like the reference chart ----------
 (function heroCard() {
-  // each column: [bottom %, height %, kind] plus an optional ghost line [bottom %]
   const SETS = {
     weekly: { c: '+23%', cols: [[22, 3, 'thin'], [22, 11, '', 52], [32, 3, 'lime'], [28, 26, '']] },
     monthly: { c: '+41%', cols: [[14, 16, ''], [30, 3, 'lime', 58], [26, 22, ''], [44, 30, '']] },
@@ -404,36 +632,68 @@ document.addEventListener('click', (e) => { if (!e.target.closest('#drawer')) { 
   setInterval(() => { if (auto && !document.hidden) show(keys[++n % keys.length]); }, 4600);
 })();
 
-// ---------- guests card ----------
-(function guestsCard() {
-  const G = [['Bisi Adeyemi', 40000, 'picked'], ['Kunle Ojo', 25000, 'paid'], ['Tolu Bakare', 40000, 'owing'], ['Ada Nwosu', 8000, 'picked'], ['Femi Alabi', 25000, 'owing'], ['Zainab Bello', 40000, 'paid']];
-  const C = { paid: '31 / 38', owing: '7 owing', picked: '19 collected' };
-  const naira = (n) => '₦' + n.toLocaleString('en-NG');
-  function show(k) {
-    const list = G.filter(([, , s]) => (k === 'paid' ? s !== 'owing' : s === k)).slice(0, 4);
-    $('#gRows').innerHTML = list.map(([nm, am, s]) => `<div><span class="av">${nm.split(' ').map((w) => w[0]).join('')}</span><span class="nm">${esc(nm)}</span><span class="am">${naira(am)}</span><span class="st ${s === 'owing' ? 'o' : s === 'picked' ? 'p' : ''}"></span></div>`).join('');
-    $('#gC').textContent = C[k];
-    $$('#gTabs button').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
-  }
-  $$('#gTabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.k)));
-  show('paid');
+// ---------- "made for every owambe" strip ----------
+(function strip() {
+  const M = ['<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="3"/>',
+    '<path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>', '<path d="M4 4h7v16H4zM13 4h7v7h-7z"/>', '<path d="M3 20c2-9 6-14 9-14s7 5 9 14z"/>',
+    '<path d="M12 3l9 9-9 9-9-9z" fill="none" stroke="currentColor" stroke-width="2.4"/>', '<path d="M5 4h4l3 6 3-6h4l-5 16h-4z"/>',
+    '<circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.4"/>', '<path d="M3 12a9 9 0 0 1 18 0h-5a4 4 0 0 0-8 0z"/>'];
+  const W = ['Weddings', 'Engagements', '50th birthdays', 'Naming ceremonies', 'Chieftaincy', 'Burials', 'Church harvest', 'House warming'];
+  const one = W.map((w, i) => `<span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${M[i]}</svg>${w}</span>`).join('');
+  $('#track').innerHTML = one + one.replace(/<span>/g, '<span aria-hidden="true">');
 })();
 
-// ---------- transfer card ----------
-$('#tOk').addEventListener('click', () => { $('#tC').textContent = 'Confirmed'; $('#tOk').textContent = 'Confirmed ✓'; });
-$('#tNo').addEventListener('click', () => { $('#tC').textContent = 'Flagged'; $('#tOk').textContent = 'Confirm'; });
+// ---------- live dashboard card ----------
+onIn.set($('#how'), () => setTimeout(() => {
+  countUp($('#dAmt'), 1248000, naira);
+  $('#dOn').style.width = '52%'; $('#dTr').style.width = '26%';
+}, 500));
 
-// ---------- pickup card: a decorative code pattern ----------
-(function qr() {
-  const N = 29; let r = 7, cells = '';
-  const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
-  const finder = (x, y) => `<path d="M${x} ${y}h7v7h-7z M${x + 1} ${y + 1}v5h5v-5z" fill-rule="evenodd"/><path d="M${x + 2} ${y + 2}h3v3h-3z"/>`;
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const inF = (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
-    if (!inF && rnd() > 0.52) cells += `M${x} ${y}h1v1h-1z`;
+// ---------- fee calculator ----------
+(function calc() {
+  const R = $('#gR'); let price = 40000;
+  const fee = (p) => Math.min(p * 0.015 + (p < 2500 ? 0 : 100), 2000);
+  function upd(animate) {
+    const g = +R.value, total = g * price;
+    R.style.setProperty('--p', ((g - R.min) / (R.max - R.min)) * 100 + '%');
+    $('#gV').textContent = g + ' guests';
+    if (animate) countUp($('#cV'), total, naira); else $('#cV').textContent = naira(total);
+    $('#fV').textContent = `Paystack fees if everyone pays online: ${naira(g * fee(price))}. Bank transfers: ₦0.`;
   }
-  $('#qr').innerHTML = `<g fill="#262a10">${finder(0, 0)}${finder(N - 7, 0)}${finder(0, N - 7)}<path d="${cells}"/></g>`;
+  R.addEventListener('input', () => upd(false));
+  $$('#prices button').forEach((b) => b.addEventListener('click', () => { price = +b.dataset.p; $$('#prices button').forEach((x) => x.classList.toggle('on', x === b)); upd(false); }));
+  upd(false);
+  onIn.set($('#pricing'), () => setTimeout(() => upd(true), 400));
 })();
+
+// ---------- faq ----------
+$$('#qa .q').forEach((q) => q.addEventListener('click', () => {
+  const it = q.parentElement, open = !it.classList.contains('open');
+  $$('#qa .it').forEach((x) => { x.classList.remove('open'); $('.q', x).setAttribute('aria-expanded', 'false'); });
+  if (open) { it.classList.add('open'); q.setAttribute('aria-expanded', 'true'); }
+}));
+
+// ---------- voices carousel ----------
+(function voices() {
+  const V = [
+    ['Every guest, ever', '“Abeg, I sent it. Check again.”', 'Transfers wait for your one-tap confirm, receipt attached.'],
+    ['Every aso-ebi organiser, the week before', '“Who has paid? Who is owing? Who has collected?”', 'One look at your dashboard answers all three.'],
+    ['Every pickup day', '“The fabric has finished? But I paid!”', 'AsoPay counts yards as guests pay, so your vendor cuts the right amount.'],
+  ];
+  const imgs = $$('#voices img'), box = $('#vq'); let i = 0, auto = !reduce;
+  function show(n, fade) {
+    i = (n + V.length) % V.length;
+    const put = () => { const [l, q, a] = V[i]; $('#vL').textContent = l; $('#vT').innerHTML = `${esc(q)} <span>${esc(a)}</span>`; box.classList.remove('out'); };
+    imgs.forEach((im, k) => im.classList.toggle('on', k === i));
+    if (fade && !reduce) { box.classList.add('out'); setTimeout(put, 450); } else put();
+  }
+  $('#vPrev').onclick = () => { auto = false; show(i - 1, true); };
+  $('#vNext').onclick = () => { auto = false; show(i + 1, true); };
+  show(0);
+  setInterval(() => { if (auto && !document.hidden) show(i + 1, true); }, 6500);
+})();
+
+$('#shareWa').href = waLink('', `AsoPay: one link to collect aso-ebi money. ${location.origin}`);
 
 // ---------- create wizard ----------
 const PRESETS = [['Emerald & Gold', '#0f6b4f', '#d4a017'], ['Wine & Gold', '#6d1a36', '#d4a017'], ['Royal & Silver', '#1f3a93', '#c0c6cf'], ['Peach & Lilac', '#e08a63', '#9b7bc4'], ['Orange & Teal', '#e8590c', '#0b7285'], ['Navy & Coral', '#1d3557', '#e76f51']];
