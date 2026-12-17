@@ -22,7 +22,8 @@ try {
 } catch {}
 
 const PUB = path.join(ROOT, 'public');
-const DATA = process.env.DATA_DIR || path.join(ROOT, 'data');
+// On Vercel the code folder is read-only, so data goes to /tmp (temporary: the demo event re-seeds itself on a cold start).
+const DATA = process.env.DATA_DIR || (process.env.VERCEL ? '/tmp/asopay-data' : path.join(ROOT, 'data'));
 const PORT = Number(process.env.PORT) || 5330;
 const HOST = process.env.HOST || '127.0.0.1';
 const PSK = process.env.PAYSTACK_SECRET_KEY || '';
@@ -518,7 +519,7 @@ async function api(req, res, url) {
   throw fail(404, 'not_found');
 }
 
-http.createServer(async (req, res) => {
+export async function handler(req, res) {
   const url = new URL(req.url, 'http://x');
   try {
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
@@ -529,4 +530,8 @@ http.createServer(async (req, res) => {
     if (code === 500) console.error(e);
     if (!res.headersSent) send(res, code, { error: code === 500 ? 'server' : e.message });
   }
-}).listen(PORT, HOST, () => console.log(`AsoPay on http://${HOST === '127.0.0.1' ? 'localhost' : HOST}:${PORT}${PSK ? ' (Paystack ' + (PSK.startsWith('sk_test_') ? 'test' : 'LIVE') + ')' : ' (demo payments)'}`));
+}
+
+// Vercel imports this file and calls the default export; everywhere else, run a normal server.
+if (!process.env.VERCEL) http.createServer(handler).listen(PORT, HOST, () => console.log(`AsoPay on http://${HOST === '127.0.0.1' ? 'localhost' : HOST}:${PORT}${PSK ? ' (Paystack ' + (PSK.startsWith('sk_test_') ? 'test' : 'LIVE') + ')' : ' (demo payments)'}`));
+export default handler;
