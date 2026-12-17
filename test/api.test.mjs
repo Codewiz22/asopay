@@ -35,7 +35,9 @@ try {
   r = await call('/events', { method: 'POST', body: { title: 'x', packages: [] } });
   ok(r.status === 400, 'rejects bad event');
   r = await call('/events', { method: 'POST', body: { title: 'Ada @ 60', packages: [{ name: 'Fabric', price: 20000, yards: 6 }, { name: 'Gele', price: 9000 }], payModes: { online: true, transfer: true }, bank: { bank: 'GTBank', number: '0123456789', name: 'Ada Obi' }, deadline: '2099-01-01', organiser: { name: 'Ngozi', phone: '0803 111 2222' } } });
-  ok(r.status === 201 && /^ada-60-/.test(r.json.slug) && r.json.key.length === 24, 'creates event ' + r.json.slug);
+  ok(r.status === 201 && /^ada-60-/.test(r.json.slug) && r.json.key.length === 10, 'creates event ' + r.json.slug);
+  const lg = await call('/events', { method: 'POST', body: { title: "Mrs Adebayo-Williams's 60th Birthday Thanksgiving", packages: [{ name: 'Fabric', price: 20000 }] } });
+  ok(lg.status === 201 && lg.json.slug.length <= 25 && /^mrs-adebayo-williams-[a-z0-9]{4}$/.test(lg.json.slug), 'long names give short links: ' + lg.json.slug);
   const { slug, key } = r.json;
   r = await call('/events', { method: 'POST', origin: 'https://evil.example', body: { title: 'Nope nope', packages: [{ name: 'a', price: 1 }] } });
   ok(r.status === 403, 'blocks cross-site create');
@@ -87,6 +89,22 @@ try {
   ok(!!r.json.order.collectedAt, 'collected');
   r = await call(`/admin/${slug}/orders/${o1.id}`, { method: 'POST', key, body: { action: 'collect' } });
   ok(r.status === 409, 'second collection blocked');
+
+  // doorstep delivery: off by default, then on with a fee
+  r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'Door Guest', phone: '08035550000', items: [{ packageId: gele.id, qty: 1 }], fulfil: 'door', address: '12 Admiralty Way, Lekki' } });
+  ok(r.status === 400, 'no delivery until the organiser turns it on');
+  r = await call(`/admin/${slug}`, { method: 'PATCH', key, body: { delivery: { pickup: true, door: true, fee: 2500, note: 'Lagos only' } } });
+  r = await call(`/events/${slug}`);
+  ok(r.json.delivery.door === true && r.json.delivery.fee === 2500, 'event shows delivery + fee');
+  r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'Door Guest', phone: '08035550000', items: [{ packageId: gele.id, qty: 1 }], fulfil: 'door', address: 'x' } });
+  ok(r.status === 400, 'delivery needs an address');
+  r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'Door Guest', phone: '08035550000', items: [{ packageId: gele.id, qty: 1 }], fulfil: 'door', address: '12 Admiralty Way, Lekki' } });
+  ok(r.status === 201 && r.json.amount === 11500, 'delivery fee added to the total (9,000 + 2,500)');
+  const od = r.json;
+  r = await call(`/orders/${slug}/${od.id}?k=${od.token}`);
+  ok(r.json.order.fulfil === 'door' && r.json.order.address === '12 Admiralty Way, Lekki' && r.json.order.deliveryFee === 2500, 'ticket shows the delivery address');
+  r = await call(`/admin/${slug}`, { method: 'PATCH', key, body: { delivery: { pickup: false, door: false } } });
+  ok(r.status === 400, 'cannot turn off both pickup and delivery');
 
   // instalments: 3 parts, pay part by part, code only unlocks at the end
   r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'Kemi Part', phone: '08031112222', items: [{ packageId: fab.id, qty: 1 }, { packageId: gele.id, qty: 1 }], parts: 3 } });

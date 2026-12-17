@@ -148,6 +148,7 @@ function publicEvent(ev) {
     stats: { paid: paid.length, orders: ev.orders.length }, recent,
     pay: { paystack: !!PSK && ev.payModes.online, test: !PSK && ev.payModes.online, testKey: PSK.startsWith('sk_test_'), transfer: !!ev.payModes.transfer },
     instal: instalOf(ev),
+    delivery: deliveryOf(ev),
     demo: ev.slug === DEMO_SLUG,
   };
 }
@@ -159,10 +160,20 @@ function orderView(ev, o, admin = false) {
     claims: o.claims.map((c) => ({ id: c.id, amount: c.amount, note: c.note, state: c.state, at: c.at, proof: admin && c.proof ? c.proof : null })),
     code: o.code, collectedAt: o.collectedAt || null, createdAt: o.createdAt, paidAt: o.paidAt || null,
     plan: planView(o),
+    fulfil: o.fulfil || 'pickup', address: o.address || '', deliveryFee: o.deliveryFee || 0,
   };
   if (admin) v.token = o.token;
   return v;
 }
+// ---------------- pickup / doorstep delivery ----------------
+// Old events only had a pickup place, so they default to pickup only.
+const deliveryOf = (ev) => ({ pickup: ev.delivery?.pickup !== false, door: !!ev.delivery?.door, fee: ev.delivery?.fee || 0, note: ev.delivery?.note || '' });
+function cleanDelivery(d, prev = {}) {
+  const out = { pickup: d?.pickup !== false, door: !!d?.door, fee: int(d?.fee ?? prev.fee ?? 0, 0, 200_000) ?? 0, note: str(d?.note ?? prev.note ?? '', 120) };
+  if (!out.pickup && !out.door) throw fail(400, 'pickup_or_delivery');
+  return out;
+}
+
 // ---------------- instalments ----------------
 // A plan splits the order into 2–4 parts. Part 1 is due the day you order, the last part on the
 // event's closing date (or 6 weeks out if it has none); the parts in between are spread evenly.
@@ -250,8 +261,10 @@ async function seedDemo() {
     bank: { bank: 'GTBank', number: '0123456789', name: 'Bisola Adeyemi' },
     payModes: { online: true, transfer: true },
     organiser: { name: 'Bisola', phone: '08030000000' },
+    delivery: { pickup: true, door: true, fee: 2500, note: 'Lagos only · within 3 days of full payment' },
     closed: false, orders: [],
   };
+  const ADDR = ['12 Admiralty Way, Lekki Phase 1', '4 Bode Thomas Street, Surulere', '27 Adeniyi Jones Avenue, Ikeja', '9 Ogudu Road, Ojota', '15 Akin Adesola Street, Victoria Island', '3 Fola Agoro Street, Yaba', '41 Isaac John Street, GRA Ikeja', '8 Ajose Adeogun Street, VI'];
   const pk = Object.fromEntries(ev.packages.map((p) => [p.id, p]));
   NAMES.forEach((name, i) => {
     const pid = i % 7 === 3 || i >= 20 && i % 3 === 0 ? 'cap' : i % 3 === 0 ? 'fab' : 'gele';
@@ -261,8 +274,9 @@ async function seedDemo() {
     const o = {
       id: rid(8), token: rid(16), code: rid(6), name, phone: '080' + String(31000000 + i * 7919).slice(0, 8), note: pid === 'cap' && i % 2 ? 'Size L' : '',
       items: [{ packageId: pid, name: p.name, price: p.price, yards: p.yards, qty }], amount: p.price * qty,
-      payments: [], claims: [], pending: [], createdAt: created,
+      payments: [], claims: [], pending: [], createdAt: created, fulfil: 'pickup', address: '', deliveryFee: 0,
     };
+    if (i % 4 === 1) { o.fulfil = 'door'; o.address = ADDR[(i >> 2) % ADDR.length]; o.deliveryFee = ev.delivery.fee; o.amount += o.deliveryFee; }
     const roll = i % 10;
     if (roll <= 5) addPayment(o, { ref: 'demo-' + o.id, amount: o.amount, method: i % 4 ? 'paystack' : 'transfer', at: created + 36e5 });
     else if (roll === 6 || (roll === 9 && i < 30)) {
@@ -356,10 +370,12 @@ async function api(req, res, url) {
     const title = str(b.title, 70);
     if (title.length < 3) throw fail(400, 'title');
     const packages = cleanPackages(b.packages);
-    const base = title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'event';
+    // short links: about 20 letters of the name (cut at a word) + 4 random letters
+    const words = title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const base = (words.length > 20 ? words.slice(0, 21).replace(/-[^-]*$/, '') || words.slice(0, 20) : words) || 'event';
     let slug = `${base}-${rid(4, 'abcdefghjkmnpqrstuvwxyz23456789')}`;
     while (await getEvent(slug)) slug = `${base}-${rid(4, 'abcdefghjkmnpqrstuvwxyz23456789')}`;
-    const key = rid(24, 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789');
+    const key = rid(10, 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'); // 55^10 ≈ 2.5e17, admin logins are rate-limited
     const ev = {
       slug, adminHash: sha(key), createdAt: now(), updatedAt: now(),
       title, hosts: str(b.hosts, 60), date: str(b.date, 10), deadline: str(b.deadline, 10), venue: str(b.venue, 90), pickup: str(b.pickup, 120),
@@ -368,6 +384,7 @@ async function api(req, res, url) {
       payModes: { online: b.payModes?.online !== false, transfer: !!b.payModes?.transfer },
       organiser: { name: str(b.organiser?.name, 40), phone: phone(b.organiser?.phone) },
       closed: false, orders: [],
+      delivery: cleanDelivery(b.delivery),
     };
     if (ev.payModes.transfer && !(ev.bank.number.length === 10 && ev.bank.bank && ev.bank.name)) throw fail(400, 'bank_details');
     if (!ev.payModes.online && !ev.payModes.transfer) throw fail(400, 'pay_mode');
@@ -409,7 +426,14 @@ async function api(req, res, url) {
       if (ev.orders.length >= 2000) throw fail(409, 'full');
       let code = rid(6);
       while (ev.orders.some((o) => o.code === code)) code = rid(6);
-      const o = { id: rid(8), token: rid(16), code, name, phone: ph, note: str(b.note, 120), items, amount: items.reduce((s, x) => s + x.price * x.qty, 0), payments: [], claims: [], pending: [], createdAt: now() };
+      const dv = deliveryOf(ev);
+      const fulfil = b.fulfil === 'door' ? 'door' : b.fulfil === 'pickup' ? 'pickup' : dv.pickup ? 'pickup' : 'door';
+      if (fulfil === 'door' && !dv.door) throw fail(400, 'no_delivery');
+      if (fulfil === 'pickup' && !dv.pickup) throw fail(400, 'delivery_only');
+      const address = fulfil === 'door' ? str(b.address, 160) : '';
+      if (fulfil === 'door' && address.length < 8) throw fail(400, 'address');
+      const deliveryFee = fulfil === 'door' ? dv.fee : 0;
+      const o = { id: rid(8), token: rid(16), code, name, phone: ph, note: str(b.note, 120), items, amount: items.reduce((s, x) => s + x.price * x.qty, 0) + deliveryFee, fulfil, address, deliveryFee, payments: [], claims: [], pending: [], createdAt: now() };
       if (b.parts > 1) { o.plan = makePlan(ev, o.amount, b.parts); if (!o.plan) throw fail(400, 'no_instalments'); }
       ev.orders.push(o);
       return { id: o.id, token: o.token, amount: o.amount, plan: planView(o) };
@@ -547,6 +571,7 @@ async function api(req, res, url) {
       if (b.packages) ev.packages = cleanPackages(b.packages);
       if (b.bank) ev.bank = { bank: str(b.bank.bank, 40), number: str(b.bank.number, 12).replace(/\D/g, ''), name: str(b.bank.name, 60) };
       if (b.payModes) ev.payModes = { online: b.payModes.online !== false, transfer: !!b.payModes.transfer };
+      if (b.delivery) ev.delivery = cleanDelivery(b.delivery, ev.delivery);
       if (b.instal) ev.instal = { on: !!b.instal.on, max: int(b.instal.max, 2, 4) || 3 };
       if (b.organiser) ev.organiser = { name: str(b.organiser.name, 40), phone: phone(b.organiser.phone) };
       const img = decodeImage(b.image, 1.6 * 1024 * 1024);

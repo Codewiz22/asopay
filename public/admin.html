@@ -156,6 +156,14 @@ body{background:var(--bg-2)}
 .pplan .next i{background:var(--lime);border-color:var(--lime-line)}
 .pplan .late i{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad)}
 .pplan .late span{color:var(--bad)}
+/* delivery list */
+.dlh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.dlh h3{display:flex;align-items:center;gap:8px;margin:0}
+.mini.dl{align-items:flex-start}
+.mini.dl>span:nth-child(2){flex:1;min-width:0}
+.mini.dl small{display:block}
+.mini.dl small a{color:var(--info)}
+@media (max-width:760px){.mini.dl{flex-wrap:wrap}.mini.dl>span:nth-child(2){flex-basis:calc(100% - 50px)}.mini.dl .btn{flex:1}}
 /* notifications dropdown */
 .ntf{position:absolute;right:0;top:50px;width:400px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);z-index:30;display:none;overflow:hidden}
 .ntf.on{display:block}
@@ -383,7 +391,7 @@ key = localStorage.getItem(KEYN) || '';
 let ev, orders = [], lastPaid = null, timer, page = '';
 const view = { f: 'all', q: '', sort: 'new', p: 1 };
 const PER = 10;
-const PAGES = { overview: 'Overview', guests: 'Guests', transfers: 'Transfers', pickup: 'Pickup', vendor: 'Vendor order', settings: 'Settings' };
+const PAGES = { overview: 'Overview', guests: 'Guests', transfers: 'Transfers', pickup: 'Pickup & delivery', vendor: 'Vendor order', settings: 'Settings' };
 const recent = { f: 'all' };
 const SEENK = 'asopay.seen.' + slug;
 const ntf = { tab: 'unread', all: false };
@@ -391,7 +399,10 @@ const ntf = { tab: 'unread', all: false };
 const guestLink = () => `${location.origin}/e/${slug}`;
 const ticketLink = (o) => `${location.origin}/o/${slug}/${o.id}?k=${o.token}`;
 const due = (o) => Math.max(0, o.amount - o.paid);
-const itemsTxt = (o) => o.items.map((i) => `${i.qty > 1 ? i.qty + ' × ' : ''}${i.name}`).join(', ');
+const itemsTxt = (o) => o.items.map((i) => `${i.qty > 1 ? i.qty + ' × ' : ''}${i.name}`).join(', ') + (o.fulfil === 'door' ? ' · Delivery' : '');
+const isDoor = (o) => o.fulfil === 'door';
+const handed = (o) => (isDoor(o) ? 'Delivered' : 'Collected');
+const mapsLink = (a) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}`;
 const avc = (s) => ['', 'c1', 'c2'][[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % 3];
 const pendingClaims = () => orders.flatMap((o) => o.claims.filter((x) => x.state === 'pending').map((x) => ({ o, c: x }))).sort((a, b) => a.c.at - b.c.at);
 
@@ -433,7 +444,7 @@ function shell() {
         <a href="#overview" data-p="overview">${IC.overview}Overview</a>
         <a href="#guests" data-p="guests">${IC.guests}Guests<span class="ct" id="ctAll"></span></a>
         <a href="#transfers" data-p="transfers">${IC.transfers}Transfers<span class="ct" id="ctTr"></span></a>
-        <a href="#pickup" data-p="pickup">${IC.pickup}Pickup<span class="ct" id="ctPk"></span></a>
+        <a href="#pickup" data-p="pickup">${IC.pickup}Pickup & delivery<span class="ct" id="ctPk"></span></a>
         <a href="#vendor" data-p="vendor">${IC.vendor}Vendor order</a>
       </nav>
       <div class="sep"></div>
@@ -527,7 +538,7 @@ function notes() {
   for (const o of orders) {
     for (const c of o.claims) if (c.state === 'pending') out.push({ at: c.at, k: 'tr', o, t: `${o.name} sent a transfer`, s: `${naira(c.amount)} · check your bank app, then confirm`, go: 'transfers' });
     for (const p of o.payments) out.push({ at: p.at, k: 'pay', o, t: `${o.name} paid ${naira(p.amount)}`, s: `${METHOD[p.method] || 'Payment'} · ${itemsTxt(o)}${due(o) ? ` · owes ${naira(due(o))}` : ''}` });
-    if (o.collectedAt) out.push({ at: o.collectedAt, k: 'col', o, t: `${o.name} collected their fabric`, s: itemsTxt(o) });
+    if (o.collectedAt) out.push({ at: o.collectedAt, k: 'col', o, t: isDoor(o) ? `${o.name}'s fabric was delivered` : `${o.name} collected their fabric`, s: itemsTxt(o) });
     const ln = lateNext(o);
     if (ln && o.status !== 'awaiting') out.push({ at: Date.parse(ln.by) + 864e5, k: 'late', o, t: `${o.name} missed part ${ln.i + 1}`, s: `${naira(ln.amount)} was due ${dayShort(ln.by)} · send a reminder` });
     if (!o.payments.length && !o.claims.length) out.push({ at: o.createdAt, k: 'new', o, t: `${o.name} placed an order`, s: `${naira(o.amount)} · ${itemsTxt(o)}` });
@@ -565,7 +576,7 @@ function rowMenu(btn, id) {
   document.body.insertAdjacentHTML('beforeend', `<div class="pop" id="pop" data-o="${id}" role="menu">
     <button data-a="view">${IC.eye}View guest</button>
     ${due(o) ? `<a href="${waLink(o.phone, remindText(o))}" target="_blank" rel="noopener" data-a="wa">${IC.share}Remind on WhatsApp</a><button data-a="cash">${IC.cash}Record a payment</button>` : ''}
-    ${ready ? `<button data-a="collect">${IC.bag}Mark as collected</button>` : ''}
+    ${ready ? `<button data-a="collect">${IC.bag}${isDoor(o) ? 'Mark as delivered' : 'Mark as collected'}</button>` : ''}
     <button data-a="copy">${IC.link}Copy ticket link</button>
     <hr><button class="del" data-a="del">${IC.trash}Delete order</button></div>`);
   const p = $('#pop'), r = btn.getBoundingClientRect();
@@ -595,9 +606,10 @@ let loadedAt = Date.now();
 function sinceTxt() { const s = Math.round((Date.now() - loadedAt) / 1000); return s < 60 ? `${s} sec ago` : `${Math.floor(s / 60)} min ago`; }
 
 function counts() {
-  const c = { all: orders.length, paid: 0, awaiting: 0, owing: 0, instal: 0, collected: 0, ready: 0 };
+  const c = { all: orders.length, paid: 0, awaiting: 0, owing: 0, instal: 0, door: 0, collected: 0, ready: 0 };
   for (const o of orders) {
     if (o.plan && o.status !== 'paid') c.instal++;
+    if (isDoor(o)) c.door++;
     if (o.status === 'paid') c.paid++;
     if (o.status === 'awaiting') c.awaiting++;
     if (o.status !== 'paid') c.owing++;
@@ -684,7 +696,7 @@ function paintForecast(pays) {
 
 // guests at a glance: one dot per guest, coloured by status, in a dotted field (the reference's map)
 const GTONE = (o) => (o.status === 'paid' ? 'ok' : o.status === 'awaiting' ? 'info' : 'warn');
-const GLBL = (o) => (o.collectedAt ? 'Collected' : o.status === 'paid' ? 'Paid' : o.status === 'awaiting' ? 'Transfer to confirm' : o.paid ? `Owes ${naira(due(o))}` : 'Not paid');
+const GLBL = (o) => (o.collectedAt ? handed(o) : o.status === 'paid' ? 'Paid' : o.status === 'awaiting' ? 'Transfer to confirm' : o.paid ? `Owes ${naira(due(o))}` : 'Not paid');
 function paintGlance() {
   const C = 19, R = 12, s = 18, cx0 = (C - 1) / 2, cy0 = (R - 1) / 2;
   const cells = [];
@@ -721,7 +733,7 @@ function paintGlance() {
 function txRows() {
   const rows = [];
   for (const o of orders) {
-    for (const p of o.payments) rows.push({ at: p.at, o, amt: p.amount, st: o.collectedAt ? ['collected', 'Collected'] : o.status === 'paid' ? ['paid', 'Paid'] : ['part', o.plan ? 'Instalment' : 'Part paid'] });
+    for (const p of o.payments) rows.push({ at: p.at, o, amt: p.amount, st: o.collectedAt ? ['collected', handed(o)] : o.status === 'paid' ? ['paid', 'Paid'] : ['part', o.plan ? 'Instalment' : 'Part paid'] });
     for (const c of o.claims) if (c.state !== 'accepted') rows.push({ at: c.at, o, amt: c.amount, st: c.state === 'pending' ? ['awaiting', 'To confirm'] : ['rej', 'Rejected'] });
   }
   return rows;
@@ -835,20 +847,22 @@ const VIEWS = {
   },
   pickup: {
     build() {
-      $('#pb').innerHTML = head('Pickup', 'Scan the QR on a guest’s ticket, or type their 6-letter code.') + `<div class="two">
+      $('#pb').innerHTML = head('Pickup & delivery', 'Scan the QR on a guest’s ticket, or type their 6-letter code. Doorstep orders are listed below.') + `<div class="two">
         <div class="box"><h3>Find a ticket</h3>
           <div class="scanframe" id="sf" style="display:none"><video id="vid" playsinline muted></video></div>
           <form class="codein" id="pf"><input class="input num" id="pc" placeholder="CODE" maxlength="6" autocomplete="off"><button class="btn pri">Find</button></form>
           <button class="btn wide" id="camBtn" style="margin-top:10px">${IC.pickup}Scan ticket QR with camera</button>
           <div id="found"></div></div>
-        <div class="box"><h3>Recently collected <span class="badge s-collected" id="colN"></span></h3><div id="recent"></div></div></div>`;
+        <div class="box"><h3>Recently collected <span class="badge s-collected" id="colN"></span></h3><div id="recent"></div></div></div>
+        <div class="box" id="dlv" style="margin-top:16px"></div>`;
       $('#pf').onsubmit = (e) => { e.preventDefault(); find($('#pc').value); };
       $('#camBtn').onclick = startCam;
       setTimeout(() => $('#pc')?.focus(), 200);
     },
     refresh() {
-      const done = orders.filter((o) => o.collectedAt).sort((a, b) => b.collectedAt - a.collectedAt);
-      $('#colN').textContent = `${done.length} of ${counts().paid} paid`;
+      paintDelivery();
+      const done = orders.filter((o) => o.collectedAt && !isDoor(o)).sort((a, b) => b.collectedAt - a.collectedAt);
+      $('#colN').textContent = `${done.length} of ${orders.filter((o) => o.status === 'paid' && !isDoor(o)).length} paid`;
       $('#recent').innerHTML = done.length ? done.slice(0, 8).map((o) => `<div class="mini"><span class="av ${avc(o.name)}">${esc(initials(o.name))}</span><span><b>${esc(o.name)}</b><small>${esc(itemsTxt(o))} · ${ago(o.collectedAt)}</small></span></div>`).join('') : `<div class="empty">No one has collected yet.</div>`;
     },
   },
@@ -876,7 +890,11 @@ const VIEWS = {
         <div class="row2"><label class="field"><span>Party date</span><input class="input" type="date" name="date" value="${esc(ev.date)}"></label>
         <label class="field"><span>Orders close</span><input class="input" type="date" name="deadline" value="${esc(ev.deadline)}"></label></div>
         <label class="field"><span>Venue</span><input class="input" name="venue" value="${esc(ev.venue)}"></label>
+        <label class="check"><input type="checkbox" name="dpk" ${ev.delivery?.pickup !== false ? 'checked' : ''}><span><b>Pickup</b><small>Guests collect from you with their pickup code.</small></span></label>
         <label class="field"><span>Pickup place and time</span><input class="input" name="pickup" value="${esc(ev.pickup)}"></label>
+        <label class="check"><input type="checkbox" name="ddoor" ${ev.delivery?.door ? 'checked' : ''}><span><b>Doorstep delivery</b><small>Guests add their address at checkout. You get a delivery list for your rider.</small></span></label>
+        <div class="row2"><label class="field"><span>Delivery fee (₦)</span><input class="input num" name="dfee" inputmode="numeric" value="${ev.delivery?.fee || 0}"></label>
+        <label class="field"><span>Where and when</span><input class="input" name="dnote" maxlength="120" value="${esc(ev.delivery?.note || '')}" placeholder="e.g. Lagos only · within 3 days"></label></div>
         <div class="row2"><label class="field"><span>Your name</span><input class="input" name="oname" value="${esc(ev.organiser?.name)}"></label>
         <label class="field"><span>Your WhatsApp</span><input class="input" name="ophone" value="${esc(ev.organiser?.phone)}"></label></div>
         <p class="muted" style="font-size:13px">Your organiser link is private. Anyone with it can manage this event.</p>
@@ -887,7 +905,7 @@ const VIEWS = {
         e.preventDefault();
         const f = $('#sf2');
         try {
-          await api('/admin/' + slug, { method: 'PATCH', key, body: { closed: f.closed.checked, instal: { on: f.instal.checked, max: +f.imax.value }, title: f.title.value, date: f.date.value, deadline: f.deadline.value, venue: f.venue.value, pickup: f.pickup.value, organiser: { name: f.oname.value, phone: f.ophone.value } } });
+          await api('/admin/' + slug, { method: 'PATCH', key, body: { closed: f.closed.checked, instal: { on: f.instal.checked, max: +f.imax.value }, delivery: { pickup: f.dpk.checked, door: f.ddoor.checked, fee: Number(String(f.dfee.value).replace(/\D/g, '')) || 0, note: f.dnote.value }, title: f.title.value, date: f.date.value, deadline: f.deadline.value, venue: f.venue.value, pickup: f.pickup.value, organiser: { name: f.oname.value, phone: f.ophone.value } } });
           toast('Saved', 'ok'); await load(true); $('#wsT').textContent = ev.title;
         } catch (err) { toast(err.message, 'bad'); }
       };
@@ -897,7 +915,7 @@ const VIEWS = {
 };
 
 // ---------- guest table ----------
-const FILTERS = [['all', 'All'], ['awaiting', 'To confirm'], ['owing', 'Owing'], ['instal', 'Instalments'], ['paid', 'Paid'], ['ready', 'Ready'], ['collected', 'Collected']];
+const FILTERS = [['all', 'All'], ['awaiting', 'To confirm'], ['owing', 'Owing'], ['instal', 'Instalments'], ['door', 'Delivery'], ['paid', 'Paid'], ['ready', 'Ready'], ['collected', 'Collected']];
 function list() {
   const c = counts();
   $('#seg').innerHTML = FILTERS.map(([k2, l]) => `<button class="${view.f === k2 ? 'on' : ''}" data-f="${k2}">${l}<i>${c[k2]}</i></button>`).join('');
@@ -917,7 +935,7 @@ function list() {
   $$('#pg [data-pg]').forEach((b) => (b.onclick = () => { view.p = +b.dataset.pg; list(); $('#seg').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
 }
 const pick = (f) => (o) =>
-  f === 'awaiting' ? o.status === 'awaiting' : f === 'owing' ? o.status !== 'paid' : f === 'instal' ? !!o.plan && o.status !== 'paid' : f === 'paid' ? o.status === 'paid'
+  f === 'awaiting' ? o.status === 'awaiting' : f === 'owing' ? o.status !== 'paid' : f === 'instal' ? !!o.plan && o.status !== 'paid' : f === 'door' ? isDoor(o) : f === 'paid' ? o.status === 'paid'
   : f === 'ready' ? o.status === 'paid' && !o.collectedAt : f === 'collected' ? !!o.collectedAt : true;
 const lastAt = (o) => Math.max(o.createdAt, o.collectedAt || 0, ...o.payments.map((p) => p.at), ...o.claims.map((c) => c.at));
 function dateTxt(o) {
@@ -941,7 +959,7 @@ function table(rows) {
 }
 function emptyRows(f) {
   if (!orders.length) return `<div class="empty"><b>No orders yet</b>Share the guest link on WhatsApp. Orders show up here as guests pay.</div>`;
-  return `<div class="empty"><b>${{ awaiting: 'No transfers to confirm', owing: 'Nobody owes anything', instal: 'No one is paying in parts', paid: 'No one has paid in full yet', ready: 'No one is waiting to collect', collected: 'No one has collected yet' }[f] || 'No guests here'}</b>Try another tab.</div>`;
+  return `<div class="empty"><b>${{ awaiting: 'No transfers to confirm', owing: 'Nobody owes anything', instal: 'No one is paying in parts', door: 'No one asked for delivery', paid: 'No one has paid in full yet', ready: 'No one is waiting to collect', collected: 'No one has collected yet' }[f] || 'No guests here'}</b>Try another tab.</div>`;
 }
 function wireRows(sel) {
   $$(`${sel} tr[data-o]`).forEach((r) => (r.onclick = () => detail(r.dataset.o)));
@@ -954,7 +972,7 @@ function badge(o, ol = true) {
   const s = { paid: 'Paid', awaiting: 'To confirm', part: pl ? `Part ${pl.done}/${pl.parts.length} paid` : `Owes ${naira(due(o))}`, unpaid: pl ? `Plan · 0/${pl.parts.length}` : 'Not paid' }[o.status];
   if (!o.collectedAt && lateNext(o) && o.status !== 'awaiting') return `<span class="badge ${ol ? 'ol ' : ''}s-unpaid"><i></i>Part ${n.i + 1} late</span>`;
   const k = o.collectedAt ? 'collected' : o.status;
-  return `<span class="badge ${ol ? 'ol ' : ''}s-${k}"><i></i>${o.collectedAt ? 'Collected' : s}</span>`;
+  return `<span class="badge ${ol ? 'ol ' : ''}s-${k}"><i></i>${o.collectedAt ? handed(o) : s}</span>`;
 }
 
 // ---------- guest drawer ----------
@@ -973,20 +991,20 @@ function detail(id) {
   const o = orders.find((x) => x.id === id); if (!o) return;
   sheet(o.name, `
     <div style="margin:-2px 0 14px">${badge(o, false)}</div>
-    <dl class="kv"><dt>Phone</dt><dd>${esc(o.phone)}</dd><dt>Ordered</dt><dd>${esc(itemsTxt(o))}</dd><dt>Total</dt><dd class="num">${naira(o.amount)}</dd><dt>Paid</dt><dd class="num">${naira(o.paid)}${due(o) ? ` · owes <b style="font-weight:600">${naira(due(o))}</b>` : ''}</dd>
-    ${o.note ? `<dt>Note</dt><dd>${esc(o.note)}</dd>` : ''}<dt>Pickup code</dt><dd class="num"><b style="font-weight:600;letter-spacing:.1em">${esc(o.code)}</b></dd>${o.collectedAt ? `<dt>Collected</dt><dd>${esc(when(o.collectedAt))}</dd>` : ''}</dl>
+    <dl class="kv"><dt>Phone</dt><dd>${esc(o.phone)}</dd><dt>Ordered</dt><dd>${esc(itemsTxt(o))}</dd>${isDoor(o) ? `<dt>Delivery</dt><dd>${esc(o.address)} · <a href="${mapsLink(o.address)}" target="_blank" rel="noopener">Map</a>${o.deliveryFee ? ` · <span class="num">${naira(o.deliveryFee)}</span> fee` : ''}</dd>` : `<dt>Getting it</dt><dd>Pickup</dd>`}<dt>Total</dt><dd class="num">${naira(o.amount)}</dd><dt>Paid</dt><dd class="num">${naira(o.paid)}${due(o) ? ` · owes <b style="font-weight:600">${naira(due(o))}</b>` : ''}</dd>
+    ${o.note ? `<dt>Note</dt><dd>${esc(o.note)}</dd>` : ''}<dt>Pickup code</dt><dd class="num"><b style="font-weight:600;letter-spacing:.1em">${esc(o.code)}</b></dd>${o.collectedAt ? `<dt>${handed(o)}</dt><dd>${esc(when(o.collectedAt))}</dd>` : ''}</dl>
     ${planList(o)}
     <div class="hist">${o.payments.map((p) => `<div><span>${{ paystack: 'Paystack', transfer: 'Bank transfer', cash: 'Cash', test: 'Demo payment' }[p.method] || p.method} · ${esc(when(p.at))}</span><b class="num" style="font-weight:500">${naira(p.amount)}</b></div>`).join('')}
     ${o.claims.filter((c) => c.state !== 'accepted').map((c) => `<div><span>Transfer claim · ${c.state === 'pending' ? 'waiting' : 'rejected'} · ${esc(when(c.at))}</span><span class="num">${naira(c.amount)}</span></div>`).join('')}</div>
     <div style="display:grid;gap:8px;margin-top:16px">
       ${due(o) ? `<a class="btn wa" target="_blank" rel="noopener" href="${waLink(o.phone, remindText(o))}">Remind on WhatsApp</a><button class="btn" id="dCash">Record cash or transfer I received</button>` : ''}
-      ${o.status === 'paid' && !o.collectedAt ? `<button class="btn pri" id="dCollect">Mark as collected</button>` : ''}
-      ${o.collectedAt ? `<button class="btn" id="dUncollect">Undo collected</button>` : ''}
+      ${o.status === 'paid' && !o.collectedAt ? `<button class="btn pri" id="dCollect">${isDoor(o) ? 'Mark as delivered' : 'Mark as collected'}</button>` : ''}
+      ${o.collectedAt ? `<button class="btn" id="dUncollect">Undo ${handed(o).toLowerCase()}</button>` : ''}
       <a class="btn" target="_blank" rel="noopener" href="${waLink(o.phone, `Hello ${firstName(o.name)}, here is your aso-ebi ticket for ${ev.title}: ${ticketLink(o)}`)}">Send their ticket link</a>
       <button class="btn bad" id="dDel">Delete order</button>
     </div>`);
   $('#dCash')?.addEventListener('click', () => recordCash(o));
-  $('#dCollect')?.addEventListener('click', () => act(o.id, { action: 'collect' }, 'Marked as collected'));
+  $('#dCollect')?.addEventListener('click', () => act(o.id, { action: 'collect' }, isDoor(o) ? 'Marked as delivered' : 'Marked as collected'));
   $('#dUncollect')?.addEventListener('click', () => act(o.id, { action: 'uncollect' }, 'Undone'));
   $('#dDel').onclick = () => { if (confirm(`Delete ${o.name}'s order? This cannot be undone.`)) act(o.id, { action: 'delete' }, 'Order deleted'); };
 }
@@ -1046,10 +1064,28 @@ async function find(code) {
   } catch (e) { $('#found').innerHTML = `<div class="found bad"><b>Not found</b>${esc(e.message)}</div>`; }
 }
 
+// ---------- doorstep delivery list ----------
+function paintDelivery() {
+  const box = $('#dlv'); if (!box) return;
+  const all = orders.filter(isDoor);
+  if (!ev.delivery?.door && !all.length) { box.style.display = 'none'; return; }
+  const todo = all.filter((o) => o.status === 'paid' && !o.collectedAt), owing = all.filter((o) => o.status !== 'paid'), done = all.filter((o) => o.collectedAt);
+  box.style.display = '';
+  box.innerHTML = `<div class="dlh"><h3>To deliver <span class="badge s-paid">${todo.length} ready</span></h3>${todo.length ? `<button class="btn sm" id="copyRun">${IC.link}Copy list for my rider</button>` : ''}</div>
+    <p class="muted" style="font-size:13px;margin:0 0 10px">Paid in full and waiting at home. ${owing.length ? `${owing.length} more still paying.` : ''} ${done.length} delivered.</p>
+    ${todo.length ? todo.map((o) => `<div class="mini dl"><span class="av ${avc(o.name)}">${esc(initials(o.name))}</span><span><b>${esc(o.name)}</b><small>${esc(o.address)} · <a href="${mapsLink(o.address)}" target="_blank" rel="noopener">Map</a></small><small>${esc(itemsTxt(o).replace(' · Delivery', ''))} · <span class="num">${esc(o.code)}</span></small></span>
+      <a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(o.phone, `Hello ${firstName(o.name)}, your aso-ebi for ${ev.title} is on its way to ${o.address}. Please keep your pickup code ready for the rider.`)}">Tell them</a><button class="btn sm pri" data-dl="${o.id}">Delivered</button></div>`).join('') : '<div class="empty">Nothing to deliver right now. Guests show up here once they have paid in full.</div>'}`;
+  $$('#dlv [data-dl]').forEach((b) => (b.onclick = () => act(b.dataset.dl, { action: 'collect' }, 'Marked as delivered')));
+  $('#copyRun')?.addEventListener('click', async () => {
+    const txt = `Deliveries for ${ev.title} (${todo.length}):\n` + todo.map((o, i) => `${i + 1}. ${o.name}, ${o.phone}\n   ${o.address}\n   ${itemsTxt(o).replace(' · Delivery', '')} · code ${o.code}`).join('\n');
+    try { await navigator.clipboard.writeText(txt); toast('Delivery list copied', 'ok'); } catch {}
+  });
+}
+
 function csv() {
-  const hd = ['name', 'phone', 'items', 'amount', 'paid', 'owing', 'status', 'pickup_code', 'collected_at', 'note', 'ordered_at'];
+  const hd = ['name', 'phone', 'items', 'amount', 'paid', 'owing', 'status', 'pickup_code', 'how', 'address', 'delivery_fee', 'handed_over_at', 'note', 'ordered_at'];
   const q = (v) => (v == null ? '' : /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
-  const rows = orders.map((o) => [o.name, o.phone, itemsTxt(o), o.amount, o.paid, due(o), o.status, o.code, o.collectedAt ? new Date(o.collectedAt).toISOString() : '', o.note, new Date(o.createdAt).toISOString()].map(q).join(','));
+  const rows = orders.map((o) => [o.name, o.phone, itemsTxt(o), o.amount, o.paid, due(o), o.status, o.code, isDoor(o) ? 'delivery' : 'pickup', o.address, o.deliveryFee, o.collectedAt ? new Date(o.collectedAt).toISOString() : '', o.note, new Date(o.createdAt).toISOString()].map(q).join(','));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([[hd.join(','), ...rows].join('\n')], { type: 'text/csv' }));
   a.download = `${slug}-asoebi.csv`; a.click();

@@ -157,11 +157,13 @@ function render() {
       <span class="t"><b>${esc(p.name)}</b>${p.desc ? `<small>${esc(p.desc)}</small>` : ''}<div class="price num">${naira(p.price)}</div></span>
       <span class="step"><button type="button" data-d="-1" aria-label="Less">−</button><b class="num">${qty[p.id] || 0}</b><button type="button" data-d="1" aria-label="More">+</button></span>
     </div>`).join('')}
+    <div id="fulBox"></div>
     <div id="planBox"></div>
     <form class="form" id="form" autocomplete="on">
       <h2 style="margin-top:10px">Your details</h2>
       <label class="field"><span>Full name</span><input class="input" name="name" autocomplete="name" placeholder="As the organiser knows you" required></label>
       <label class="field"><span>WhatsApp number</span><input class="input" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 000 0000" required><small>Your ticket and updates come here.</small></label>
+      <label class="field" id="addrF" style="display:none"><span>Delivery address</span><input class="input" name="address" autocomplete="street-address" maxlength="160" placeholder="House number, street, area, e.g. 12 Admiralty Way, Lekki"><small>The rider calls your WhatsApp number when they are close.</small></label>
       <label class="field"><span>Note for the organiser <span class="muted">(optional)</span></span><input class="input" name="note" placeholder="e.g. cap size L, deliver to Ikeja"></label>
       <div id="acts">
       ${ev.pay.paystack || ev.pay.test ? `<button class="btn pri big wide" type="submit" id="payBtn" ${ev.closed ? 'disabled' : ''}>Pay now</button>
@@ -171,7 +173,8 @@ function render() {
     </form>
     <div class="info">
       ${ev.venue ? `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span><b>The party</b>${esc(ev.venue)}${ev.date ? ' · ' + esc(dateLong(ev.date)) : ''}</span></div>` : ''}
-      ${ev.pickup ? `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4l1.5 13h13z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg><span><b>Pick up your fabric</b>${esc(ev.pickup)}</span></div>` : ''}
+      ${ev.pickup && dv().pickup ? `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4l1.5 13h13z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg><span><b>Pick up your fabric</b>${esc(ev.pickup)}</span></div>` : ''}
+      ${dv().door ? `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span><b>Doorstep delivery${dv().fee ? ` · ${naira(dv().fee)}` : ' · free'}</b>${esc(dv().note || 'Delivered to your door once you have paid in full.')}</span></div>` : ''}
       ${ev.organiser?.phone ? `<div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.4A9 9 0 1 1 21 12z"/></svg><span><b>Questions?</b><a href="${waLink(ev.organiser.phone, `Hello ${ev.organiser.name || ''}, I have a question about the aso-ebi for ${ev.title}.`)}" target="_blank" rel="noopener">Chat with ${esc(ev.organiser.name || 'the organiser')} on WhatsApp</a></span></div>` : ''}
     </div>`;
   wire();
@@ -179,7 +182,24 @@ function render() {
   rotateTicker();
 }
 
-function total() { return ev.packages.reduce((s, p) => s + (qty[p.id] || 0) * p.price, 0); }
+// pickup or doorstep delivery (old events only offer pickup)
+const dv = () => ev.delivery || { pickup: true, door: false, fee: 0, note: '' };
+let fulfil = null;
+const how = () => fulfil || (dv().pickup ? 'pickup' : 'door');
+const fee = () => (how() === 'door' ? dv().fee : 0);
+const itemsTotal = () => ev.packages.reduce((s, p) => s + (qty[p.id] || 0) * p.price, 0);
+function total() { const t = itemsTotal(); return t ? t + fee() : 0; }
+function renderFul() {
+  const box = $('#fulBox'); if (!box) return;
+  const d = dv(), door = how() === 'door';
+  $('#addrF').style.display = door ? '' : 'none';
+  if (!(d.pickup && d.door) || ev.closed) { box.innerHTML = ''; return; }
+  box.innerHTML = `<h2 style="margin-top:26px">How do you want to get it?</h2>
+    <div class="plans" style="--n:2">
+      <button type="button" class="plan ${!door ? 'on' : ''}" data-f="pickup"><b>Pick up</b><span class="num">Free</span><small>${esc(ev.pickup || 'From the organiser')}</small></button>
+      <button type="button" class="plan ${door ? 'on' : ''}" data-f="door"><b>Doorstep delivery</b><span class="num">${d.fee ? '+' + naira(d.fee) : 'Free'}</span><small>${esc(d.note || 'To your address')}</small></button>
+    </div>`;
+}
 
 // instalments: the same split the server makes (part 1 today, last part on the closing date)
 let parts = 1;
@@ -215,6 +235,7 @@ function renderPlan() {
 function updateTotal() {
   const t = total();
   const n = Object.values(qty).reduce((a, b) => a + b, 0);
+  renderFul();
   renderPlan();
   const now = today();
   $('#pbTotal').textContent = naira(now);
@@ -240,6 +261,7 @@ function wire() {
       updateTotal();
     };
   });
+  $('#fulBox').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; fulfil = b.dataset.f; updateTotal(); if (fulfil === 'door') setTimeout(() => $('#form').address.focus({ preventScroll: true }), 50); };
   $('#planBox').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; parts = +b.dataset.n; updateTotal(); };
   $('#form').onsubmit = (e) => { e.preventDefault(); start('online'); };
   const tb = $('#transferBtn'); if (tb) tb.onclick = () => start('transfer');
@@ -269,7 +291,9 @@ function details() {
   const name = f.name.value.trim(), phone = f.phone.value.trim();
   if (name.length < 2) { toast('Enter your full name'); f.name.focus(); return null; }
   if (phone.replace(/\D/g, '').length < 10) { toast('Enter a working WhatsApp number'); f.phone.focus(); return null; }
-  return { name, phone, note: f.note.value.trim(), items, parts: plan() ? parts : 1 };
+  const address = f.address.value.trim();
+  if (how() === 'door' && address.length < 8) { toast('Add your delivery address'); f.address.focus(); return null; }
+  return { name, phone, note: f.note.value.trim(), items, parts: plan() ? parts : 1, fulfil: how(), address: how() === 'door' ? address : '' };
 }
 async function createOrder(d) {
   const o = await api(`/events/${slug}/orders`, { method: 'POST', body: d });
@@ -301,7 +325,7 @@ function testCheckout(d) {
       <div class="muted" style="font-size:13px">${pl ? `Part 1 of ${pl.length} for` : 'Paying for'}</div>
       <div class="display" style="font-size:20px">${esc(ev.title)}</div>
       <div class="display num" style="font-size:48px;margin:8px 0 4px">${naira(t)}</div>
-      <div class="muted" style="font-size:13.5px">${ev.packages.filter((p) => qty[p.id]).map((p) => `${qty[p.id]} × ${esc(p.name)}`).join(' · ')}</div>
+      <div class="muted" style="font-size:13.5px">${ev.packages.filter((p) => qty[p.id]).map((p) => `${qty[p.id]} × ${esc(p.name)}`).join(' · ')}${how() === 'door' ? ` · Delivery${fee() ? ' ' + naira(fee()) : ''}` : ''}</div>
       ${pl ? `<div class="muted" style="font-size:13.5px;margin-top:4px">Then ${pl.slice(1).map((p) => `${naira(p.amount)} by ${shortDay(p.by)}`).join(', ')}</div>` : ''}
     </div>
     <div class="note">This site is in demo mode, so no real money moves. With a Paystack key, this step opens Paystack checkout (card, bank transfer or USSD).</div>`,

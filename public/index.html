@@ -497,9 +497,13 @@ footer::before{content:"";position:absolute;inset:auto 0 0 0;height:62%;z-index:
         <button type="button" class="btn" id="addPk">+ Add a package</button>
       </div>
       <div class="stepw" data-step="2">
-        <h3>Money and pickup</h3>
-        <div class="row2"><label class="field"><span>Orders close on</span><input class="input" type="date" name="deadline"></label>
-        <label class="field"><span>Pickup place and time</span><input class="input" name="pickup" placeholder="e.g. My shop, Ikeja · Saturdays"></label></div>
+        <h3>Money, pickup and delivery</h3>
+        <label class="field"><span>Orders close on</span><input class="input" type="date" name="deadline"></label>
+        <label class="check"><input type="checkbox" name="pk" id="pkChk" checked><span><b>Pickup</b><small>Guests collect from you with their pickup code.</small></span></label>
+        <label class="field" id="pkF"><span>Pickup place and time</span><input class="input" name="pickup" placeholder="e.g. My shop, Ikeja · Saturdays"></label>
+        <label class="check"><input type="checkbox" name="door" id="doorChk"><span><b>Doorstep delivery</b><small>Guests add their address. You get a delivery list for your rider.</small></span></label>
+        <div class="row2" id="doorF" style="display:none"><label class="field"><span>Delivery fee (₦)</span><input class="input num" name="dfee" inputmode="numeric" placeholder="e.g. 2500 · 0 for free"></label>
+        <label class="field"><span>Where and when</span><input class="input" name="dnote" maxlength="120" placeholder="e.g. Lagos only · within 3 days"></label></div>
         <label class="check"><input type="checkbox" name="online" checked><span><b>Online payment</b><small>Card, bank transfer or USSD through Paystack. Confirms by itself.</small></span></label>
         <label class="check"><input type="checkbox" name="transfer" id="trChk"><span><b>Direct bank transfer</b><small>Guests send to your account and tap "I've sent it". You confirm.</small></span></label>
         <div id="bankF" style="display:none;gap:12px">
@@ -676,6 +680,7 @@ function valid(n) {
   }
   if (n === 2) {
     if (!f.online.checked && !f.transfer.checked) { toast('Turn on at least one way to pay', 'bad'); return false; }
+    if (!f.pk.checked && !f.door.checked) { toast('Turn on pickup, delivery or both', 'bad'); return false; }
     if (f.transfer.checked && (!f.bank.value.trim() || f.acct.value.replace(/\D/g, '').length !== 10 || !f.acctName.value.trim())) { toast('Add the bank, a 10-digit account number and the account name', 'bad'); return false; }
   }
   return true;
@@ -688,17 +693,19 @@ async function create() {
       title: f.title.value, date: f.date.value, venue: f.venue.value, deadline: f.deadline.value, pickup: f.pickup.value, colors, image: photo,
       packages: pks.filter((p) => p.name.trim() && Number(p.price) > 0).map((p) => ({ name: p.name, price: Number(p.price), yards: p.yards === '' ? null : Number(p.yards) })),
       payModes: { online: f.online.checked, transfer: f.transfer.checked },
+      delivery: { pickup: f.pk.checked, door: f.door.checked, fee: Number(String(f.dfee.value).replace(/\D/g, '')) || 0, note: f.dnote.value },
       bank: { bank: f.bank.value, number: f.acct.value, name: f.acctName.value },
       organiser: { name: f.oname.value, phone: f.ophone.value },
     } });
     localStorage.setItem('asopay.key.' + r.slug, r.key);
     const admin = `${location.origin}/a/${r.slug}#k=${r.key}`, guest = `${location.origin}/e/${r.slug}`;
+    const bare = (u) => u.replace(/^https?:\/\//, '');
     sheet('Your aso-ebi link is ready 🎉', `
       <p class="muted" style="margin-bottom:10px">Share this with guests:</p>
-      <div class="linkbox"><code>${esc(guest)}</code><button class="btn sm" id="cG">Copy</button></div>
+      <div class="linkbox"><code>${esc(bare(guest))}</code><button class="btn sm" id="cG">Copy</button></div>
       <a class="btn wa wide" style="margin-top:10px" target="_blank" rel="noopener" href="${waLink('', `Aso-ebi for ${f.title.value} is open! Pick your package and pay here: ${guest}`)}">Share on WhatsApp</a>
       <p class="muted" style="margin:18px 0 10px">Your private organiser link. Save it, it's how you get back in:</p>
-      <div class="linkbox"><code>${esc(admin)}</code><button class="btn sm" id="cA">Copy</button></div>
+      <div class="linkbox"><code>${esc(bare(admin))}</code><button class="btn sm" id="cA">Copy</button></div>
       <div class="warnbox" style="margin-top:10px">Don't share the organiser link. Anyone with it can manage your event.</div>`,
       `<a class="btn pri" href="${admin}">Open my dashboard</a>`);
     $('#cG').onclick = () => navigator.clipboard.writeText(guest).then(() => toast('Copied', 'ok'));
@@ -712,6 +719,8 @@ $('#back').onclick = () => go(Math.max(0, step - 1));
 $('#addPk').onclick = () => { if (pks.length < 8) { pks.push({ name: '', price: '', yards: '' }); pkRows(); } };
 $('#wiz').title.oninput = preview;
 $('#trChk').onchange = (e) => ($('#bankF').style.display = e.target.checked ? 'grid' : 'none');
+$('#pkChk').onchange = (e) => ($('#pkF').style.display = e.target.checked ? '' : 'none');
+$('#doorChk').onchange = (e) => ($('#doorF').style.display = e.target.checked ? '' : 'none');
 $('#photo').onchange = async (e) => { try { photo = await shrinkImage(e.target.files[0]); preview(); } catch (err) { toast(err.message, 'bad'); } };
 $('#wiz').onkeydown = (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); $('#next').click(); } };
 swatches(); pkRows(); preview();

@@ -110,11 +110,13 @@ async function render() {
   const pending = o.claims.find((c) => c.state === 'pending');
   const rejected = !pending && o.claims.length && o.claims[o.claims.length - 1].state === 'rejected' && !paid;
   const stepCls = (i) => { const done = [true, paid, collected][i]; const now = !done && [false, !paid, paid && !collected][i]; return done ? 'done' : now ? 'now' : ''; };
+  const door = o.fulfil === 'door';
   const pl = o.plan, next = !paid && pl?.next;
   const payAmt = next ? next.amount : due;
   const day = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   let msg = '';
-  if (collected) msg = `<div class="msg ok">Collected on ${esc(when(o.collectedAt))}. Enjoy the party!</div>`;
+  if (collected) msg = `<div class="msg ok">${door ? 'Delivered' : 'Collected'} on ${esc(when(o.collectedAt))}. Enjoy the party!</div>`;
+  else if (paid && door) msg = `<div class="msg ok">You're fully paid. Your fabric is on its way to you. Show this code to the rider.</div>`;
   else if (paid) msg = `<div class="msg ok">You're fully paid. Show this code when you pick up your fabric.</div>`;
   else if (pending) msg = `<div class="msg info">Thanks! ${esc(ev.organiser?.name || 'The organiser')} is checking your transfer of ${naira(pending.amount)}. This page updates by itself.</div>`;
   else if (rejected) msg = `<div class="msg bad">Your transfer could not be confirmed. Please check with ${esc(ev.organiser?.name || 'the organiser')} or pay again.</div>`;
@@ -129,9 +131,10 @@ async function render() {
     <div class="t-head"><div><small>Aso-ebi ticket</small><h1>${esc(ev.title)}</h1><div class="d">${esc(dateLong(ev.date))}${ev.venue ? ' · ' + esc(ev.venue) : ''}</div></div><span class="fsw" style="background-image:url('${ev.image || fabricURL(ev.colors.a, ev.colors.b, ev.slug, { w: 160, h: 160 })}')"></span></div>
     <div class="tear"><i></i></div>
     <div class="t-body">
-      <div class="who"><div><small>Guest</small><b>${esc(o.name)}</b></div><span class="badge ${collected ? 's-collected' : 's-' + o.status}"><i></i>${collected ? 'Collected' : { paid: 'Paid', awaiting: 'Checking', part: 'Part paid', unpaid: 'Not paid' }[o.status]}</span></div>
+      <div class="who"><div><small>Guest</small><b>${esc(o.name)}</b></div><span class="badge ${collected ? 's-collected' : 's-' + o.status}"><i></i>${collected ? (door ? 'Delivered' : 'Collected') : { paid: 'Paid', awaiting: 'Checking', part: 'Part paid', unpaid: 'Not paid' }[o.status]}</span></div>
       <div class="items">
         ${o.items.map((it) => `<div><span>${it.qty} × ${esc(it.name)}</span><span class="num">${naira(it.qty * it.price)}</span></div>`).join('')}
+        ${door ? `<div><span>Doorstep delivery</span><span class="num">${o.deliveryFee ? naira(o.deliveryFee) : 'Free'}</span></div>` : ''}
         ${o.paid && !paid ? `<div><span class="muted">Paid so far</span><span class="num">${naira(o.paid)}</span></div>` : ''}
         <div class="sum"><span>${paid ? 'Paid' : 'To pay'}</span><span class="num">${naira(paid ? o.amount : due)}</span></div>
       </div>
@@ -140,8 +143,8 @@ async function render() {
         <div class="bar"><i style="width:${Math.min(100, Math.round((o.paid / o.amount) * 100))}%"></i></div>
         <ol>${pl.parts.map((p, i) => { const isNext = next && next.i === i; const late = isNext && next.late; return `<li class="${p.done ? 'done' : late ? 'late' : isNext ? 'next' : ''}"><i>${p.done ? '✓' : i + 1}</i><span>Part ${i + 1}<small>${p.done ? 'Paid' : late ? `Late · was due ${day(p.by)}` : `Due by ${day(p.by)}`}</small></span><b class="num">${naira(p.amount)}</b></li>`; }).join('')}</ol>
       </div>` : ''}
-      <div class="qr ${paid ? '' : 'locked'}"><div class="code">${qr}</div><div><p>Pickup code</p><div class="pc num">${paid ? esc(o.code) : '••••••'}</div><p>${paid ? 'Show this at pickup' : 'Unlocks when you are fully paid'}</p></div></div>
-      <div class="steps"><div class="${stepCls(0)}">Ordered</div><div class="${stepCls(1)}">${pl && !paid ? `Paid ${pl.done}/${pl.parts.length}` : 'Paid'}</div><div class="${stepCls(2)}">Collected</div></div>
+      <div class="qr ${paid ? '' : 'locked'}"><div class="code">${qr}</div><div><p>Pickup code</p><div class="pc num">${paid ? esc(o.code) : '••••••'}</div><p>${paid ? (door ? 'Show this to the rider' : 'Show this at pickup') : 'Unlocks when you are fully paid'}</p></div></div>
+      <div class="steps"><div class="${stepCls(0)}">Ordered</div><div class="${stepCls(1)}">${pl && !paid ? `Paid ${pl.done}/${pl.parts.length}` : 'Paid'}</div><div class="${stepCls(2)}">${door ? 'Delivered' : 'Collected'}</div></div>
       ${msg}
       <div class="acts">
         ${!paid && !pending && (ev.pay.paystack || ev.pay.test) && !ev.closed ? `<button class="btn pri big" id="payNow">${next ? `Pay part ${next.i + 1} · ${naira(payAmt)}` : `Pay ${naira(due)} now`}</button>
@@ -149,7 +152,7 @@ async function render() {
         ${!paid && !pending && ev.pay.transfer && ev.bank && !ev.closed ? `<button class="btn" id="trNow">I paid by bank transfer</button>` : ''}
         <a class="btn wa" href="${waLink('', shareText)}" target="_blank" rel="noopener">Save this ticket to my WhatsApp</a>
       </div>
-      ${ev.pickup ? `<div class="pick"><b>Pickup</b>${esc(ev.pickup)}</div>` : ''}
+      ${door ? `<div class="pick"><b>Delivering to</b>${esc(o.address)}${ev.delivery?.note ? `<div class="muted" style="font-size:13px;margin-top:2px">${esc(ev.delivery.note)}</div>` : ''}</div>` : ev.pickup ? `<div class="pick"><b>Pickup</b>${esc(ev.pickup)}</div>` : ''}
       ${ev.organiser?.phone ? `<div class="pick"><b>Organiser</b>${esc(ev.organiser.name || '')} · <a href="${waLink(ev.organiser.phone, `Hello ${ev.organiser.name || ''}, this is ${o.name}. About my aso-ebi for ${ev.title} (code ${paid ? o.code : o.id})…`)}" target="_blank" rel="noopener">Message on WhatsApp</a></div>` : ''}
     </div>`;
   const pn = $('#payNow');
