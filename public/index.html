@@ -327,6 +327,11 @@ footer::before{content:"";position:absolute;inset:auto 0 0 0;height:62%;z-index:
   .js .scene .big .wd,.js .scene .sub,.js .scene .after,.js [data-reveal] .wd,.js .sec .rv{opacity:1;filter:none;transform:none;color:var(--hc);animation:none!important}
   #top .bg{scale:1}.track,.cr{animation:none}
 }
+/* log in sheet */
+.evrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s}
+.evrow:hover{border-color:var(--olive);background:var(--lime-3)}
+.evrow b{font-weight:500;text-transform:capitalize}
+.evrow span{font-size:13.5px;color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -335,11 +340,11 @@ footer::before{content:"";position:absolute;inset:auto 0 0 0;height:62%;z-index:
     <div class="pill left"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
     <a class="logo" href="/" aria-label="AsoPay home"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#1b2006" d="M12 11h2v10h-2zM18 13.5l3.5 2.5-3.5 2.5z"/></svg>AsoPay.</a>
     <div class="right">
-      <div class="pill"><a href="/e/tola-and-dami" target="_blank" rel="noopener">Demo</a><a class="solid" href="#create">Create link</a></div>
+      <div class="pill"><a href="#login" id="loginBtn">Log in</a><a class="solid" href="#create">Create link</a></div>
       <button class="circle" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8h12M6 12h12M6 16h12"/></svg></button>
     </div>
   </div>
-  <div class="drawer" id="drawer"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#create">Create your link</a><a href="/e/tola-and-dami" target="_blank" rel="noopener">See a guest page ↗</a></div>
+  <div class="drawer" id="drawer"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#create">Create your link</a><a href="#login" id="loginBtn2">Log in</a><a href="/e/tola-and-dami" target="_blank" rel="noopener">See a guest page ↗</a></div>
 </nav>
 
 <header class="scene" id="top" style="--pos:0% 40%;--mpos:44% 22%">
@@ -529,7 +534,7 @@ footer::before{content:"";position:absolute;inset:auto 0 0 0;height:62%;z-index:
 </footer>
 
 <script type="module">
-import { $, $$, esc, api, toast, applyTheme, fabricURL, shrinkImage, sheet, waLink } from '/common.js';
+import { $, $$, esc, api, toast, applyTheme, fabricURL, shrinkImage, sheet, closeSheet, waLink } from '/common.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.documentElement.classList.add('js');
@@ -698,6 +703,7 @@ async function create() {
       organiser: { name: f.oname.value, phone: f.ophone.value },
     } });
     localStorage.setItem('asopay.key.' + r.slug, r.key);
+    try { const tl = JSON.parse(localStorage.getItem('asopay.titles') || '{}'); tl[r.slug] = f.title.value.trim(); localStorage.setItem('asopay.titles', JSON.stringify(tl)); } catch {}
     const admin = `${location.origin}/a/${r.slug}#k=${r.key}`, guest = `${location.origin}/e/${r.slug}`;
     const bare = (u) => u.replace(/^https?:\/\//, '');
     sheet('Your aso-ebi link is ready', `
@@ -718,6 +724,44 @@ $('#next').onclick = () => { if (!valid(step)) return; if (step < 2) go(step + 1
 $('#back').onclick = () => go(Math.max(0, step - 1));
 $('#addPk').onclick = () => { if (pks.length < 8) { pks.push({ name: '', price: '', yards: '' }); pkRows(); } };
 $('#wiz').title.oninput = preview;
+// ---------- organiser log in: events saved on this phone, or paste the organiser link ----------
+function savedEvents() {
+  let titles = {}; try { titles = JSON.parse(localStorage.getItem('asopay.titles') || '{}'); } catch {}
+  const out = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (!k.startsWith('asopay.key.') || !localStorage.getItem(k)) continue;
+    const slug = k.slice(11);
+    out.push({ slug, title: titles[slug] || slug.replace(/-[a-z0-9]{4}$/, '').replace(/-/g, ' ') });
+  }
+  return out;
+}
+function loginSheet(e) {
+  e?.preventDefault();
+  $('#nav').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
+  const mine = savedEvents();
+  sheet('Log in to your dashboard', `
+    ${mine.length ? `<p class="muted" style="margin-bottom:10px">Your events on this device</p>
+      <div style="display:grid;gap:8px">${mine.map((x) => `<a class="evrow" href="/a/${esc(x.slug)}"><b>${esc(x.title)}</b><span>Open ›</span></a>`).join('')}</div>
+      <p class="muted" style="margin:20px 0 10px">Or paste your organiser link</p>`
+    : '<p class="muted" style="margin-bottom:12px">Paste the private organiser link you saved when you created your event.</p>'}
+    <form id="lgf" style="display:grid;gap:10px"><input class="input" id="lgl" placeholder="asopayapp.vercel.app/a/your-event#k=…" autocomplete="off" spellcheck="false"><button class="btn pri">Log in</button></form>
+    <p class="muted" style="font-size:13px;margin-top:14px">No event yet? <a href="#create" id="lgNew">Create your link</a> · or <a href="/a/tola-and-dami#k=demo-2026">open the demo dashboard</a></p>`);
+  $('#lgNew').onclick = () => closeSheet();
+  $('#lgf').onsubmit = async (ev2) => {
+    ev2.preventDefault();
+    const m = $('#lgl').value.trim().match(/\/a\/([a-z0-9-]+)[^#]*#k=([A-Za-z0-9-]+)/);
+    if (!m) { toast('Paste the whole organiser link, with the #k= part', 'bad'); return; }
+    const b = $('#lgf button'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    try { await api('/admin/' + m[1], { key: m[2] }); location.href = `/a/${m[1]}#k=${m[2]}`; }
+    catch (err) { toast(err.status === 401 || err.status === 404 ? 'That link did not work. Check you copied all of it' : err.message, 'bad'); b.disabled = false; b.textContent = 'Log in'; }
+  };
+  setTimeout(() => $('#lgl')?.focus(), 150);
+}
+$('#loginBtn').onclick = loginSheet;
+$('#loginBtn2').onclick = loginSheet;
+if (location.hash === '#login') loginSheet();
+
 $('#trChk').onchange = (e) => ($('#bankF').style.display = e.target.checked ? 'grid' : 'none');
 $('#pkChk').onchange = (e) => ($('#pkF').style.display = e.target.checked ? '' : 'none');
 $('#doorChk').onchange = (e) => ($('#doorF').style.display = e.target.checked ? '' : 'none');

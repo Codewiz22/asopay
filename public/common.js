@@ -12,6 +12,8 @@ const ERR = {
   pay_mode: 'Turn on at least one way to pay', wrong_key: 'That organiser link is not right', no_event: 'We could not find this event', no_order: 'We could not find this order',
   slow_down: 'Too many tries. Wait a minute and try again', image_too_big: 'That photo is too big', not_an_image: 'That file is not a photo', no_code: 'No order has that pickup code',
   not_paid: 'This order is not fully paid yet', already_collected: 'This order has already been collected', origin: 'Request blocked', paystack_error: 'Payment could not start. Try again',
+  address: 'Add your delivery address', no_delivery: 'This event does not offer delivery', delivery_only: 'This event only offers delivery',
+  pickup_or_delivery: 'Turn on pickup, delivery or both', no_instalments: 'Instalments are not available for this order', amount: 'Enter an amount between ₦500 and what you owe',
 };
 export async function api(path, { method = 'GET', body, key } = {}) {
   const headers = {};
