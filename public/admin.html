@@ -291,6 +291,7 @@ video{width:100%;border-radius:16px;background:var(--night);aspect-ratio:1/1;obj
 }
 
 .login{max-width:440px;margin:12vh auto;padding:32px;background:#fff;border:1px solid var(--line);border-radius:22px}
+@media (max-width:480px){.login{margin:6vh 14px;padding:26px 22px}}
 
 /* tablets and phones */
 @media (max-width:1180px){
@@ -418,19 +419,64 @@ async function load(quiet) {
     else refresh();
     newlyPaid.slice(0, 2).forEach((o) => toast(`${firstName(o.name)} just paid ${naira(o.amount)}`, 'ok'));
   } catch (e) {
-    if (e.status === 401 || e.status === 404) { localStorage.removeItem(KEYN); key = ''; return login(e.message); }
+    if (e.status === 401 || e.status === 404) { localStorage.removeItem(KEYN); key = ''; return login(e.status === 404 ? e.message : 'That saved login no longer works. Log in again.'); }
     if (!quiet) toast(e.message, 'bad');
   }
   clearTimeout(timer); timer = setTimeout(() => load(true), 12000);
 }
 
+// no saved key on this device: log in with WhatsApp number + password (or the organiser link)
 function login(msg = '') {
+  const demo = slug === 'tola-and-dami';
+  let title = '';
+  try { title = JSON.parse(localStorage.getItem('asopay.titles') || '{}')[slug] || ''; } catch {}
   $('#app').innerHTML = `<div class="login"><a class="logo" href="/">${LOGO}AsoPay.</a>
-    <h1 class="display" style="font-size:30px;margin:24px 0 6px">Organiser login</h1>
-    <p class="muted" style="margin-bottom:18px">Open the private organiser link you got when you created the event, or paste your organiser key.</p>
-    ${msg ? `<p style="color:var(--bad);margin-bottom:10px">${esc(msg)}</p>` : ''}
-    <form id="lf" style="display:grid;gap:12px"><input class="input" id="lk" placeholder="Organiser key" autocomplete="off"><button class="btn pri">Open dashboard</button></form></div>`;
-  $('#lf').onsubmit = (e) => { e.preventDefault(); key = $('#lk').value.trim(); if (key) { localStorage.setItem(KEYN, key); load(); } };
+    <h1 class="display" style="font-size:30px;margin:24px 0 6px">Log in to your dashboard</h1>
+    <p class="muted" style="margin-bottom:18px">${title ? `To manage <b style="color:var(--ink)">${esc(title)}</b>, use` : 'Use'} the WhatsApp number and password you chose when you created this event.</p>
+    <form id="pwf" class="lgform" novalidate>
+      <label class="field"><span>WhatsApp number</span><input class="input" id="lgPh" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 000 0000"></label>
+      <label class="field"><span>Password</span><span class="pwf"><input class="input" id="lgPw" type="password" autocomplete="current-password" placeholder="The one you chose"><button type="button" class="pweye" aria-label="Show password">Show</button></span></label>
+      <div class="lgst ${msg ? 'bad' : ''}" id="pwst" aria-live="polite">${msg ? esc(msg) : ''}</div>
+      <button class="btn pri" id="pwGo">Log in</button>
+      ${demo ? '<p class="lgdemo">Just looking? <button type="button" class="linkish" id="lgDemo">Use the demo account</button></p>' : ''}
+    </form>
+    <div class="lgor">or</div>
+    <div><button type="button" class="linkish" id="pasteT" aria-expanded="false">Forgot your password? Use your organiser link</button></div>
+    <form id="lf" hidden style="display:grid;gap:10px;margin-top:12px"><input class="input" id="lk" placeholder="Paste your organiser link or key" autocomplete="off" spellcheck="false"><button class="btn">Open dashboard</button></form>
+    <p class="lgfoot" style="margin-top:22px">New here? <a href="/#create">Create your link</a></p></div>`;
+  const pst = (cls, html) => { const el = $('#pwst'); el.className = 'lgst ' + cls; el.innerHTML = html; };
+  $('#lgPh').oninput = $('#lgPw').oninput = () => pst('', '');
+  $('.pweye').onclick = (e) => { const inp = $('#lgPw'), show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; e.target.textContent = show ? 'Hide' : 'Show'; };
+  $('#lgDemo')?.addEventListener('click', () => { $('#lgPh').value = '0803 000 0000'; $('#lgPw').value = 'demo2026'; $('#pwf').requestSubmit(); });
+  $('#pasteT').onclick = (e) => { const f = $('#lf'); f.hidden = !f.hidden; f.style.display = f.hidden ? 'none' : 'grid'; e.target.setAttribute('aria-expanded', !f.hidden); if (!f.hidden) $('#lk').focus(); };
+  $('#lf').style.display = 'none';
+  $('#pwf').onsubmit = async (e) => {
+    e.preventDefault();
+    const phone = $('#lgPh').value.trim(), password = $('#lgPw').value, go = $('#pwGo');
+    if (phone.replace(/\D/g, '').length < 10) { pst('bad', 'Enter your WhatsApp number'); return $('#lgPh').focus(); }
+    if (!password) { pst('bad', 'Enter your password'); return $('#lgPw').focus(); }
+    go.disabled = true; go.innerHTML = '<span class="spin"></span>';
+    try {
+      const r = await api('/login', { method: 'POST', body: { phone, password } });
+      const tl = (() => { try { return JSON.parse(localStorage.getItem('asopay.titles') || '{}'); } catch { return {}; } })();
+      for (const x of r.events) { localStorage.setItem('asopay.key.' + x.slug, x.key); tl[x.slug] = x.title; }
+      localStorage.setItem('asopay.titles', JSON.stringify(tl));
+      if (r.name && !r.demo) localStorage.setItem('asopay.name', r.name.split(/\s+/)[0]);
+      const mine = r.events.find((x) => x.slug === slug);
+      if (mine) { key = mine.key; return load(); }
+      go.disabled = false; go.textContent = 'Log in';
+      pst('bad', r.events.length
+        ? `This event is not on that number. Your events: ${r.events.map((x) => `<a href="/a/${esc(x.slug)}" style="color:var(--ink)">${esc(x.title)}</a>`).join(', ')}`
+        : 'No events on this number yet.');
+    } catch (err) { pst('bad', esc(err.message)); go.disabled = false; go.textContent = 'Log in'; }
+  };
+  $('#lf').onsubmit = (e) => {
+    e.preventDefault();
+    const v = $('#lk').value.trim(), m = v.match(/#k=([A-Za-z0-9-]+)/);
+    key = m ? m[1] : v;
+    if (key) { localStorage.setItem(KEYN, key); load(); }
+  };
+  setTimeout(() => $('#lgPh').focus(), 50);
 }
 
 // ---------- shell ----------
@@ -497,7 +543,7 @@ function shell() {
   $('#logOut').onclick = () => { localStorage.removeItem(KEYN); location.reload(); };
   setInterval(() => { const u = $('#upd'); if (u) u.textContent = sinceTxt(); }, 1000);
   $('#meBtn').onclick = () => {
-    sheet(ev.organiser?.name || 'Organiser', `<p class="muted">You're signed in to this event with its private organiser link. Anyone with that link can manage it.</p>`, `<button class="btn" id="meClose">Close</button><button class="btn bad" id="meOut">Log out</button>`);
+    sheet(ev.organiser?.name || 'Organiser', `<p class="muted">You're logged in to this event on this device. Log out to lock it. You can log back in with your WhatsApp number and password.</p>`, `<button class="btn" id="meClose">Close</button><button class="btn bad" id="meOut">Log out</button>`);
     $('#meClose').onclick = closeSheet;
     $('#meOut').onclick = () => { localStorage.removeItem(KEYN); location.reload(); };
   };

@@ -435,12 +435,14 @@ async function api(req, res, url) {
   if (p === '/login' && method === 'POST') {
     const b = await json(req, 4096);
     const ph = normPhone(b.phone), pw = String(b.password ?? '');
-    if (limited(ip, 'login', 12, 600e3) || (ph && limited(ph, 'loginph', 10, 3600e3))) throw fail(429, 'slow_down');
+    if (limited(ip, 'login', 60, 600e3)) throw fail(429, 'slow_down');
     if (!ph) throw fail(400, 'phone');
-    if (ph === DEMO_PHONE && pw === DEMO_PW) {
+    if (ph === DEMO_PHONE) { // shared demo account: never locked by the per-number limit
+      if (pw !== DEMO_PW) throw fail(401, 'bad_login');
       const ev = await getEvent(DEMO_SLUG);
       return send(res, 200, { name: 'Bisola', demo: true, events: [{ slug: DEMO_SLUG, key: DEMO_KEY, title: ev.title, date: ev.date, createdAt: ev.createdAt }] });
     }
+    if (limited(ph, 'loginph', 10, 3600e3)) throw fail(429, 'slow_down');
     const a = await getAccount(ph);
     if (!a) { await pwHash(pw, 'x'.repeat(16)); throw fail(401, 'bad_login'); } // same time either way
     if (!(await pwOk(a, pw))) throw fail(401, 'bad_login');

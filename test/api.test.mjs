@@ -153,6 +153,10 @@ try {
   ok(r.status === 200 && r.json.event.title === 'Funmi first party', 'returned key opens the dashboard');
   r = await call('/login', { method: 'POST', body: { phone: '0803 000 0000', password: 'demo2026' } });
   ok(r.status === 200 && r.json.demo && r.json.events[0].key === 'demo-2026', 'demo account logs in');
+  for (let i = 0; i < 11; i++) r = await call('/login', { method: 'POST', body: { phone: '0803 000 0000', password: 'demo2026' } });
+  ok(r.status === 200, 'demo account never gets locked');
+  for (let i = 0; i < 11; i++) r = await call('/login', { method: 'POST', body: { phone: '0805 555 1234', password: 'guess' + i } });
+  ok(r.status === 429, 'real number locks after 10 wrong tries');
   r = await call('/login', { method: 'POST', origin: 'https://evil.example', body: { phone: '0803 000 0000', password: 'demo2026' } });
   ok(r.status === 403, 'blocks cross-site log in');
 

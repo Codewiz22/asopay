@@ -115,3 +115,14 @@ img{max-width:100%;display:block}
 .skeleton{background:linear-gradient(90deg,var(--bg-2),#fff,var(--bg-2));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:12px}
 @keyframes sk{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* organiser log in (landing sheet + dashboard) */
+.linkish{background:none;border:0;padding:0;margin-top:18px;font:inherit;color:var(--ink-2);font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lgst{font-size:13px;min-height:18px;color:var(--ink-3)}.lgst.ok{color:var(--ok);font-weight:500}.lgst.bad{color:var(--bad)}
+.pwf{position:relative;display:block}.pwf .input{width:100%;padding-right:66px}
+.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;padding:8px 10px;border-radius:10px;font:inherit;font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer}
+.pweye:hover{background:var(--bg-2)}
+.lgform{display:grid;gap:12px}.lgform .lgst:empty{display:none}
+.lgdemo{font-size:13px;color:var(--ink-3);text-align:center;margin-top:2px}
+.lgdemo .linkish{margin:0;font-size:13px}
+.lgor{display:flex;align-items:center;gap:12px;margin:18px 0 0;font-size:12.5px;color:var(--ink-4)}.lgor::before,.lgor::after{content:"";flex:1;height:1px;background:var(--line)}
