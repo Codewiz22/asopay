@@ -44,7 +44,7 @@ body{background:var(--bg-2)}
 
 .shade{display:none}
 .panel{margin:12px 12px 12px 0;background:#fff;border:1px solid var(--line);border-radius:22px;min-width:0;display:flex;flex-direction:column}
-.ph{display:flex;align-items:center;gap:10px;height:62px;padding:0 30px;border-bottom:1px solid var(--line);flex:none}
+.ph{position:relative;display:flex;align-items:center;gap:10px;height:62px;padding:0 30px;border-bottom:1px solid var(--line);flex:none}
 .ph .crumb{flex:1;font-size:14.5px;font-weight:500;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;min-width:0}
 .ph .crumb span{color:var(--ink-3);font-weight:400}
 .bell{position:relative}
@@ -62,29 +62,68 @@ body{background:var(--bg-2)}
 /* KPI strip */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:5px;border-radius:18px;background:var(--bg-2);border:1px solid var(--line);margin-top:24px}
 .kpi{background:#fff;border-radius:14px;padding:18px 20px 16px;border:1px solid var(--line);min-width:0}
-.kpi small{font-size:13.5px;color:var(--ink-2);text-decoration:underline dashed #c3c6b6;text-underline-offset:4px}
+.kpi small{font-size:13.5px;color:var(--ink-2);text-decoration:underline dashed #c3c6b6;text-underline-offset:4px;position:relative;cursor:help}
+.kpi small::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 12px);transform:translate(-50%,4px);width:max-content;max-width:300px;padding:8px 11px;border-radius:9px;background:var(--night);color:#fff;font-size:13px;line-height:1.35;letter-spacing:-.005em;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:3;text-decoration:none;white-space:normal}
+.kpi small::before{content:"";position:absolute;left:50%;bottom:calc(100% + 7px);margin-left:-5px;border:5px solid transparent;border-top-color:var(--night);opacity:0;transition:opacity .15s;z-index:3}
+.kpi small:hover::after,.kpi small:focus::after{opacity:1;transform:translate(-50%,0)}
+.kpi small:hover::before,.kpi small:focus::before{opacity:1}
+.hello h1{font-size:36px;font-weight:500;letter-spacing:-.055em;line-height:1.05}
+.hello p{color:var(--ink-3);font-size:15px;margin-top:8px}
+
+/* quick actions */
+.lbl{font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--ink-2);margin:44px 0 12px}
+.qas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.qa{display:grid;grid-template-columns:88px minmax(0,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;background:#fff;color:inherit;text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.qa:hover{border-color:var(--line-2);box-shadow:0 6px 20px -12px rgba(28,33,7,.25)}
+.qa .ill{display:grid;place-items:center;border-right:1px solid var(--line)}
+.qa .ill svg{width:64px;height:64px}
+.qa .tx{padding:16px 18px;min-width:0}
+.qa b{display:flex;align-items:center;gap:8px;font-weight:500;font-size:16px;letter-spacing:-.03em}
+.qa b svg{width:16px;height:16px;color:var(--ink-3);transition:transform .15s}
+.qa:hover b svg{transform:translateX(3px);color:var(--ink)}
+.qa small{display:block;color:var(--ink-3);font-size:13.5px;line-height:1.4;margin-top:4px}
+
+/* section head */
+.sh2{display:flex;justify-content:space-between;align-items:center;margin:44px 0 14px}
+.sh2 h2{font-size:18px;font-weight:500;letter-spacing:-.03em}
+.sh2 a{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;color:var(--ink);text-decoration:none;padding:6px 4px}
+.sh2 a svg{width:16px;height:16px;color:var(--ink-3)}
+.sh2+.seg{margin-bottom:16px}
 .kpi b{display:block;font-size:30px;font-weight:500;letter-spacing:-.05em;margin:14px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dl{font-size:13px;color:var(--ink-3);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dl svg{width:13px;height:13px;flex:none}
 .dl .up{color:#3d7a14;font-weight:500;display:inline-flex;align-items:center;gap:4px}
 .dl .fl{color:var(--ink-2);font-weight:500;display:inline-flex;align-items:center;gap:4px}
 
-/* collection card: the landing page's "Live dashboard" card */
-.prog{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:center;margin-top:12px;padding:22px 24px;border-radius:18px;background:var(--lilac)}
-.prog small{font-size:13px;color:var(--ink-2)}
-.prog .amt{font-size:34px;font-weight:500;letter-spacing:-.05em;margin-top:4px}
-.prog .of{font-size:13.5px;color:var(--ink-3)}
-.prog .inw{background:#fff;border-radius:14px;padding:18px 20px}
-.lgd{display:flex;gap:22px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
-.lgd span{display:grid;gap:2px}
-.lgd i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
-.lgd em{font-style:normal;color:var(--ink-3);padding-left:12px;font-variant-numeric:tabular-nums}
-.dbar{display:flex;height:12px;margin-top:16px;border-radius:3px;overflow:hidden;background:#e3e4dc}
-.dbar i{height:100%;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+/* notifications dropdown */
+.ntf{position:absolute;right:18px;top:54px;width:400px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px -20px rgba(28,33,7,.3),0 2px 6px rgba(28,33,7,.05);z-index:30;display:none;overflow:hidden}
+.ntf.on{display:block}
+.ntf .nh{display:flex;align-items:center;gap:10px;padding:14px 14px 12px 16px;border-bottom:1px solid var(--line)}
+.ntf .nh b{flex:1;font-weight:500;font-size:15.5px;letter-spacing:-.02em}
+.ntf .seg{padding:3px;border-radius:11px}
+.ntf .seg button{padding:4px 10px;font-size:13.5px;border-radius:8px}
+.ntf ul{list-style:none;max-height:420px;overflow-y:auto}
+.ntf li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;padding:12px 16px;cursor:pointer;align-items:start}
+.ntf li:hover{background:#fafaf7}
+.ntf .ni{width:34px;height:34px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;color:var(--ink)}
+.ntf .ni svg{width:16px;height:16px}
+.ntf .ni.c-pay{background:var(--lime-2);color:var(--olive)}.ntf .ni.c-tr{background:var(--sky)}.ntf .ni.c-col{background:var(--lilac)}
+.ntf li b{display:block;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntf li small{display:block;color:var(--ink-2);font-size:13px;margin-top:2px;line-height:1.35}
+.ntf li time{font-size:12.5px;color:var(--ink-3);white-space:nowrap;display:flex;align-items:center;gap:7px;padding-top:2px}
+.ntf li time i{width:7px;height:7px;border-radius:50%;background:var(--olive);box-shadow:0 0 0 2px var(--lime)}
+.ntf .nf{display:block;width:100%;padding:13px;border-top:1px solid var(--line);font-size:14px;text-align:center}
+.ntf .nf:hover{background:#fafaf7}
+.ntf .none{padding:34px 20px;text-align:center;color:var(--ink-3);font-size:14px}
+.ntf .none b{display:block;color:var(--ink);font-weight:500;font-size:15px;margin-bottom:3px}
 
-.notice{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 12px 12px 18px;border-radius:14px;background:var(--lime-3);border:1px solid #e3efb0;font-size:14px}
-.notice b{font-weight:500}
-.notice span{flex:1}
+/* row menu */
+.pop{position:fixed;z-index:60;min-width:210px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px -16px rgba(28,33,7,.3),0 2px 6px rgba(28,33,7,.05)}
+.pop button,.pop a{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:9px;font-size:14.5px;color:var(--ink);text-decoration:none;text-align:left;white-space:nowrap}
+.pop button:hover,.pop a:hover{background:var(--bg-2)}
+.pop svg{width:16px;height:16px;color:var(--ink-2);flex:none}
+.pop .del{color:var(--bad)}.pop .del svg{color:var(--bad)}
+.pop hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
 
 /* toolbar */
 .tb{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:30px 0 14px;flex-wrap:wrap}
@@ -112,6 +151,13 @@ body{background:var(--bg-2)}
 .tbl tbody tr{cursor:pointer;transition:background .15s}
 .tbl tbody tr:hover{background:#fafaf7}
 .tbl .r{text-align:right}
+.g2 b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g2 small{display:block;color:var(--ink-2);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.via{display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.via i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--bg-2);color:var(--ink-2)}
+.via i svg{width:13px;height:13px}
+.via i.m-online{background:var(--lime-2);color:var(--olive)}.via i.m-transfer{background:var(--sky);color:#1f5869}.via i.m-cash{background:var(--lilac);color:#3f43a0}
+.tbl tbody tr.hl{background:#fafaf7}
 .who{display:flex;align-items:center;gap:11px;min-width:0}
 .who b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who small{display:block;color:var(--ink-3);font-size:12.5px}
@@ -183,7 +229,7 @@ video{width:100%;border-radius:16px;background:#111;aspect-ratio:1/1;object-fit:
 .login{max-width:440px;margin:12vh auto;padding:32px;background:#fff;border:1px solid var(--line);border-radius:22px}
 
 /* tablets and phones */
-@media (max-width:1180px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.prog{grid-template-columns:1fr}}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.qa{grid-template-columns:72px minmax(0,1fr)}.qa .ill svg{width:52px;height:52px}}
 @media (max-width:960px){
   .app{grid-template-columns:1fr}
   .side{position:fixed;left:0;top:0;bottom:0;width:284px;z-index:40;background:var(--bg-2);transform:translateX(-105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:20px 0 60px -30px rgba(0,0,0,.4)}
@@ -194,9 +240,20 @@ video{width:100%;border-radius:16px;background:#111;aspect-ratio:1/1;object-fit:
   .ph{padding:0 14px 0 8px;position:sticky;top:0;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:5}
   .pb{padding:22px 16px 40px}.demo{margin:14px 16px 0}
   .two{grid-template-columns:1fr}
+  .qas{grid-template-columns:1fr}
+  .ntf{position:fixed;right:12px;top:58px}
 }
 @media (max-width:760px){
-  .hd h1{font-size:28px}
+  .hd h1,.hello h1{font-size:28px}
+  .lbl,.sh2{margin-top:32px}
+  .g2 small{max-width:150px}
+  .ha{display:none}.mo{display:inline!important}
+  .pg .n:not(.on){display:none}.pg{justify-content:center}
+  .kpi small::after{left:0;max-width:220px;transform:translateY(4px)}
+  .kpi small:hover::after,.kpi small:focus::after{transform:none}
+  .kpi small::before{left:24px}
+  .kpi:nth-child(even) small::after{left:auto;right:0}
+  .dl{white-space:normal;flex-wrap:wrap;row-gap:2px}
   .kpi{padding:14px}.kpi b{font-size:22px;margin:10px 0 8px}.dl{font-size:12px}
   .hm{display:none}
   .tb .tr{width:100%}.srch{flex:1;width:auto}
@@ -204,7 +261,6 @@ video{width:100%;border-radius:16px;background:#111;aspect-ratio:1/1;object-fit:
   .tbl td:first-child{max-width:150px}.who>span{overflow:hidden}
   .av{width:30px;height:30px;font-size:11.5px}
   .claim{grid-template-columns:auto minmax(0,1fr)}.claim .acts{grid-column:1/-1;justify-content:flex-end}
-  .prog .amt{font-size:28px}
 }
 </style>
 </head>
@@ -235,6 +291,22 @@ const IC = {
   left: I('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
   right: I('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   csv: I('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
+  guests: I('<circle cx="9" cy="8" r="3.2"/><path d="M3 19a6 6 0 0 1 12 0M16 4.6a3.2 3.2 0 0 1 0 6.3M18 13.6a6 6 0 0 1 3 5.4"/>'),
+  eye: I('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  link: I('<path d="M10 14a4 4 0 0 0 5.7 0l3.5-3.5a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3.5 3.5a4 4 0 0 0 5.7 5.7l1-1"/>'),
+  cash: I('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v.01M18 14.5v.01"/>', 'stroke-width="1.8"'),
+  card: I('<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/>'),
+  check: I('<path d="m5 12.5 4.5 4.5L19 7.5"/>', 'stroke-width="2"'),
+  checks: I('<path d="m2 12.5 4.5 4.5L16 7.5M12 16l1 1 9.5-9.5"/>'),
+  bag: I('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0M9.5 14l2 2 3-3.5"/>'),
+  trash: I('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+  plusO: I('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
+};
+// quick-action illustrations: a half-olive circle with a small object on top, after the reference's tiles
+const ILL = {
+  share: `<svg viewBox="0 0 64 64"><defs><clipPath id="qc1"><circle cx="32" cy="34" r="26"/></clipPath></defs><g clip-path="url(#qc1)"><rect width="64" height="64" fill="#fff"/><rect y="36" width="64" height="30" fill="#2d3702"/></g><rect x="12" y="15" width="26" height="17" rx="4" fill="#dff56b" stroke="#2d3702" stroke-width="1.6"/><path d="M17 32l-2 5 6-5" fill="#dff56b" stroke="#2d3702" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 21h15M17 26h9" stroke="#2d3702" stroke-width="1.8" stroke-linecap="round"/><rect x="30" y="28" width="22" height="7" rx="3.5" fill="#fff" stroke="#2d3702" stroke-width="1.6"/></svg>`,
+  transfer: `<svg viewBox="0 0 64 64"><defs><clipPath id="qc2"><circle cx="32" cy="34" r="26"/></clipPath></defs><g clip-path="url(#qc2)"><rect width="64" height="64" fill="#fff"/><path d="M0 40c10-6 20 4 32-2s22-4 32 0v30H0z" fill="#2d3702"/></g><rect x="13" y="17" width="38" height="20" rx="4" fill="#fff" stroke="#2d3702" stroke-width="1.6"/><rect x="13" y="22" width="38" height="5" fill="#dff56b"/><path d="M13 22h38M13 27h38" stroke="#2d3702" stroke-width="1.6"/><path d="M18 32h9" stroke="#2d3702" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  pickup: `<svg viewBox="0 0 64 64"><defs><clipPath id="qc3"><circle cx="32" cy="34" r="26"/></clipPath></defs><g clip-path="url(#qc3)"><rect width="64" height="64" fill="#fff"/><path d="M-2 66c0-14 12-24 34-24s34 10 34 24z" fill="#2d3702"/></g><circle cx="20" cy="27" r="5" fill="#dff56b" stroke="#2d3702" stroke-width="1.6"/><circle cx="44" cy="27" r="5" fill="#dff56b" stroke="#2d3702" stroke-width="1.6"/><circle cx="32" cy="23" r="6.5" fill="#dff56b" stroke="#2d3702" stroke-width="1.6"/><path d="M12 42c1-6 4-9 8-9s7 3 8 9M36 42c1-6 4-9 8-9s7 3 8 9M23 42c1-7 4.5-11 9-11s8 4 9 11" fill="#8a9152" stroke="#2d3702" stroke-width="1.6"/></svg>`,
 };
 const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#2d3702" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#dff56b" d="M12 11h2v10h-2zM18 13.5l3.5 2.5-3.5 2.5z"/></svg>`;
 
@@ -247,7 +319,10 @@ key = localStorage.getItem(KEYN) || '';
 let ev, orders = [], lastPaid = null, timer, page = '';
 const view = { f: 'all', q: '', sort: 'new', p: 1 };
 const PER = 10;
-const PAGES = { overview: 'Overview', transfers: 'Transfers', pickup: 'Pickup', vendor: 'Vendor order', settings: 'Settings' };
+const PAGES = { overview: 'Overview', guests: 'Guests', transfers: 'Transfers', pickup: 'Pickup', vendor: 'Vendor order', settings: 'Settings' };
+const recent = { f: 'all' };
+const SEENK = 'asopay.seen.' + slug;
+const ntf = { tab: 'unread', all: false };
 
 const guestLink = () => `${location.origin}/e/${slug}`;
 const ticketLink = (o) => `${location.origin}/o/${slug}/${o.id}?k=${o.token}`;
@@ -290,10 +365,11 @@ function shell() {
       <div class="top"><a class="logo" href="/" aria-label="AsoPay home">${LOGO}AsoPay.</a><button class="ib" id="sBtn" aria-label="Search guests">${IC.search}</button></div>
       <button class="ws" id="wsBtn" title="Event settings"><span class="sq" style="background-image:url('${sq}')"></span><span><b id="wsT">${esc(ev.title)}</b><small>${esc(ev.date ? dateLong(ev.date) : 'Aso-ebi')}</small></span>${IC.chev}</button>
       <nav class="nav">
-        <a href="#overview" data-p="overview">${IC.overview}Overview<span class="ct" id="ctAll"></span></a>
+        <a href="#overview" data-p="overview">${IC.overview}Overview</a>
       </nav>
       <div class="grp">Collections ${IC.chev}</div>
       <nav class="nav">
+        <a href="#guests" data-p="guests">${IC.guests}Guests<span class="ct" id="ctAll"></span></a>
         <a href="#transfers" data-p="transfers">${IC.transfers}Transfers<span class="ct" id="ctTr"></span></a>
         <a href="#pickup" data-p="pickup">${IC.pickup}Pickup<span class="ct" id="ctPk"></span></a>
         <a href="#vendor" data-p="vendor">${IC.vendor}Vendor order</a>
@@ -311,16 +387,22 @@ function shell() {
     </aside>
     <div class="shade" id="shade"></div>
     <section class="panel">
-      <div class="ph"><button class="ib menuBtn" id="menuBtn" aria-label="Menu">${IC.menu}</button><div class="crumb" id="crumb"></div><button class="ib bell" id="bell" aria-label="Transfers to confirm">${IC.bell}<i id="bellN" hidden></i></button></div>
+      <div class="ph"><button class="ib menuBtn" id="menuBtn" aria-label="Menu">${IC.menu}</button><div class="crumb" id="crumb"></div><button class="ib bell" id="bell" aria-label="Notifications" aria-expanded="false">${IC.bell}<i id="bellN" hidden></i></button>
+        <div class="ntf" id="ntf" role="dialog" aria-label="Notifications"></div></div>
       ${ev.demo ? `<div class="demo"><span><b>Demo event.</b> Try anything: confirm transfers, scan a pickup, open the guest page.</span><button class="btn sm dark" id="resetDemo">Reset demo</button></div>` : ''}
       <div class="pb" id="pb"></div>
     </section>
   </div>`;
   $('#menuBtn').onclick = () => $('#shellApp').classList.toggle('menu');
   $('#shade').onclick = () => $('#shellApp').classList.remove('menu');
-  $('#bell').onclick = () => (location.hash = 'transfers');
+  $('#bell').onclick = (e) => { e.stopPropagation(); closePop(); const on = !$('#ntf').classList.contains('on'); $('#ntf').classList.toggle('on', on); $('#bell').setAttribute('aria-expanded', on); if (on) { ntf.all = false; paintNtf(); } };
+  $('#ntf').onclick = (e) => e.stopPropagation();
+  document.addEventListener('click', () => { $('#ntf')?.classList.remove('on'); closePop(); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') { $('#ntf')?.classList.remove('on'); closePop(); } });
+  addEventListener('scroll', closePop, { passive: true });
+  if (!localStorage.getItem(SEENK)) localStorage.setItem(SEENK, String(Date.now() - 864e5));
   $('#wsBtn').onclick = () => (location.hash = 'settings');
-  $('#sBtn').onclick = () => { if (page !== 'overview') location.hash = 'overview'; setTimeout(() => $('#q')?.focus(), 60); };
+  $('#sBtn').onclick = () => { if (page !== 'guests') location.hash = 'guests'; setTimeout(() => $('#q')?.focus(), 60); };
   $('#shareNav').onclick = (e) => { e.preventDefault(); shareWa(); };
   $('#meBtn').onclick = () => {
     sheet(ev.organiser?.name || 'Organiser', `<p class="muted">You're signed in to this event with its private organiser link. Anyone with that link can manage it.</p>`, `<button class="btn" id="meClose">Close</button><button class="btn bad" id="meOut">Log out</button>`);
@@ -340,6 +422,7 @@ function go() {
   $('#shellApp')?.classList.remove('menu');
   $$('.nav a[data-p]').forEach((a) => a.classList.toggle('on', a.dataset.p === p));
   $('#crumb').innerHTML = p === 'overview' ? 'Overview' : `<span>Overview /</span>${PAGES[p]}`;
+  closePop(); $('#ntf').classList.remove('on');
   VIEWS[p].build();
   refresh();
   window.scrollTo(0, 0);
@@ -349,8 +432,78 @@ function refresh() {
   $('#ctAll').textContent = c.all;
   $('#ctTr').textContent = pc || ''; $('#ctTr').classList.toggle('hot', !!pc); $('#ctTr').hidden = !pc;
   $('#ctPk').textContent = c.ready || ''; $('#ctPk').hidden = !c.ready;
-  $('#bellN').textContent = pc; $('#bellN').hidden = !pc;
+  const un = notes().filter((n) => n.unread).length;
+  $('#bellN').textContent = un > 9 ? '9+' : un; $('#bellN').hidden = !un;
+  if ($('#ntf').classList.contains('on')) paintNtf();
   VIEWS[page].refresh();
+}
+
+// ---------- notifications: built from orders, read state kept on this device ----------
+const METHOD = { paystack: 'Online', test: 'Online', transfer: 'Transfer', cash: 'Cash' };
+function notes() {
+  const seen = +localStorage.getItem(SEENK) || 0, out = [];
+  for (const o of orders) {
+    for (const c of o.claims) if (c.state === 'pending') out.push({ at: c.at, k: 'tr', o, t: `${o.name} sent a transfer`, s: `${naira(c.amount)} · check your bank app, then confirm`, go: 'transfers' });
+    for (const p of o.payments) out.push({ at: p.at, k: 'pay', o, t: `${o.name} paid ${naira(p.amount)}`, s: `${METHOD[p.method] || 'Payment'} · ${itemsTxt(o)}${due(o) ? ` · owes ${naira(due(o))}` : ''}` });
+    if (o.collectedAt) out.push({ at: o.collectedAt, k: 'col', o, t: `${o.name} collected their fabric`, s: itemsTxt(o) });
+    if (!o.payments.length && !o.claims.length) out.push({ at: o.createdAt, k: 'new', o, t: `${o.name} placed an order`, s: `${naira(o.amount)} · ${itemsTxt(o)}` });
+  }
+  out.forEach((n) => (n.unread = n.at > seen));
+  return out.sort((a, b) => b.at - a.at);
+}
+const NI = { tr: 'transfers', pay: 'cash', col: 'bag', new: 'plusO' };
+function paintNtf() {
+  const all = notes(), un = all.filter((n) => n.unread);
+  const list = (ntf.tab === 'unread' ? un : all).slice(0, ntf.all ? 40 : 6);
+  const more = (ntf.tab === 'unread' ? un : all).length > list.length;
+  $('#ntf').innerHTML = `<div class="nh"><b>Notifications</b><div class="seg"><button class="${ntf.tab === 'unread' ? 'on' : ''}" data-nt="unread">Unread</button><button class="${ntf.tab === 'all' ? 'on' : ''}" data-nt="all">All</button></div><button class="ib" id="ntfRead" title="Mark all as read" aria-label="Mark all as read">${IC.checks}</button></div>
+    ${list.length ? `<ul>${list.map((n, i) => `<li data-ni="${i}"><span class="ni c-${n.k}">${IC[NI[n.k]]}</span><span><b>${esc(n.t)}</b><small>${esc(n.s)}</small></span><time>${ago(n.at)}${n.unread ? '<i></i>' : ''}</time></li>`).join('')}</ul>`
+      : `<div class="none"><b>You're all caught up</b>New payments and transfers show up here.</div>`}
+    ${more ? `<button class="nf" id="ntfMore">See all notifications</button>` : ''}`;
+  $$('#ntf [data-nt]').forEach((b) => (b.onclick = () => { ntf.tab = b.dataset.nt; ntf.all = false; paintNtf(); }));
+  $('#ntfRead').onclick = () => { localStorage.setItem(SEENK, String(Date.now())); refresh(); paintNtf(); };
+  $('#ntfMore')?.addEventListener('click', () => { ntf.all = true; paintNtf(); });
+  $$('#ntf [data-ni]').forEach((li) => (li.onclick = () => {
+    const n = list[+li.dataset.ni];
+    $('#ntf').classList.remove('on');
+    if (n.go) location.hash = n.go; else detail(n.o.id);
+  }));
+}
+
+// ---------- row menu ----------
+function closePop() { $('#pop')?.remove(); $$('.tbl tr.hl').forEach((r) => r.classList.remove('hl')); }
+function rowMenu(btn, id) {
+  const o = orders.find((x) => x.id === id); if (!o) return;
+  const open = $('#pop')?.dataset.o === id;
+  closePop(); $('#ntf').classList.remove('on');
+  if (open) return;
+  const ready = o.status === 'paid' && !o.collectedAt;
+  document.body.insertAdjacentHTML('beforeend', `<div class="pop" id="pop" data-o="${id}" role="menu">
+    <button data-a="view">${IC.eye}View guest</button>
+    ${due(o) ? `<a href="${waLink(o.phone, remindText(o))}" target="_blank" rel="noopener" data-a="wa">${IC.share}Remind on WhatsApp</a><button data-a="cash">${IC.cash}Record a payment</button>` : ''}
+    ${ready ? `<button data-a="collect">${IC.bag}Mark as collected</button>` : ''}
+    <button data-a="copy">${IC.link}Copy ticket link</button>
+    <hr><button class="del" data-a="del">${IC.trash}Delete order</button></div>`);
+  const p = $('#pop'), r = btn.getBoundingClientRect();
+  btn.closest('tr')?.classList.add('hl');
+  const top = r.bottom + 6 + p.offsetHeight > innerHeight ? r.top - p.offsetHeight - 6 : r.bottom + 6;
+  p.style.top = Math.max(8, top) + 'px';
+  p.style.left = Math.max(8, Math.min(r.right - p.offsetWidth + 6, innerWidth - p.offsetWidth - 8)) + 'px';
+  p.onclick = (e) => {
+    e.stopPropagation();
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    closePop();
+    if (a === 'view') detail(id);
+    if (a === 'cash') recordCash(o);
+    if (a === 'collect') act(id, { action: 'collect' }, 'Marked as collected');
+    if (a === 'copy') navigator.clipboard.writeText(ticketLink(o)).then(() => toast('Ticket link copied', 'ok'), () => toast('Could not copy', 'bad'));
+    if (a === 'del' && confirm(`Delete ${o.name}'s order? This cannot be undone.`)) act(id, { action: 'delete' }, 'Order deleted');
+  };
+}
+function recordCash(o) {
+  const v = prompt(`How much did ${firstName(o.name)} pay you? (₦)`, String(due(o)));
+  const n = Number(String(v || '').replace(/\D/g, ''));
+  if (n) act(o.id, { action: 'cash', amount: n }, 'Payment recorded');
 }
 const head = (t, sub, acts = '') => `<div class="hd"><div><h1>${t}</h1><p>${sub}</p></div><div class="acts">${acts}</div></div>`;
 
@@ -370,10 +523,53 @@ function counts() {
 const VIEWS = {
   overview: {
     build() {
-      $('#pb').innerHTML = head(esc(ev.title), 'Track every naira, every yard and every pickup.',
+      const h = new Date().getHours();
+      const hi = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+      $('#pb').innerHTML = `<div class="hello"><h1>${hi}, ${esc(firstName(ev.organiser?.name || 'there'))}</h1><p>${today} · ${esc(ev.title)}</p></div>
+        <div class="kpis" id="kpis"></div>
+        <div class="lbl">Quick actions</div>
+        <div class="qas">
+          <button class="qa" id="qaShare"><span class="ill" style="background:var(--lilac)">${ILL.share}</span><span class="tx"><b>Share guest link ${IC.right}</b><small>Send the payment link to your WhatsApp groups.</small></span></button>
+          <a class="qa" href="#transfers"><span class="ill" style="background:var(--sky)">${ILL.transfer}</span><span class="tx"><b>Confirm transfers ${IC.right}</b><small id="qaTr"></small></span></a>
+          <a class="qa" href="#pickup"><span class="ill" style="background:var(--lime-3)">${ILL.pickup}</span><span class="tx"><b>Start pickup ${IC.right}</b><small id="qaPk"></small></span></a>
+        </div>
+        <div class="sh2"><h2>Recent guests</h2><a href="#guests">View all ${IC.right}</a></div>
+        <div class="seg" id="rseg"></div>
+        <div id="rtbl"></div>`;
+      $('#qaShare').onclick = shareWa;
+    },
+    refresh() {
+      const collected = orders.reduce((s, o) => s + o.paid, 0);
+      const expected = orders.reduce((s, o) => s + o.amount, 0);
+      const owing = orders.reduce((s, o) => s + due(o), 0);
+      const c = counts();
+      const wk = Date.now() - 7 * 864e5;
+      const weekIn = orders.reduce((s, o) => s + o.payments.filter((p) => p.at > wk).reduce((a, p) => a + p.amount, 0), 0);
+      const weekNew = orders.filter((o) => o.createdAt > wk).length;
+      const weekCol = orders.filter((o) => o.collectedAt > wk).length;
+      const up = (t) => `<span class="up">${IC.up}${t}</span>`, flat = (t) => `<span class="fl">${IC.flat}${t}</span>`;
+      $('#kpis').innerHTML = `
+        <div class="kpi"><small tabindex="0" data-tip="Every naira received so far: online, bank transfer and cash.">Money collected</small><b class="num">${naira(collected)}</b><div class="dl">${weekIn ? up('+' + naira(weekIn)) : flat('No change')} in the last 7 days</div></div>
+        <div class="kpi"><small tabindex="0" data-tip="What guests have ordered but not paid yet.">Still owing</small><b class="num">${naira(owing)}</b><div class="dl">${flat(c.owing)} guest${c.owing === 1 ? '' : 's'} of ${c.all} yet to finish</div></div>
+        <div class="kpi"><small tabindex="0" data-tip="Everyone who has ordered from your guest link or been added by you.">Guests</small><b class="num">${c.all}</b><div class="dl">${weekNew ? up('+' + weekNew) : flat('No change')} in the last 7 days</div></div>
+        <div class="kpi"><small tabindex="0" data-tip="Paid in full and not collected yet. ${expected ? Math.round((collected / expected) * 100) : 0}% of the money is in.">Ready for pickup</small><b class="num">${c.ready}</b><div class="dl">${weekCol ? up('+' + weekCol) : flat(c.collected)} ${weekCol ? 'collected in the last 7 days' : 'collected so far'}</div></div>`;
+      const pc = pendingClaims().length;
+      $('#qaTr').textContent = pc ? `${pc} transfer${pc > 1 ? 's' : ''} waiting. Check your bank app, then confirm.` : 'No transfers waiting. New ones show up here.';
+      $('#qaPk').textContent = c.ready ? `${c.ready} guest${c.ready > 1 ? 's' : ''} ready. Scan their QR or type the code.` : 'Scan a guest’s ticket QR or type their code.';
+      const RF = [['all', 'All'], ['awaiting', 'To confirm'], ['owing', 'Owing'], ['paid', 'Paid'], ['collected', 'Collected']];
+      $('#rseg').innerHTML = RF.map(([k2, l]) => `<button class="${recent.f === k2 ? 'on' : ''}" data-f="${k2}">${l}<i>${c[k2]}</i></button>`).join('');
+      $$('#rseg button').forEach((b) => (b.onclick = () => { recent.f = b.dataset.f; VIEWS.overview.refresh(); }));
+      const rows = orders.filter(pick(recent.f)).sort((a, b) => lastAt(b) - lastAt(a)).slice(0, 5);
+      $('#rtbl').innerHTML = rows.length ? table(rows) : emptyRows(recent.f);
+      wireRows('#rtbl');
+    },
+  },
+  guests: {
+    build() {
+      $('#pb').innerHTML = head('Guests', 'Everyone who ordered, what they owe and who has collected.',
         `<button class="btn" id="remindAll">Remind owing</button><button class="btn" id="csv">${IC.csv}Export CSV</button><button class="btn pri" id="shareTop">${IC.plus}Share guest link</button>`) +
-        `<div class="kpis" id="kpis"></div><div class="prog" id="prog"></div><div id="notice"></div>
-        <div class="tb"><div class="seg" id="seg"></div>
+        `<div class="tb"><div class="seg" id="seg"></div>
           <div class="tr"><label class="srch">${IC.search}<input class="input" id="q" placeholder="Search guests…" value="${esc(view.q)}" autocomplete="off"><kbd>/</kbd></label>
           <span class="sort">${IC.sort}<span id="sortL"></span><select id="sort" aria-label="Sort guests"><option value="new">Newest</option><option value="old">Oldest</option><option value="name">Name</option><option value="amt">Amount</option><option value="owe">Owing</option></select></span></div></div>
         <div id="tbl"></div><div class="pg" id="pg"></div>`;
@@ -384,32 +580,7 @@ const VIEWS = {
       $('#sort').value = view.sort;
       $('#sort').onchange = (e) => { view.sort = e.target.value; view.p = 1; list(); };
     },
-    refresh() {
-      const collected = orders.reduce((s, o) => s + o.paid, 0);
-      const expected = orders.reduce((s, o) => s + o.amount, 0);
-      const owing = orders.reduce((s, o) => s + due(o), 0);
-      const c = counts();
-      const wk = Date.now() - 7 * 864e5;
-      const weekIn = orders.reduce((s, o) => s + o.payments.filter((p) => p.at > wk).reduce((a, p) => a + p.amount, 0), 0);
-      const weekNew = orders.filter((o) => o.createdAt > wk).length;
-      const up = (t) => `<span class="up">${IC.up}${t}</span>`, flat = (t) => `<span class="fl">${IC.flat}${t}</span>`;
-      $('#kpis').innerHTML = `
-        <div class="kpi"><small>Money collected</small><b class="num">${naira(collected)}</b><div class="dl">${weekIn ? up('+' + naira(weekIn)) : flat('No change')} in the last 7 days</div></div>
-        <div class="kpi"><small>Still owing</small><b class="num">${naira(owing)}</b><div class="dl">${flat(c.owing)} guest${c.owing === 1 ? '' : 's'} yet to finish</div></div>
-        <div class="kpi"><small>Guests</small><b class="num">${c.all}</b><div class="dl">${weekNew ? up('+' + weekNew) : flat('No change')} in the last 7 days</div></div>
-        <div class="kpi"><small>Ready for pickup</small><b class="num">${c.ready}</b><div class="dl">${flat(c.collected)} collected so far</div></div>`;
-      const by = { online: 0, transfer: 0, cash: 0 };
-      for (const o of orders) for (const p of o.payments) by[p.method === 'transfer' ? 'transfer' : p.method === 'cash' ? 'cash' : 'online'] += p.amount;
-      const pc = (n) => (expected ? (n / expected) * 100 : 0);
-      const parts = [['Online', by.online, 'var(--olive)'], ['Transfer', by.transfer, '#8a9152'], ['Cash', by.cash, '#c9ccb6']].filter(([, n]) => n);
-      const left = daysLeft(ev.deadline);
-      $('#prog').innerHTML = `<div><small>Collected so far</small><div class="amt num">${naira(collected)}</div><div class="of">of ${naira(expected)} ordered · ${expected ? Math.round(pc(collected)) : 0}% · ${ev.closed ? 'orders closed' : left == null ? 'no deadline' : left <= 0 ? 'closes today' : `closes in ${left} day${left > 1 ? 's' : ''}`}</div></div>
-        <div class="inw"><div class="lgd">${parts.map(([l, n, col]) => `<span><span><i style="background:${col}"></i>${l}</span><em>${Math.round(pc(n))}%</em></span>`).join('')}<span><span><i style="background:#e3e4dc;box-shadow:inset 0 0 0 1px #d0d2c6"></i>Owing</span><em>${Math.round(pc(owing))}%</em></span></div>
-        <div class="dbar">${parts.map(([, n, col]) => `<i style="width:${pc(n)}%;background:${col}"></i>`).join('')}</div></div>`;
-      const pcl = pendingClaims();
-      $('#notice').innerHTML = pcl.length ? `<div class="notice"><span><b>${pcl.length} transfer${pcl.length > 1 ? 's' : ''} to confirm.</b> Check your bank app, then confirm so ${pcl.length > 1 ? 'those guests' : 'the guest'} get${pcl.length > 1 ? '' : 's'} a pickup code.</span><a class="btn sm dark" href="#transfers">Review</a></div>` : '';
-      list();
-    },
+    refresh() { list(); },
   },
   transfers: {
     build() { $('#pb').innerHTML = head('Confirm transfers', 'Check your bank app, then confirm. The guest’s ticket turns green straight away.') + `<div class="claims" id="claims"></div>`; },
@@ -495,27 +666,47 @@ function list() {
   $('#sortL').textContent = 'Sort: ' + $('#sort').selectedOptions[0].text;
   const q = view.q.trim().toLowerCase();
   const S = { new: (a, b) => b.createdAt - a.createdAt, old: (a, b) => a.createdAt - b.createdAt, name: (a, b) => a.name.localeCompare(b.name), amt: (a, b) => b.amount - a.amount, owe: (a, b) => due(b) - due(a) };
-  const rows = orders.filter((o) => {
-    if (view.f === 'awaiting' && o.status !== 'awaiting') return false;
-    if (view.f === 'owing' && o.status === 'paid') return false;
-    if (view.f === 'paid' && o.status !== 'paid') return false;
-    if (view.f === 'ready' && !(o.status === 'paid' && !o.collectedAt)) return false;
-    if (view.f === 'collected' && !o.collectedAt) return false;
-    return !q || `${o.name} ${o.phone} ${o.code}`.toLowerCase().includes(q);
-  }).sort(S[view.sort]);
+  const rows = orders.filter((o) => pick(view.f)(o) && (!q || `${o.name} ${o.phone} ${o.code}`.toLowerCase().includes(q))).sort(S[view.sort]);
   const pages = Math.max(1, Math.ceil(rows.length / PER));
   view.p = Math.min(view.p, pages);
   const shown = rows.slice((view.p - 1) * PER, view.p * PER);
-  $('#tbl').innerHTML = shown.length ? `<table class="tbl"><thead><tr><th>Guest</th><th>Status</th><th class="hm">Ordered</th><th class="r">Amount</th><th class="r hm">Owing</th><th class="hm">Added</th><th class="hm"></th></tr></thead><tbody>
-    ${shown.map((o) => `<tr data-o="${o.id}"><td><span class="who"><span class="av ${avc(o.name)}">${esc(initials(o.name))}</span><span style="min-width:0"><b>${esc(o.name)}</b><small>${esc(o.phone)}</small></span></span></td>
-      <td>${badge(o)}</td><td class="hm">${esc(itemsTxt(o))}</td><td class="r num">${naira(o.amount)}</td><td class="r num hm">${due(o) ? naira(due(o)) : '<span class="dim">–</span>'}</td>
-      <td class="hm dim">${ago(o.createdAt)}</td><td class="hm r"><span class="dots">${IC.dots}</span></td></tr>`).join('')}</tbody></table>`
-    : `<div class="empty"><b>${orders.length ? 'No guests here' : 'No orders yet'}</b>${orders.length ? 'Try another tab or search.' : 'Share the guest link on WhatsApp to start.'}</div>`;
-  $$('#tbl tr[data-o]').forEach((r) => (r.onclick = () => detail(r.dataset.o)));
+  $('#tbl').innerHTML = shown.length ? table(shown) : q ? `<div class="empty"><b>No guests match “${esc(view.q)}”</b>Try a name, phone number or pickup code.</div>` : emptyRows(view.f);
+  wireRows('#tbl');
   const from = rows.length ? (view.p - 1) * PER + 1 : 0, to = Math.min(view.p * PER, rows.length);
   const nums = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => pages <= 5 || Math.abs(n - view.p) <= 2 || n === 1 || n === pages);
   $('#pg').innerHTML = rows.length > PER ? `<span>Showing ${from}–${to} of ${rows.length}</span><span class="ps"><button class="btn sm" data-pg="${view.p - 1}" ${view.p === 1 ? 'disabled' : ''}>${IC.left}Previous</button>${nums.map((n) => `<button class="n ${n === view.p ? 'on' : ''}" data-pg="${n}">${n}</button>`).join('')}<button class="btn sm" data-pg="${view.p + 1}" ${view.p === pages ? 'disabled' : ''}>Next${IC.right}</button></span>` : rows.length ? `<span>Showing ${rows.length} of ${rows.length}</span>` : '';
   $$('#pg [data-pg]').forEach((b) => (b.onclick = () => { view.p = +b.dataset.pg; list(); $('#seg').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+}
+const pick = (f) => (o) =>
+  f === 'awaiting' ? o.status === 'awaiting' : f === 'owing' ? o.status !== 'paid' : f === 'paid' ? o.status === 'paid'
+  : f === 'ready' ? o.status === 'paid' && !o.collectedAt : f === 'collected' ? !!o.collectedAt : true;
+const lastAt = (o) => Math.max(o.createdAt, o.collectedAt || 0, ...o.payments.map((p) => p.at), ...o.claims.map((c) => c.at));
+function dateTxt(o) {
+  if (o.collectedAt) return `Collected ${ago(o.collectedAt)}`;
+  const p = Math.max(0, ...o.payments.map((x) => x.at)), c = Math.max(0, ...o.claims.filter((x) => x.state === 'pending').map((x) => x.at));
+  if (c > p) return `Sent transfer ${ago(c)}`;
+  if (p) return `Paid ${ago(p)}`;
+  return `Ordered ${ago(o.createdAt)}`;
+}
+function via(o) {
+  const p = [...o.payments].sort((a, b) => b.at - a.at)[0];
+  if (!p) return '<span class="dim">–</span>';
+  const m = p.method === 'transfer' ? 'transfer' : p.method === 'cash' ? 'cash' : 'online';
+  return `<span class="via"><i class="m-${m}">${IC[{ online: 'card', transfer: 'transfers', cash: 'cash' }[m]]}</i>${{ online: 'Online', transfer: 'Transfer', cash: 'Cash' }[m]}</span>`;
+}
+function table(rows) {
+  return `<table class="tbl"><thead><tr><th>Guest</th><th>Status</th><th class="r ha">Amount</th><th class="r hm">Owing</th><th class="hm">Date</th><th class="hm">Paid via</th><th></th></tr></thead><tbody>
+    ${rows.map((o) => `<tr data-o="${o.id}"><td class="g2"><b>${esc(o.name)}</b><small><span class="mo num" style="display:none">${naira(o.amount)} · </span><span class="num">${esc(o.code)}</span> · ${esc(itemsTxt(o))}</small></td>
+      <td>${badge(o)}</td><td class="r num ha">${naira(o.amount)}</td><td class="r num hm">${due(o) ? naira(due(o)) : '<span class="dim">–</span>'}</td>
+      <td class="hm">${dateTxt(o)}</td><td class="hm">${via(o)}</td><td class="r"><button class="dots" data-m="${o.id}" aria-label="Actions for ${esc(o.name)}">${IC.dots}</button></td></tr>`).join('')}</tbody></table>`;
+}
+function emptyRows(f) {
+  if (!orders.length) return `<div class="empty"><b>No orders yet</b>Share the guest link on WhatsApp. Orders show up here as guests pay.</div>`;
+  return `<div class="empty"><b>${{ awaiting: 'No transfers to confirm', owing: 'Nobody owes anything', paid: 'No one has paid in full yet', ready: 'No one is waiting to collect', collected: 'No one has collected yet' }[f] || 'No guests here'}</b>Try another tab.</div>`;
+}
+function wireRows(sel) {
+  $$(`${sel} tr[data-o]`).forEach((r) => (r.onclick = () => detail(r.dataset.o)));
+  $$(`${sel} [data-m]`).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); rowMenu(b, b.dataset.m); }));
 }
 function badge(o, ol = true) {
   const s = { paid: 'Paid', awaiting: 'To confirm', part: `Owes ${naira(due(o))}`, unpaid: 'Not paid' }[o.status];
@@ -542,11 +733,7 @@ function detail(id) {
       <a class="btn" target="_blank" rel="noopener" href="${waLink(o.phone, `Hello ${firstName(o.name)}, here is your aso-ebi ticket for ${ev.title}: ${ticketLink(o)}`)}">Send their ticket link</a>
       <button class="btn bad" id="dDel">Delete order</button>
     </div>`);
-  $('#dCash')?.addEventListener('click', () => {
-    const v = prompt(`How much did ${firstName(o.name)} pay you? (₦)`, String(due(o)));
-    const n = Number(String(v || '').replace(/\D/g, ''));
-    if (n) act(o.id, { action: 'cash', amount: n }, 'Payment recorded');
-  });
+  $('#dCash')?.addEventListener('click', () => recordCash(o));
   $('#dCollect')?.addEventListener('click', () => act(o.id, { action: 'collect' }, 'Marked as collected'));
   $('#dUncollect')?.addEventListener('click', () => act(o.id, { action: 'uncollect' }, 'Undone'));
   $('#dDel').onclick = () => { if (confirm(`Delete ${o.name}'s order? This cannot be undone.`)) act(o.id, { action: 'delete' }, 'Order deleted'); };
