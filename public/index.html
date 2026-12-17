@@ -230,7 +230,7 @@ body{background:#fff;font-family:var(--body);color:var(--ink)}
 .ev b{position:absolute;left:22px;right:22px;bottom:20px;font-size:21px;font-weight:500;letter-spacing:-.04em;line-height:1.15}
 
 /* call to action + wizard + footer on a lime fade */
-.cta{padding:110px 0 0;background:linear-gradient(180deg,#fff 0%,var(--lime-3) 18%,var(--lime-2) 48%,var(--lime) 100%);text-align:center}
+.cta{padding:110px 0 120px;background:linear-gradient(180deg,#fff 0%,var(--lime-3) 16%,var(--lime-2) 42%,var(--lime) 62%,var(--lime-2) 84%,#fff 100%);text-align:center}
 .cta .h2{font-size:clamp(36px,3.8vw,58px)}
 .cta .lede{margin:20px auto 0;max-width:520px;font-size:15px;line-height:1.5;color:var(--ink-2)}
 .ex{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:28px;flex-wrap:wrap}
@@ -260,23 +260,23 @@ body{background:#fff;font-family:var(--body);color:var(--ink)}
 .linkbox code{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
 .warnbox{padding:12px 14px;border-radius:14px;background:var(--warn-bg);color:var(--warn);font-size:13.5px}
 
-footer{background:var(--lime);padding:90px 24px 24px}
-.fcard{max-width:1320px;margin:0 auto;background:var(--olive);border-radius:24px;padding:40px 44px 30px;color:var(--lime-soft);font-size:13px;display:grid;grid-template-columns:1fr auto;gap:40px 60px}
-.fcard .logo{color:#fff;font-size:23px}
-.fcard .ds{margin-top:22px;max-width:360px;line-height:1.55}
-.fcard .more{display:inline-flex;align-items:center;gap:8px;margin-top:16px;color:var(--lime-soft);text-decoration:none}
-.fcard .more::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lime)}
-.fnav{display:flex;gap:28px;flex-wrap:wrap}
-.fnav a{color:var(--on-dark-2);text-decoration:none;font-size:13.5px}
-.fnav a:hover{color:#fff}
-.fcols{display:grid;gap:26px;align-content:start;margin-top:80px}
-.fcols b{display:block;color:#fff;font-weight:500;font-size:14px;margin-bottom:6px}
-.fcols a{color:inherit}
-.fbot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;padding-top:16px}
-.soc{display:flex;gap:8px}
-.soc a{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--olive);display:grid;place-items:center}
-.soc svg{width:16px;height:16px}
-.fbot p{max-width:520px;line-height:1.5;font-size:12px}
+footer{position:relative;overflow:hidden;background:#fff;padding:64px 24px 0;isolation:isolate}
+footer::before{content:"";position:absolute;inset:auto 0 0 0;height:62%;z-index:-1;background:
+  radial-gradient(38% 30% at 18% 88%,rgba(255,255,255,.95),transparent 70%),radial-gradient(30% 26% at 78% 96%,rgba(255,255,255,.9),transparent 70%),
+  radial-gradient(26% 22% at 50% 70%,rgba(255,255,255,.7),transparent 70%),
+  linear-gradient(180deg,#fff 0%,var(--lime-3) 30%,var(--lime-2) 62%,var(--lime) 100%)}
+.ftin{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr auto auto;gap:24px 72px;align-items:start}
+.ftin .logo{color:var(--ink);font-size:20px}
+.ftin .logo svg{width:24px;height:24px}
+.ftin p{margin-top:10px;font-size:13px;color:var(--ink-2);max-width:300px;line-height:1.5}
+.fcol{display:flex;flex-direction:column;gap:7px;font-size:13px;min-width:120px}
+.fcol b{font-weight:500;color:var(--ink);margin-bottom:3px}
+.fcol a{color:var(--ink-3);text-decoration:none;transition:color .15s}
+.fcol a:hover{color:var(--ink)}
+.fword{display:block;margin:70px auto 0;max-width:1000px;text-align:center;font-weight:500;font-size:clamp(96px,21vw,300px);line-height:.74;letter-spacing:-.065em;white-space:nowrap;user-select:none;
+  background:linear-gradient(180deg,rgba(45,55,2,.24) 0%,rgba(45,55,2,.1) 40%,rgba(255,255,255,.75) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-mask:linear-gradient(180deg,#000 55%,transparent 100%);mask:linear-gradient(180deg,#000 55%,transparent 100%);transform:translateY(12%)}
+.fnote{display:block;margin-top:18px;font-size:11.5px;line-height:1.6;color:var(--ink-3)}
 
 /* ---------- phones ---------- */
 @media (max-width:1100px){
@@ -315,11 +315,13 @@ footer{background:var(--lime);padding:90px 24px 24px}
   .voice .wrap{bottom:30px;flex-direction:column;align-items:flex-start;gap:22px}
   .events{padding:80px 0 50px}
   .ev{grid-template-columns:1fr}
-  .cta{padding:80px 0 0}
+  .cta{padding:80px 0 80px}
   .wiz.card{padding:22px;margin-top:40px;border-radius:20px}
-  footer{padding:60px 12px 12px}
-  .fcard{grid-template-columns:1fr;padding:30px 24px 24px;gap:28px}
-  .fcols{margin-top:26px}
+  footer{padding:48px 20px 0}
+  .ftin{grid-template-columns:1fr 1fr;gap:28px 24px}
+  .ftin>div:first-child{grid-column:1/-1}
+  .fword{margin-top:56px}
+  .fword{font-size:27vw;margin-left:-20px;margin-right:-20px}
 }
 @media (prefers-reduced-motion:reduce){
   .js .scene .big .wd,.js .scene .sub,.js .scene .after,.js [data-reveal] .wd,.js .sec .rv{opacity:1;filter:none;transform:none;color:var(--hc);animation:none!important}
@@ -513,25 +515,12 @@ footer{background:var(--lime);padding:90px 24px 24px}
 </section>
 
 <footer>
-  <div class="fcard">
-    <div>
-      <a class="logo" href="#top" aria-label="Back to top"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#2d3702" d="M12 11h2v10h-2zM18 13.5l3.5 2.5-3.5 2.5z"/></svg>AsoPay.</a>
-      <p class="ds">One link for your aso-ebi. Guests pick, pay and get a pickup code. You see every naira, every yard and every pickup in one place.</p>
-      <a class="more" href="#features">About AsoPay</a>
-    </div>
-    <div>
-      <nav class="fnav" aria-label="Footer"><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
-      <div class="fcols">
-        <div><b>Try it</b><a href="/e/tola-and-dami" target="_blank" rel="noopener">Guest page demo</a><br><a href="/a/tola-and-dami#k=demo-2026" target="_blank" rel="noopener">Organiser dashboard demo</a></div>
-        <div><b>Built for</b>Zura Hack: Beta Edition<br>Payments by Paystack</div>
-      </div>
-    </div>
-    <div class="fbot">
-      <div class="soc"><a id="shareWa" href="#" target="_blank" rel="noopener" aria-label="Share AsoPay on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></a></div>
-      <p>© 2026 AsoPay · Photos from Pexels (free licence), colour-graded and cropped · Type: Geist</p>
-      <span>₦ NGN · English</span>
-    </div>
+  <div class="ftin">
+    <div><a class="logo" href="#top" aria-label="Back to top"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#2d3702" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#dff56b" d="M12 11h2v10h-2zM18 13.5l3.5 2.5-3.5 2.5z"/></svg>AsoPay.</a><p>Collect aso-ebi money without the wahala.</p><small class="fnote">© 2026 AsoPay · Built for Zura Hack: Beta Edition<br>Payments by Paystack · Photos from Pexels · Type: Geist</small></div>
+    <nav class="fcol" aria-label="Footer"><b>Navigation</b><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQs</a></nav>
+    <div class="fcol"><b>Try it</b><a href="/e/tola-and-dami" target="_blank" rel="noopener">Guest page demo</a><a href="/a/tola-and-dami#k=demo-2026" target="_blank" rel="noopener">Organiser demo</a><a id="shareWa" href="#" target="_blank" rel="noopener">Share on WhatsApp</a></div>
   </div>
+  <div class="fword" aria-hidden="true">AsoPay</div>
 </footer>
 
 <script type="module">
