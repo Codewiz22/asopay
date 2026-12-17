@@ -147,6 +147,7 @@ function publicEvent(ev) {
     bank: ev.payModes.transfer ? ev.bank : null, organiser: ev.organiser, closed: !!ev.closed || (ev.deadline && Date.parse(ev.deadline + 'T23:59:59') < now()),
     stats: { paid: paid.length, orders: ev.orders.length }, recent,
     pay: { paystack: !!PSK && ev.payModes.online, test: !PSK && ev.payModes.online, testKey: PSK.startsWith('sk_test_'), transfer: !!ev.payModes.transfer },
+    instal: instalOf(ev),
     demo: ev.slug === DEMO_SLUG,
   };
 }
@@ -157,9 +158,39 @@ function orderView(ev, o, admin = false) {
     payments: o.payments.map((p) => ({ amount: p.amount, method: p.method, at: p.at })),
     claims: o.claims.map((c) => ({ id: c.id, amount: c.amount, note: c.note, state: c.state, at: c.at, proof: admin && c.proof ? c.proof : null })),
     code: o.code, collectedAt: o.collectedAt || null, createdAt: o.createdAt, paidAt: o.paidAt || null,
+    plan: planView(o),
   };
   if (admin) v.token = o.token;
   return v;
+}
+// ---------------- instalments ----------------
+// A plan splits the order into 2–4 parts. Part 1 is due the day you order, the last part on the
+// event's closing date (or 6 weeks out if it has none); the parts in between are spread evenly.
+const DAY = 864e5;
+const isoDay = (t) => new Date(t).toISOString().slice(0, 10);
+const instalOf = (ev) => ({ on: ev.instal?.on !== false, max: ev.instal?.max || 3 });
+function makePlan(ev, amount, parts, start = now()) {
+  const n = int(parts, 1, instalOf(ev).max);
+  if (!instalOf(ev).on || !n || n < 2 || amount < n * 1000) return null;
+  const s = Date.parse(isoDay(start));
+  const deadline = ev.deadline ? Date.parse(ev.deadline) : NaN;
+  const end = Number.isFinite(deadline) ? deadline : s + 42 * DAY;
+  const step = Math.floor((end - s) / DAY / (n - 1));
+  if (step < 1) return null; // too close to the deadline to split
+  const base = Math.floor(amount / n / 100) * 100;
+  return { parts: Array.from({ length: n }, (_, i) => ({ amount: i === 0 ? amount - base * (n - 1) : base, by: isoDay(i === n - 1 ? end : s + i * step * DAY) })) };
+}
+function planView(o) {
+  if (!o.plan) return null;
+  const paid = paidOf(o), today = isoDay(now());
+  let cum = 0, next = null;
+  const parts = o.plan.parts.map((p, i) => {
+    cum += p.amount;
+    const done = paid >= cum;
+    if (!done && !next) next = { i, amount: Math.min(cum - paid, o.amount - paid), by: p.by, late: p.by < today };
+    return { amount: p.amount, by: p.by, done };
+  });
+  return { parts, next, done: parts.filter((p) => p.done).length };
 }
 function addPayment(o, p) {
   if (p.ref && o.payments.some((x) => x.ref === p.ref)) return false;
@@ -234,7 +265,13 @@ async function seedDemo() {
     };
     const roll = i % 10;
     if (roll <= 5) addPayment(o, { ref: 'demo-' + o.id, amount: o.amount, method: i % 4 ? 'paystack' : 'transfer', at: created + 36e5 });
-    else if (roll === 6) addPayment(o, { ref: 'demo-' + o.id, amount: Math.round(o.amount / 2), method: 'transfer', at: created + 36e5 });
+    else if (roll === 6 || (roll === 9 && i < 30)) {
+      // instalment guests: part 1 paid, the rest on a plan (some parts already late)
+      const start = i === 19 ? t - 10 * DAY : created; // one guest who started early and missed part 2
+      o.createdAt = start;
+      o.plan = makePlan(ev, o.amount, roll === 6 ? 2 : 3, start);
+      if (o.plan) addPayment(o, { ref: 'demo-' + o.id, amount: o.plan.parts[0].amount, method: i % 2 ? 'paystack' : 'transfer', at: start + 36e5 });
+    }
     else if (roll === 7) o.claims.push({ id: rid(6), amount: o.amount, note: 'Sent from Opay, narration: ' + name.split(' ')[0], proof: null, state: 'pending', at: created + 2 * 36e5 });
     if (o.paidAt) o.paidAt = created + 36e5;
     if (roll <= 2 && i < 18) o.collectedAt = created + 2 * DAY;
@@ -373,8 +410,9 @@ async function api(req, res, url) {
       let code = rid(6);
       while (ev.orders.some((o) => o.code === code)) code = rid(6);
       const o = { id: rid(8), token: rid(16), code, name, phone: ph, note: str(b.note, 120), items, amount: items.reduce((s, x) => s + x.price * x.qty, 0), payments: [], claims: [], pending: [], createdAt: now() };
+      if (b.parts > 1) { o.plan = makePlan(ev, o.amount, b.parts); if (!o.plan) throw fail(400, 'no_instalments'); }
       ev.orders.push(o);
-      return { id: o.id, token: o.token, amount: o.amount };
+      return { id: o.id, token: o.token, amount: o.amount, plan: planView(o) };
     });
     return send(res, 201, out);
   }
@@ -395,12 +433,17 @@ async function api(req, res, url) {
     const o = ev?.orders.find((x) => x.id === r[2]);
     if (!o || !safeEq(k, o.token)) throw fail(404, 'no_order');
     if (!ev.payModes.online) throw fail(400, 'online_off');
-    const due = o.amount - paidOf(o);
-    if (due <= 0) return send(res, 200, { paid: true });
+    const left = o.amount - paidOf(o);
+    if (left <= 0) return send(res, 200, { paid: true });
+    // pay everything left, the next instalment, or (when asked) any amount from ₦500 up
+    const b = await json(req);
+    const asked = b.amount == null ? null : Math.round(Number(b.amount));
+    if (asked != null && !(asked >= Math.min(500, left) && asked <= left)) throw fail(400, 'amount');
+    const due = asked ?? (b.full ? left : planView(o)?.next?.amount ?? left);
     if (!PSK) {
       // demo payment: no real money moves; only possible when no Paystack key is configured
-      const out = await mutate(ev.slug, (e) => { const x = e.orders.find((y) => y.id === o.id); addPayment(x, { ref: 'test-' + rid(10), amount: x.amount - paidOf(x), method: 'test' }); return orderView(e, x); });
-      return send(res, 200, { paid: true, test: true, order: out });
+      const out = await mutate(ev.slug, (e) => { const x = e.orders.find((y) => y.id === o.id); addPayment(x, { ref: 'test-' + rid(10), amount: Math.min(due, x.amount - paidOf(x)), method: 'test' }); return orderView(e, x); });
+      return send(res, 200, { paid: out.status === 'paid', test: true, order: out });
     }
     const ref = `aso-${o.id}-${rid(6)}`.toLowerCase();
     const email = process.env.RECEIPT_EMAIL ? process.env.RECEIPT_EMAIL.replace('@', `+${ref}@`) : `guest+${ref}@example.com`;
@@ -504,6 +547,7 @@ async function api(req, res, url) {
       if (b.packages) ev.packages = cleanPackages(b.packages);
       if (b.bank) ev.bank = { bank: str(b.bank.bank, 40), number: str(b.bank.number, 12).replace(/\D/g, ''), name: str(b.bank.name, 60) };
       if (b.payModes) ev.payModes = { online: b.payModes.online !== false, transfer: !!b.payModes.transfer };
+      if (b.instal) ev.instal = { on: !!b.instal.on, max: int(b.instal.max, 2, 4) || 3 };
       if (b.organiser) ev.organiser = { name: str(b.organiser.name, 40), phone: phone(b.organiser.phone) };
       const img = decodeImage(b.image, 1.6 * 1024 * 1024);
       if (img) { await fs.writeFile(path.join(DATA, 'images', `${ev.slug}.${img.ext}`), img.buf); ev.image = { ext: img.ext, v: rid(4) }; }

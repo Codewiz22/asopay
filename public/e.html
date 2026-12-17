@@ -70,6 +70,21 @@ h2{font-size:26px;font-weight:500;letter-spacing:-.05em;margin:0 0 14px}
 .testnote{font-size:12.5px;color:var(--ink-3);text-align:center;margin-top:10px}
 .upload{display:flex;align-items:center;gap:10px;padding:14px;border:1.5px dashed var(--line-2);border-radius:16px;cursor:pointer;color:var(--ink-2);font-weight:500}
 .upload img{width:44px;height:44px;object-fit:cover;border-radius:9px}
+.plans{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px}
+.plan{text-align:left;padding:14px;border:1px solid var(--line);border-radius:18px;background:#fff;display:grid;gap:3px;align-content:start;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.plan:hover{border-color:var(--line-2)}
+.plan.on{border-color:var(--olive);background:var(--lime-3);box-shadow:inset 0 0 0 1px var(--olive)}
+.plan b{font-weight:500;font-size:14px;letter-spacing:-.01em}
+.plan .num{font-size:20px;font-weight:500;letter-spacing:-.045em}
+.plan small{font-size:12.5px;color:var(--ink-3);line-height:1.35}
+.sched{list-style:none;margin:12px 0 0;padding:4px 16px;border-radius:18px;background:var(--bg-2)}
+.sched li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line-2);font-size:14.5px}
+.sched li:last-child{border:0}
+.sched i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:600;background:#fff;border:1px solid var(--line-2);flex:none}
+.sched li:first-child i{background:var(--olive);color:var(--lime);border-color:var(--olive)}
+.sched span{flex:1}
+.sched em{font-style:normal;font-size:12px;color:var(--ink-3);margin-left:6px}
+.planfoot{font-size:13px;color:var(--ink-3);margin-top:10px}
 .note{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--info-bg);color:var(--info);font-size:13.5px}
 @media (min-width:980px){
   .page{grid-template-columns:minmax(0,1fr) 600px;align-items:start}
@@ -142,6 +157,7 @@ function render() {
       <span class="t"><b>${esc(p.name)}</b>${p.desc ? `<small>${esc(p.desc)}</small>` : ''}<div class="price num">${naira(p.price)}</div></span>
       <span class="step"><button type="button" data-d="-1" aria-label="Less">−</button><b class="num">${qty[p.id] || 0}</b><button type="button" data-d="1" aria-label="More">+</button></span>
     </div>`).join('')}
+    <div id="planBox"></div>
     <form class="form" id="form" autocomplete="on">
       <h2 style="margin-top:10px">Your details</h2>
       <label class="field"><span>Full name</span><input class="input" name="name" autocomplete="name" placeholder="As the organiser knows you" required></label>
@@ -164,13 +180,47 @@ function render() {
 }
 
 function total() { return ev.packages.reduce((s, p) => s + (qty[p.id] || 0) * p.price, 0); }
+
+// instalments: the same split the server makes (part 1 today, last part on the closing date)
+let parts = 1;
+const DAY = 864e5, isoDay = (t) => new Date(t).toISOString().slice(0, 10);
+const shortDay = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+function planFor(amount, n) {
+  if (!ev.instal?.on || n < 2 || n > ev.instal.max || amount < n * 1000) return null;
+  const s = Date.parse(isoDay(Date.now()));
+  const dl = ev.deadline ? Date.parse(ev.deadline) : NaN;
+  const end = Number.isFinite(dl) ? dl : s + 42 * DAY;
+  const step = Math.floor((end - s) / DAY / (n - 1));
+  if (step < 1) return null;
+  const base = Math.floor(amount / n / 100) * 100;
+  return Array.from({ length: n }, (_, i) => ({ amount: i === 0 ? amount - base * (n - 1) : base, by: isoDay(i === n - 1 ? end : s + i * step * DAY) }));
+}
+const plan = () => (parts > 1 ? planFor(total(), parts) : null);
+const today = () => plan()?.[0].amount ?? total();
+function renderPlan() {
+  const box = $('#planBox'); if (!box) return;
+  const t = total();
+  const opts = t && !ev.closed ? [1, 2, 3, 4].map((n) => ({ n, p: n === 1 ? null : planFor(t, n) })).filter((o) => o.n === 1 || o.p) : [];
+  if (opts.length < 2) { box.innerHTML = ''; parts = 1; return; }
+  if (!opts.some((o) => o.n === parts)) parts = 1;
+  const cur = plan();
+  box.innerHTML = `<h2 style="margin-top:26px">How do you want to pay?</h2>
+    <div class="plans" style="--n:${opts.length}">${opts.map((o) => `<button type="button" class="plan ${o.n === parts ? 'on' : ''}" data-n="${o.n}">
+      <b>${o.n === 1 ? 'Pay in full' : `${o.n} parts`}</b><span class="num">${naira(o.n === 1 ? t : o.p[0].amount)}</span>
+      <small>${o.n === 1 ? 'One payment, code unlocks now' : o.n === 2 ? `today, then ${naira(o.p[1].amount)} later` : `today, then ${o.n - 1} × ${naira(o.p[1].amount)}`}</small></button>`).join('')}</div>
+    ${cur ? `<ol class="sched">${cur.map((p, i) => `<li><i>${i + 1}</i><span>${i === 0 ? 'Today' : shortDay(p.by)}${i === cur.length - 1 ? '<em>last day to pay</em>' : ''}</span><b class="num">${naira(p.amount)}</b></li>`).join('')}</ol>
+      <p class="planfoot">No extra fee. Your pickup code unlocks once the last part is paid.</p>` : ''}`;
+}
+
 function updateTotal() {
   const t = total();
   const n = Object.values(qty).reduce((a, b) => a + b, 0);
-  $('#pbTotal').textContent = naira(t);
-  $('#pbLabel').textContent = n ? `${n} item${n > 1 ? 's' : ''}` : 'Total';
+  renderPlan();
+  const now = today();
+  $('#pbTotal').textContent = naira(now);
+  $('#pbLabel').textContent = parts > 1 && plan() ? `Today · part 1 of ${parts}` : n ? `${n} item${n > 1 ? 's' : ''}` : 'Total';
   $('#paybar').classList.toggle('on', t > 0 && !ev.closed && !actsVisible);
-  const pb = $('#payBtn'); if (pb) pb.textContent = t ? `Pay ${naira(t)}` : 'Pay now';
+  const pb = $('#payBtn'); if (pb) pb.textContent = t ? `Pay ${naira(now)}${parts > 1 && plan() ? ' today' : ''}` : 'Pay now';
 }
 
 // the floating pay bar is only a shortcut: hide it while the form's own pay buttons are on screen
@@ -190,6 +240,7 @@ function wire() {
       updateTotal();
     };
   });
+  $('#planBox').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; parts = +b.dataset.n; updateTotal(); };
   $('#form').onsubmit = (e) => { e.preventDefault(); start('online'); };
   const tb = $('#transferBtn'); if (tb) tb.onclick = () => start('transfer');
   $('#pbPay').onclick = () => {
@@ -218,7 +269,7 @@ function details() {
   const name = f.name.value.trim(), phone = f.phone.value.trim();
   if (name.length < 2) { toast('Enter your full name'); f.name.focus(); return null; }
   if (phone.replace(/\D/g, '').length < 10) { toast('Enter a working WhatsApp number'); f.phone.focus(); return null; }
-  return { name, phone, note: f.note.value.trim(), items };
+  return { name, phone, note: f.note.value.trim(), items, parts: plan() ? parts : 1 };
 }
 async function createOrder(d) {
   const o = await api(`/events/${slug}/orders`, { method: 'POST', body: d });
@@ -244,13 +295,14 @@ async function start(mode) {
 function setBusy(on) { [$('#payBtn'), $('#pbPay')].forEach((b) => { if (!b) return; b.disabled = on; if (on) b.innerHTML = '<span class="spin"></span>'; }); if (!on) updateTotal(); if (!on) $('#pbPay').textContent = 'Continue'; }
 
 function testCheckout(d) {
-  const t = total();
+  const t = today(), pl = plan();
   sheet('Demo checkout', `
     <div style="text-align:center;padding:6px 0 4px">
-      <div class="muted" style="font-size:13px">Paying for</div>
+      <div class="muted" style="font-size:13px">${pl ? `Part 1 of ${pl.length} for` : 'Paying for'}</div>
       <div class="display" style="font-size:20px">${esc(ev.title)}</div>
       <div class="display num" style="font-size:48px;margin:8px 0 4px">${naira(t)}</div>
       <div class="muted" style="font-size:13.5px">${ev.packages.filter((p) => qty[p.id]).map((p) => `${qty[p.id]} × ${esc(p.name)}`).join(' · ')}</div>
+      ${pl ? `<div class="muted" style="font-size:13.5px;margin-top:4px">Then ${pl.slice(1).map((p) => `${naira(p.amount)} by ${shortDay(p.by)}`).join(', ')}</div>` : ''}
     </div>
     <div class="note">This site is in demo mode, so no real money moves. With a Paystack key, this step opens Paystack checkout (card, bank transfer or USSD).</div>`,
     `<button class="btn" id="tcCancel">Cancel</button><button class="btn pri" id="tcPay">Pay ${naira(t)}</button>`);
@@ -266,7 +318,7 @@ function testCheckout(d) {
 }
 
 function transferSheet(d) {
-  const t = total();
+  const t = today();
   proof = null;
   sheet('Pay by bank transfer', `
     <div class="bankbox"><div class="muted" style="font-size:13px">Send exactly <b class="num" style="color:var(--ink)">${naira(t)}</b> to</div>

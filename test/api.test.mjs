@@ -69,6 +69,7 @@ try {
   ok(r.status === 401, 'wrong organiser key refused');
   r = await call(`/admin/${slug}`, { key });
   ok(r.status === 200 && r.json.orders.length === 2, 'organiser sees both orders');
+  ok(r.json.orders.every((o) => o.plan === null), 'orders without a plan have plan: null');
   const claim = r.json.orders.find((o) => o.id === o2.id).claims[0];
   r = await call(`/admin/${slug}/orders/${o2.id}`, { method: 'POST', key, body: { action: 'confirm', claim: claim.id } });
   ok(r.json.order.status === 'part' && r.json.order.paid === 15000, 'confirmed claim -> part paid 15,000');
@@ -86,6 +87,26 @@ try {
   ok(!!r.json.order.collectedAt, 'collected');
   r = await call(`/admin/${slug}/orders/${o1.id}`, { method: 'POST', key, body: { action: 'collect' } });
   ok(r.status === 409, 'second collection blocked');
+
+  // instalments: 3 parts, pay part by part, code only unlocks at the end
+  r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'Kemi Part', phone: '08031112222', items: [{ packageId: fab.id, qty: 1 }, { packageId: gele.id, qty: 1 }], parts: 3 } });
+  const o3 = r.json;
+  const pl = o3.plan?.parts || [];
+  ok(r.status === 201 && pl.length === 3 && pl.reduce((s, p) => s + p.amount, 0) === 29000 && pl[1].amount === 9600 && pl[0].amount === 9800, 'order split into 3 parts that add up (9,800 + 9,600 + 9,600)');
+  ok(pl[2].by === '2099-01-01' && pl[0].by < pl[1].by, 'last part due on the closing date');
+  r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'Too Many', phone: '08031112223', items: [{ packageId: fab.id, qty: 1 }], parts: 9 } });
+  ok(r.status === 201 && r.json.plan.parts.length === 3, 'parts capped at the event maximum');
+  r = await call(`/orders/${slug}/${o3.id}/pay?k=${o3.token}`, { method: 'POST' });
+  ok(r.json.order.status === 'part' && r.json.order.paid === 9800 && r.json.order.plan.done === 1 && r.json.order.plan.next.amount === 9600, 'pay -> part 1 paid, part 2 next');
+  r = await call(`/orders/${slug}/${o3.id}/pay?k=${o3.token}`, { method: 'POST', body: { amount: 50 } });
+  ok(r.status === 400, 'tiny custom amount refused');
+  r = await call(`/orders/${slug}/${o3.id}/pay?k=${o3.token}`, { method: 'POST', body: { full: true } });
+  ok(r.json.order.status === 'paid' && r.json.order.plan.done === 3, 'pay all the rest at once');
+  r = await call(`/admin/${slug}`, { method: 'PATCH', key, body: { instal: { on: false } } });
+  r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'No Split', phone: '08031112224', items: [{ packageId: fab.id, qty: 1 }], parts: 2 } });
+  ok(r.status === 400, 'no instalments once the organiser turns them off');
+  r = await call(`/events/tola-and-dami`);
+  ok(r.json.instal.on === true, 'events allow instalments by default');
 
   // close orders
   r = await call(`/admin/${slug}`, { method: 'PATCH', key, body: { closed: true } });

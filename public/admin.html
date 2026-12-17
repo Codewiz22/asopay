@@ -144,6 +144,18 @@ body{background:var(--bg-2)}
 .pkg i{width:26px;height:26px;border-radius:7px;background:var(--bg-2) center/cover;flex:none}
 .tbl .who .av{width:28px;height:28px;font-size:10.5px}
 .s-rej{background:var(--bad-bg);color:var(--bad);--dot:var(--bad-dot)}
+/* instalment plan in the guest drawer */
+.pplan{margin:0 0 14px;padding:4px 14px;border-radius:16px;background:var(--bg-2)}
+.pplan .pph{display:flex;justify-content:space-between;padding:10px 0 6px;font-size:12.5px;color:var(--ink-3)}
+.pplan .pph b{color:var(--ink);font-weight:500;font-size:13.5px}
+.pplan .pph span{flex:none;color:var(--ink-3)}
+.pplan>div:not(.pph){display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line-2);font-size:13.5px}
+.pplan i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600;background:#fff;border:1px solid var(--line-2);flex:none}
+.pplan span{flex:1;color:var(--ink-2)}
+.pplan .done i{background:var(--olive);border-color:var(--olive);color:var(--lime)}
+.pplan .next i{background:var(--lime);border-color:var(--lime-line)}
+.pplan .late i{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad)}
+.pplan .late span{color:var(--bad)}
 /* notifications dropdown */
 .ntf{position:absolute;right:0;top:50px;width:400px;max-width:calc(100vw - 24px);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-lg);z-index:30;display:none;overflow:hidden}
 .ntf.on{display:block}
@@ -516,12 +528,14 @@ function notes() {
     for (const c of o.claims) if (c.state === 'pending') out.push({ at: c.at, k: 'tr', o, t: `${o.name} sent a transfer`, s: `${naira(c.amount)} · check your bank app, then confirm`, go: 'transfers' });
     for (const p of o.payments) out.push({ at: p.at, k: 'pay', o, t: `${o.name} paid ${naira(p.amount)}`, s: `${METHOD[p.method] || 'Payment'} · ${itemsTxt(o)}${due(o) ? ` · owes ${naira(due(o))}` : ''}` });
     if (o.collectedAt) out.push({ at: o.collectedAt, k: 'col', o, t: `${o.name} collected their fabric`, s: itemsTxt(o) });
+    const ln = lateNext(o);
+    if (ln && o.status !== 'awaiting') out.push({ at: Date.parse(ln.by) + 864e5, k: 'late', o, t: `${o.name} missed part ${ln.i + 1}`, s: `${naira(ln.amount)} was due ${dayShort(ln.by)} · send a reminder` });
     if (!o.payments.length && !o.claims.length) out.push({ at: o.createdAt, k: 'new', o, t: `${o.name} placed an order`, s: `${naira(o.amount)} · ${itemsTxt(o)}` });
   }
   out.forEach((n) => (n.unread = n.at > seen));
   return out.sort((a, b) => b.at - a.at);
 }
-const NI = { tr: 'transfers', pay: 'cash', col: 'bag', new: 'plusO' };
+const NI = { tr: 'transfers', pay: 'cash', col: 'bag', new: 'plusO', late: 'clock' };
 function paintNtf() {
   const all = notes(), un = all.filter((n) => n.unread);
   const list = (ntf.tab === 'unread' ? un : all).slice(0, ntf.all ? 40 : 6);
@@ -581,8 +595,9 @@ let loadedAt = Date.now();
 function sinceTxt() { const s = Math.round((Date.now() - loadedAt) / 1000); return s < 60 ? `${s} sec ago` : `${Math.floor(s / 60)} min ago`; }
 
 function counts() {
-  const c = { all: orders.length, paid: 0, awaiting: 0, owing: 0, collected: 0, ready: 0 };
+  const c = { all: orders.length, paid: 0, awaiting: 0, owing: 0, instal: 0, collected: 0, ready: 0 };
   for (const o of orders) {
+    if (o.plan && o.status !== 'paid') c.instal++;
     if (o.status === 'paid') c.paid++;
     if (o.status === 'awaiting') c.awaiting++;
     if (o.status !== 'paid') c.owing++;
@@ -706,7 +721,7 @@ function paintGlance() {
 function txRows() {
   const rows = [];
   for (const o of orders) {
-    for (const p of o.payments) rows.push({ at: p.at, o, amt: p.amount, st: o.collectedAt ? ['collected', 'Collected'] : o.status === 'paid' ? ['paid', 'Paid'] : ['part', 'Part paid'] });
+    for (const p of o.payments) rows.push({ at: p.at, o, amt: p.amount, st: o.collectedAt ? ['collected', 'Collected'] : o.status === 'paid' ? ['paid', 'Paid'] : ['part', o.plan ? 'Instalment' : 'Part paid'] });
     for (const c of o.claims) if (c.state !== 'accepted') rows.push({ at: c.at, o, amt: c.amount, st: c.state === 'pending' ? ['awaiting', 'To confirm'] : ['rej', 'Rejected'] });
   }
   return rows;
@@ -855,6 +870,8 @@ const VIEWS = {
     build() {
       $('#pb').innerHTML = head('Event settings', 'Change the details guests see on the payment link.') + `<form class="form" id="sf2">
         <label class="check"><input type="checkbox" name="closed" ${ev.closedFlag ? 'checked' : ''}><span><b>Close orders</b><small>Guests can still see their tickets and pay what they owe.</small></span></label>
+        <label class="check"><input type="checkbox" name="instal" ${ev.instal?.on !== false ? 'checked' : ''}><span><b>Let guests pay in parts</b><small>Guests can split their order into instalments. The last part is due when orders close. The pickup code unlocks only when everything is paid.</small></span></label>
+        <label class="field"><span>Most parts a guest can choose</span><select class="input" name="imax">${[2, 3, 4].map((n) => `<option value="${n}" ${(ev.instal?.max || 3) === n ? 'selected' : ''}>${n} parts</option>`).join('')}</select></label>
         <label class="field"><span>Event name</span><input class="input" name="title" value="${esc(ev.title)}"></label>
         <div class="row2"><label class="field"><span>Party date</span><input class="input" type="date" name="date" value="${esc(ev.date)}"></label>
         <label class="field"><span>Orders close</span><input class="input" type="date" name="deadline" value="${esc(ev.deadline)}"></label></div>
@@ -870,7 +887,7 @@ const VIEWS = {
         e.preventDefault();
         const f = $('#sf2');
         try {
-          await api('/admin/' + slug, { method: 'PATCH', key, body: { closed: f.closed.checked, title: f.title.value, date: f.date.value, deadline: f.deadline.value, venue: f.venue.value, pickup: f.pickup.value, organiser: { name: f.oname.value, phone: f.ophone.value } } });
+          await api('/admin/' + slug, { method: 'PATCH', key, body: { closed: f.closed.checked, instal: { on: f.instal.checked, max: +f.imax.value }, title: f.title.value, date: f.date.value, deadline: f.deadline.value, venue: f.venue.value, pickup: f.pickup.value, organiser: { name: f.oname.value, phone: f.ophone.value } } });
           toast('Saved', 'ok'); await load(true); $('#wsT').textContent = ev.title;
         } catch (err) { toast(err.message, 'bad'); }
       };
@@ -880,7 +897,7 @@ const VIEWS = {
 };
 
 // ---------- guest table ----------
-const FILTERS = [['all', 'All'], ['awaiting', 'To confirm'], ['owing', 'Owing'], ['paid', 'Paid'], ['ready', 'Ready'], ['collected', 'Collected']];
+const FILTERS = [['all', 'All'], ['awaiting', 'To confirm'], ['owing', 'Owing'], ['instal', 'Instalments'], ['paid', 'Paid'], ['ready', 'Ready'], ['collected', 'Collected']];
 function list() {
   const c = counts();
   $('#seg').innerHTML = FILTERS.map(([k2, l]) => `<button class="${view.f === k2 ? 'on' : ''}" data-f="${k2}">${l}<i>${c[k2]}</i></button>`).join('');
@@ -900,7 +917,7 @@ function list() {
   $$('#pg [data-pg]').forEach((b) => (b.onclick = () => { view.p = +b.dataset.pg; list(); $('#seg').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
 }
 const pick = (f) => (o) =>
-  f === 'awaiting' ? o.status === 'awaiting' : f === 'owing' ? o.status !== 'paid' : f === 'paid' ? o.status === 'paid'
+  f === 'awaiting' ? o.status === 'awaiting' : f === 'owing' ? o.status !== 'paid' : f === 'instal' ? !!o.plan && o.status !== 'paid' : f === 'paid' ? o.status === 'paid'
   : f === 'ready' ? o.status === 'paid' && !o.collectedAt : f === 'collected' ? !!o.collectedAt : true;
 const lastAt = (o) => Math.max(o.createdAt, o.collectedAt || 0, ...o.payments.map((p) => p.at), ...o.claims.map((c) => c.at));
 function dateTxt(o) {
@@ -924,21 +941,33 @@ function table(rows) {
 }
 function emptyRows(f) {
   if (!orders.length) return `<div class="empty"><b>No orders yet</b>Share the guest link on WhatsApp. Orders show up here as guests pay.</div>`;
-  return `<div class="empty"><b>${{ awaiting: 'No transfers to confirm', owing: 'Nobody owes anything', paid: 'No one has paid in full yet', ready: 'No one is waiting to collect', collected: 'No one has collected yet' }[f] || 'No guests here'}</b>Try another tab.</div>`;
+  return `<div class="empty"><b>${{ awaiting: 'No transfers to confirm', owing: 'Nobody owes anything', instal: 'No one is paying in parts', paid: 'No one has paid in full yet', ready: 'No one is waiting to collect', collected: 'No one has collected yet' }[f] || 'No guests here'}</b>Try another tab.</div>`;
 }
 function wireRows(sel) {
   $$(`${sel} tr[data-o]`).forEach((r) => (r.onclick = () => detail(r.dataset.o)));
   $$(`${sel} [data-m]`).forEach((b) => (b.onclick = (e) => { e.stopPropagation(); rowMenu(b, b.dataset.m); }));
 }
+const dayShort = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const lateNext = (o) => (o.status !== 'paid' && o.plan?.next?.late ? o.plan.next : null);
 function badge(o, ol = true) {
-  const s = { paid: 'Paid', awaiting: 'To confirm', part: `Owes ${naira(due(o))}`, unpaid: 'Not paid' }[o.status];
+  const pl = o.plan, n = pl?.next;
+  const s = { paid: 'Paid', awaiting: 'To confirm', part: pl ? `Part ${pl.done}/${pl.parts.length} paid` : `Owes ${naira(due(o))}`, unpaid: pl ? `Plan · 0/${pl.parts.length}` : 'Not paid' }[o.status];
+  if (!o.collectedAt && lateNext(o) && o.status !== 'awaiting') return `<span class="badge ${ol ? 'ol ' : ''}s-unpaid"><i></i>Part ${n.i + 1} late</span>`;
   const k = o.collectedAt ? 'collected' : o.status;
   return `<span class="badge ${ol ? 'ol ' : ''}s-${k}"><i></i>${o.collectedAt ? 'Collected' : s}</span>`;
 }
 
 // ---------- guest drawer ----------
 function remindText(o) {
+  const n = o.plan?.next;
+  if (n) return `Hello ${firstName(o.name)}, a friendly reminder about your aso-ebi for ${ev.title}: part ${n.i + 1} of ${o.plan.parts.length} (${naira(n.amount)}) ${n.late ? `was due on ${dayShort(n.by)}` : `is due by ${dayShort(n.by)}`}. You can pay here: ${ticketLink(o)} Thank you!`;
   return `Hello ${firstName(o.name)}, a friendly reminder about your aso-ebi for ${ev.title}: ${o.paid ? `${naira(due(o))} is left to pay` : `${naira(o.amount)} is still unpaid`}.${ev.deadline ? ` Orders close ${dateLong(ev.deadline)}.` : ''} You can pay here: ${ticketLink(o)} Thank you!`;
+}
+function planList(o) {
+  const pl = o.plan; if (!pl) return '';
+  const n = o.status !== 'paid' ? pl.next : null;
+  return `<div class="pplan"><div class="pph"><b>Instalment plan</b><span>${pl.done} of ${pl.parts.length} paid</span></div>
+    ${pl.parts.map((p, i) => { const cls = p.done ? 'done' : n?.i === i ? (n.late ? 'late' : 'next') : ''; return `<div class="${cls}"><i>${p.done ? '✓' : i + 1}</i><span>${p.done ? 'Paid' : cls === 'late' ? `Late · due ${dayShort(p.by)}` : `Due ${dayShort(p.by)}`}</span><b class="num">${naira(p.amount)}</b></div>`; }).join('')}</div>`;
 }
 function detail(id) {
   const o = orders.find((x) => x.id === id); if (!o) return;
@@ -946,6 +975,7 @@ function detail(id) {
     <div style="margin:-2px 0 14px">${badge(o, false)}</div>
     <dl class="kv"><dt>Phone</dt><dd>${esc(o.phone)}</dd><dt>Ordered</dt><dd>${esc(itemsTxt(o))}</dd><dt>Total</dt><dd class="num">${naira(o.amount)}</dd><dt>Paid</dt><dd class="num">${naira(o.paid)}${due(o) ? ` · owes <b style="font-weight:600">${naira(due(o))}</b>` : ''}</dd>
     ${o.note ? `<dt>Note</dt><dd>${esc(o.note)}</dd>` : ''}<dt>Pickup code</dt><dd class="num"><b style="font-weight:600;letter-spacing:.1em">${esc(o.code)}</b></dd>${o.collectedAt ? `<dt>Collected</dt><dd>${esc(when(o.collectedAt))}</dd>` : ''}</dl>
+    ${planList(o)}
     <div class="hist">${o.payments.map((p) => `<div><span>${{ paystack: 'Paystack', transfer: 'Bank transfer', cash: 'Cash', test: 'Demo payment' }[p.method] || p.method} · ${esc(when(p.at))}</span><b class="num" style="font-weight:500">${naira(p.amount)}</b></div>`).join('')}
     ${o.claims.filter((c) => c.state !== 'accepted').map((c) => `<div><span>Transfer claim · ${c.state === 'pending' ? 'waiting' : 'rejected'} · ${esc(when(c.at))}</span><span class="num">${naira(c.amount)}</span></div>`).join('')}</div>
     <div style="display:grid;gap:8px;margin-top:16px">
@@ -969,7 +999,7 @@ function remindAll() {
   const owing = orders.filter((o) => o.status === 'unpaid' || o.status === 'part');
   sheet(`Remind ${owing.length} guest${owing.length === 1 ? '' : 's'}`, owing.length ? `
     <p class="muted" style="margin-bottom:12px">Each button opens WhatsApp with a polite message and their personal payment link.</p>
-    ${owing.map((o) => `<div class="mini"><span class="av ${avc(o.name)}">${esc(initials(o.name))}</span><span><b>${esc(o.name)}</b><small>Owes ${naira(due(o))}</small></span><a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(o.phone, remindText(o))}">Remind</a></div>`).join('')}
+    ${owing.map((o) => `<div class="mini"><span class="av ${avc(o.name)}">${esc(initials(o.name))}</span><span><b>${esc(o.name)}</b><small>${o.plan?.next ? `Part ${o.plan.next.i + 1}: ${naira(o.plan.next.amount)} ${o.plan.next.late ? 'late' : 'by ' + dayShort(o.plan.next.by)}` : `Owes ${naira(due(o))}`}</small></span><a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(o.phone, remindText(o))}">Remind</a></div>`).join('')}
     <button class="btn wide" id="copyGroup" style="margin-top:12px">Copy one message for the WhatsApp group</button>` : '<div class="empty">Everyone has paid or sent a transfer.</div>');
   $('#copyGroup')?.addEventListener('click', async () => {
     const t = `Aso-ebi for ${ev.title}: if you have not paid yet, please do${ev.deadline ? ` before ${dateLong(ev.deadline)}` : ''}. Pay here and get your pickup code: ${guestLink()}`;

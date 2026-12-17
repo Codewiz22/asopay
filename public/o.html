@@ -57,6 +57,22 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(80% 50
 .pick b{display:block;font-size:12.5px;color:var(--ink-3);font-weight:500;margin-bottom:2px}
 .bankbox{background:var(--lime);color:var(--olive-ink);border-radius:20px;padding:18px 20px;margin-bottom:14px}
 .bankbox .n{font-size:32px;font-weight:500;letter-spacing:-.02em;margin:6px 0 2px}
+.plan{margin:-4px 0 18px;padding:4px 16px;border-radius:18px;background:var(--bg-2)}
+.plan .ph{display:flex;justify-content:space-between;align-items:center;padding:12px 0 6px;font-size:13px;color:var(--ink-3)}
+.plan .ph b{color:var(--ink);font-weight:500;font-size:14px}
+.plan .bar{height:6px;border-radius:9px;background:var(--bg-3);overflow:hidden;margin-bottom:4px}
+.plan .bar i{display:block;height:100%;border-radius:9px;background:var(--olive)}
+.plan ol{list-style:none;margin:0;padding:0}
+.plan li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px dashed var(--line-2);font-size:14.5px}
+.plan li i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:600;background:#fff;border:1px solid var(--line-2);flex:none}
+.plan li.done i{background:var(--olive);border-color:var(--olive);color:var(--lime)}
+.plan li.next i{background:var(--lime);border-color:var(--lime-line)}
+.plan li.late i{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad)}
+.plan li span{flex:1}
+.plan li small{display:block;font-size:12px;color:var(--ink-3)}
+.plan li.late small{color:var(--bad)}
+.plan li.done b{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
+.linkbtn{background:none;border:0;color:var(--ink-2);font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:4px;cursor:pointer}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -94,11 +110,16 @@ async function render() {
   const pending = o.claims.find((c) => c.state === 'pending');
   const rejected = !pending && o.claims.length && o.claims[o.claims.length - 1].state === 'rejected' && !paid;
   const stepCls = (i) => { const done = [true, paid, collected][i]; const now = !done && [false, !paid, paid && !collected][i]; return done ? 'done' : now ? 'now' : ''; };
+  const pl = o.plan, next = !paid && pl?.next;
+  const payAmt = next ? next.amount : due;
+  const day = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   let msg = '';
   if (collected) msg = `<div class="msg ok">Collected on ${esc(when(o.collectedAt))}. Enjoy the party!</div>`;
   else if (paid) msg = `<div class="msg ok">You're fully paid. Show this code when you pick up your fabric.</div>`;
   else if (pending) msg = `<div class="msg info">Thanks! ${esc(ev.organiser?.name || 'The organiser')} is checking your transfer of ${naira(pending.amount)}. This page updates by itself.</div>`;
   else if (rejected) msg = `<div class="msg bad">Your transfer could not be confirmed. Please check with ${esc(ev.organiser?.name || 'the organiser')} or pay again.</div>`;
+  else if (next?.late) msg = `<div class="msg bad">Part ${next.i + 1} was due on ${day(next.by)}. Pay ${naira(next.amount)} to keep your fabric.</div>`;
+  else if (next) msg = `<div class="msg warn">${pl.done ? `Part ${pl.done} of ${pl.parts.length} paid. ` : ''}Next: ${naira(next.amount)} by ${day(next.by)}.</div>`;
   else if (o.paid > 0) msg = `<div class="msg warn">You've paid ${naira(o.paid)}. ${naira(due)} is left.</div>`;
   else msg = `<div class="msg warn">Not paid yet. Your fabric is reserved once you pay.</div>`;
 
@@ -114,11 +135,17 @@ async function render() {
         ${o.paid && !paid ? `<div><span class="muted">Paid so far</span><span class="num">${naira(o.paid)}</span></div>` : ''}
         <div class="sum"><span>${paid ? 'Paid' : 'To pay'}</span><span class="num">${naira(paid ? o.amount : due)}</span></div>
       </div>
+      ${pl ? `<div class="plan">
+        <div class="ph"><b>Instalment plan</b><span>${pl.done} of ${pl.parts.length} paid</span></div>
+        <div class="bar"><i style="width:${Math.min(100, Math.round((o.paid / o.amount) * 100))}%"></i></div>
+        <ol>${pl.parts.map((p, i) => { const isNext = next && next.i === i; const late = isNext && next.late; return `<li class="${p.done ? 'done' : late ? 'late' : isNext ? 'next' : ''}"><i>${p.done ? '✓' : i + 1}</i><span>Part ${i + 1}<small>${p.done ? 'Paid' : late ? `Late · was due ${day(p.by)}` : `Due by ${day(p.by)}`}</small></span><b class="num">${naira(p.amount)}</b></li>`; }).join('')}</ol>
+      </div>` : ''}
       <div class="qr ${paid ? '' : 'locked'}"><div class="code">${qr}</div><div><p>Pickup code</p><div class="pc num">${paid ? esc(o.code) : '••••••'}</div><p>${paid ? 'Show this at pickup' : 'Unlocks when you are fully paid'}</p></div></div>
-      <div class="steps"><div class="${stepCls(0)}">Ordered</div><div class="${stepCls(1)}">Paid</div><div class="${stepCls(2)}">Collected</div></div>
+      <div class="steps"><div class="${stepCls(0)}">Ordered</div><div class="${stepCls(1)}">${pl && !paid ? `Paid ${pl.done}/${pl.parts.length}` : 'Paid'}</div><div class="${stepCls(2)}">Collected</div></div>
       ${msg}
       <div class="acts">
-        ${!paid && !pending && (ev.pay.paystack || ev.pay.test) && !ev.closed ? `<button class="btn pri big" id="payNow">Pay ${naira(due)} now</button>` : ''}
+        ${!paid && !pending && (ev.pay.paystack || ev.pay.test) && !ev.closed ? `<button class="btn pri big" id="payNow">${next ? `Pay part ${next.i + 1} · ${naira(payAmt)}` : `Pay ${naira(due)} now`}</button>
+          ${next && payAmt < due ? `<button class="linkbtn" id="payAll">Or pay all ${naira(due)} now</button>` : ''}` : ''}
         ${!paid && !pending && ev.pay.transfer && ev.bank && !ev.closed ? `<button class="btn" id="trNow">I paid by bank transfer</button>` : ''}
         <a class="btn wa" href="${waLink('', shareText)}" target="_blank" rel="noopener">Save this ticket to my WhatsApp</a>
       </div>
@@ -126,26 +153,31 @@ async function render() {
       ${ev.organiser?.phone ? `<div class="pick"><b>Organiser</b>${esc(ev.organiser.name || '')} · <a href="${waLink(ev.organiser.phone, `Hello ${ev.organiser.name || ''}, this is ${o.name}. About my aso-ebi for ${ev.title} (code ${paid ? o.code : o.id})…`)}" target="_blank" rel="noopener">Message on WhatsApp</a></div>` : ''}
     </div>`;
   const pn = $('#payNow');
-  if (pn) pn.onclick = payNow;
+  if (pn) pn.onclick = () => payNow(false);
+  const pa = $('#payAll');
+  if (pa) pa.onclick = () => payNow(true);
   const tn = $('#trNow');
   if (tn) tn.onclick = transfer;
   clearTimeout(poll);
   if (!paid && (pending || q.get('reference') || q.get('trxref'))) poll = setTimeout(() => load(false), 8000);
 }
 
-async function payNow() {
+async function payNow(full) {
   const { order: o, event: ev } = data;
-  const b = $('#payNow'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  const b = full ? $('#payAll') : $('#payNow'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
   try {
-    const p = await api(`/orders/${slug}/${o.id}/pay?k=${encodeURIComponent(k)}`, { method: 'POST' });
+    const p = await api(`/orders/${slug}/${o.id}/pay?k=${encodeURIComponent(k)}`, { method: 'POST', body: full ? { full: true } : {} });
     if (p.url) { location.href = p.url; return; }
-    await load(false); celebrate(); toast(ev.pay.test ? 'Demo payment done' : 'Payment received', 'ok');
+    await load(false);
+    const d = data.order;
+    if (d.status === 'paid') { celebrate(); toast(ev.pay.test ? 'Demo payment done. You are fully paid' : 'Payment received', 'ok'); }
+    else toast(`Part ${d.plan?.done || ''} paid. ${naira(d.amount - d.paid)} left`, 'ok');
   } catch (e) { toast(e.message, 'bad'); b.disabled = false; b.textContent = 'Try again'; }
 }
 
 function transfer() {
   const { order: o, event: ev } = data;
-  const due = o.amount - o.paid;
+  const due = o.plan?.next ? o.plan.next.amount : o.amount - o.paid;
   let proof = null;
   sheet('Pay by bank transfer', `
     <div class="bankbox"><div style="font-size:13px;color:var(--ink-2)">Send <b style="color:var(--ink)">${naira(due)}</b> to</div>
