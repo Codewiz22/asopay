@@ -1,14 +1,39 @@
 /* AsoPay design system: the same tokens, type and pills as the landing page */
 @import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap');
+/* Colour: one palette for every screen. Use these names; never a raw hex in a page.
+   Brand    night → olive → moss (greens, dark to light) and lime (accent), with sky and lilac as soft tints.
+   Neutrals bg / line / ink steps, warm-grey to match the olive.
+   Status   each state has text, soft fill and dot: ok (paid), info (to confirm), warn (part paid), bad (not paid), done (collected).
+   On dark  text and lines on night/olive surfaces and photos; overlays are all the same olive-black. */
 :root{
-  --night:#1b2006; --olive-ink:#1f2508; --olive:#2d3702; --olive-2:#3b4610; --moss:#a9b46a;
-  --lime:#dff56b; --lime-2:#eef7c8; --lime-3:#f6fbdc; --sky:#d8e8ec; --lilac:#e3e5fb;
-  --bg:#fff; --bg-2:#f4f4f0; --card:#fff; --line:#e6e7e0; --line-2:#d9dbd0;
-  --ink:#1c2107; --ink-2:#4b4f3e; --ink-3:#8b8e80;
+  /* brand */
+  --night:#1b2006; --olive-ink:#1f2508; --olive:#2d3702; --olive-2:#3b4610;
+  --moss-ink:#3b4126; --moss:#8a9152; --moss-2:#a8ac8c;
+  --lime:#dff56b; --lime-2:#eef7c8; --lime-3:#f6fbdc; --lime-line:#d5e89a;
+  --sky:#d8e8ec; --lilac:#e3e5fb;
+  /* neutrals */
+  --bg:#fff; --card:#fff; --bg-hover:#fafaf7; --bg-2:#f4f4f0; --bg-3:#ebece4;
+  --line:#e6e7e0; --line-2:#d9dbd0; --line-3:#c8cbb9;
+  --ink:#1c2107; --ink-2:#4b4f3e; --ink-3:#8b8e80; --ink-4:#a9ab9e;
+  /* status: text / soft fill / dot */
+  --ok:#3b5a0c;   --ok-bg:var(--lime-2);  --ok-dot:#6c9a1d;
+  --info:#1f5869; --info-bg:var(--sky);   --info-dot:#2f8aa6;
+  --warn:#7a5200; --warn-bg:#fbefd5;      --warn-dot:#d39500;
+  --bad:#a2352a;  --bad-bg:#fbe5e1;       --bad-dot:#c0493c; --bad-line:#efcfc9;
+  --done:#3f43a0; --done-bg:var(--lilac); --done-dot:#5b60c9;
+  /* on dark surfaces and photos */
+  --on-dark:#fff; --on-dark-2:rgba(255,255,255,.78); --on-dark-3:rgba(255,255,255,.6); --on-dark-line:rgba(255,255,255,.18); --on-dark-hover:rgba(255,255,255,.08);
+  --lime-soft:rgba(223,245,107,.7); --lime-faint:rgba(223,245,107,.3);
+  --shade:12,14,4; /* olive-black, used as rgba(var(--shade),a) for every scrim, glass and photo fade */
+  --glass:rgba(var(--shade),.42); --scrim:rgba(var(--shade),.42); --photo:#14160b;
+  /* shadows and focus, tinted with ink */
+  --shadow-sm:0 1px 2px rgba(28,33,7,.05),0 0 0 1px var(--line);
+  --shadow:0 1px 0 rgba(28,33,7,.03),0 18px 40px -28px rgba(28,33,7,.35);
+  --shadow-lg:0 24px 60px -20px rgba(28,33,7,.35),0 2px 6px rgba(28,33,7,.05);
+  --focus:0 0 0 4px rgba(45,55,2,.1);
   /* older names, kept so every page reads the brand colours */
-  --a:#2d3702; --a-ink:#fff; --a-soft:#eef7c8; --a-deep:#1f2508; --b:#dff56b; --b-ink:#1f2508; --b-soft:#f6fbdc;
-  --ok:#4a6b10; --ok-bg:#eef7c8; --warn:#8a5a00; --warn-bg:#fbefd5; --bad:#a2352a; --bad-bg:#fbe5e1; --info:#24515e; --info-bg:#d8e8ec;
-  --r:18px; --shadow:0 1px 0 rgba(28,33,7,.03),0 18px 40px -28px rgba(28,33,7,.35);
+  --a:var(--olive); --a-ink:#fff; --a-soft:var(--lime-2); --a-deep:var(--olive-ink); --b:var(--lime); --b-ink:var(--olive-ink); --b-soft:var(--lime-3);
+  --r:18px;
   --body:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif; --display:'Geist',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -32,9 +57,9 @@ img{max-width:100%;display:block}
 .btn.pri,.btn.dark{background:var(--olive);border-color:var(--olive);color:#fff}
 .btn.pri:hover,.btn.dark:hover{background:var(--olive-2);border-color:var(--olive-2)}
 .btn.gold,.btn.lime{background:var(--lime);border-color:var(--lime);color:var(--olive-ink)}
-.btn.wa{background:#e6f5d6;border-color:#cde8b4;color:#2f5a12}
+.btn.wa{background:var(--ok-bg);border-color:var(--lime-line);color:var(--ok)}
 .btn.ghost{background:transparent;border-color:transparent}
-.btn.bad{color:var(--bad);border-color:#efcfc9;background:#fff}
+.btn.bad{color:var(--bad);border-color:var(--bad-line);background:#fff}
 .btn.big{padding:15px 24px;font-size:15.5px}
 .btn.wide{width:100%}
 .btn.sm{padding:8px 14px;font-size:13.5px}
@@ -45,8 +70,8 @@ img{max-width:100%;display:block}
 .field>span{font-size:13px;font-weight:500;color:var(--ink-2)}
 .field small{color:var(--ink-3);font-size:12.5px}
 .input{width:100%;padding:12px 15px;border-radius:14px;border:1px solid var(--line-2);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
-.input:focus{border-color:var(--olive);box-shadow:0 0 0 4px rgba(45,55,2,.1)}
-.input::placeholder{color:#a9ab9e}
+.input:focus{border-color:var(--olive);box-shadow:var(--focus)}
+.input::placeholder{color:var(--ink-4)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .check{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line);border-radius:16px;background:#fff;cursor:pointer}
 .check input{margin-top:3px;width:18px;height:18px;accent-color:var(--olive)}
@@ -55,20 +80,20 @@ img{max-width:100%;display:block}
 
 /* status badges: dot + soft fill, as on the dashboard */
 .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:500;white-space:nowrap;letter-spacing:-.005em}
-.badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
-.s-paid{background:var(--lime-2);color:#3b4610}
-.s-awaiting{background:var(--sky);color:#24515e}
-.s-part{background:#fbefd5;color:#8a5a00}
-.s-unpaid{background:#fbe5e1;color:#a2352a}
-.s-collected{background:var(--lilac);color:#454a9c}
+.badge i{width:6px;height:6px;border-radius:50%;background:var(--dot,currentColor)}
+.s-paid{background:var(--ok-bg);color:var(--ok);--dot:var(--ok-dot)}
+.s-awaiting{background:var(--info-bg);color:var(--info);--dot:var(--info-dot)}
+.s-part{background:var(--warn-bg);color:var(--warn);--dot:var(--warn-dot)}
+.s-unpaid{background:var(--bad-bg);color:var(--bad);--dot:var(--bad-dot)}
+.s-collected{background:var(--done-bg);color:var(--done);--dot:var(--done-dot)}
 
 /* card */
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px}
 
 /* sheet: bottom sheet on phones, dialog on desktop */
-.scrim{position:fixed;inset:0;background:rgba(15,14,10,.42);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.scrim{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:50%;bottom:0;width:min(560px,100%);transform:translate(-50%,105%);z-index:51;background:#fff;color:var(--ink);border-radius:24px 24px 0 0;max-height:92vh;display:flex;flex-direction:column;transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 -24px 60px -24px rgba(0,0,0,.4)}
+.sheet{position:fixed;left:50%;bottom:0;width:min(560px,100%);transform:translate(-50%,105%);z-index:51;background:#fff;color:var(--ink);border-radius:24px 24px 0 0;max-height:92vh;display:flex;flex-direction:column;transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 -24px 60px -24px rgba(var(--shade),.4)}
 .sheet.on{transform:translate(-50%,0)}
 @media (min-width:700px){.sheet{bottom:50%;border-radius:24px;transform:translate(-50%,calc(50% + 40px));opacity:0;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s;pointer-events:none}.sheet.on{transform:translate(-50%,50%);opacity:1;pointer-events:auto}.sheet .grab{display:none}}
 .sheet .grab{width:42px;height:5px;border-radius:9px;background:var(--line-2);margin:10px auto 0;flex:none}
@@ -80,7 +105,7 @@ img{max-width:100%;display:block}
 .sheet .sf .btn{flex:1}
 
 /* toast */
-.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%);background:var(--olive);color:#fff;padding:12px 20px;border-radius:99px;font-weight:500;font-size:14px;z-index:80;transition:transform .3s;max-width:92vw;text-align:center;box-shadow:0 14px 30px -12px rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%);background:var(--olive);color:#fff;padding:12px 20px;border-radius:99px;font-weight:500;font-size:14px;z-index:80;transition:transform .3s;max-width:92vw;text-align:center;box-shadow:0 14px 30px -12px rgba(var(--shade),.4)}
 .toast.on{transform:translate(-50%,0)}
 .toast.ok{background:var(--olive);color:var(--lime)}
 .toast.bad{background:var(--bad);color:#fff}
