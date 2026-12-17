@@ -348,6 +348,17 @@ footer::before{content:"";position:absolute;inset:auto 0 0 0;height:62%;z-index:
 .lgst{font-size:13px;min-height:18px;color:var(--ink-3)}.lgst.ok{color:var(--ok);font-weight:500}.lgst.bad{color:var(--bad)}
 .lgfoot{width:100%;text-align:center;font-size:13.5px;color:var(--ink-3)}
 .lgfoot a{color:var(--ink);font-weight:500}.lgfoot span{margin:0 8px}
+.pwf{position:relative;display:block}.pwf .input{width:100%;padding-right:66px}
+.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;padding:8px 10px;border-radius:10px;font:inherit;font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer}
+.pweye:hover{background:var(--bg-2)}
+.hint{font-size:13px;margin-top:-6px}
+.lgform{display:grid;gap:12px}.lgform .lgst:empty{display:none}
+.lgdemo{font-size:13px;color:var(--ink-3);text-align:center;margin-top:2px}
+.lgdemo .linkish{margin:0;font-size:13px}
+.lgor{display:flex;align-items:center;gap:12px;margin:18px 0 0;font-size:12.5px;color:var(--ink-4)}.lgor::before,.lgor::after{content:"";flex:1;height:1px;background:var(--line)}
+.lgok{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--bg-2);font-size:14px;line-height:1.5;color:var(--ink-2)}
+.lgok>b:first-child{display:block;color:var(--ink);margin-bottom:2px}
+.lgmore{margin-top:12px;font-size:14px}.lgmore summary{cursor:pointer;color:var(--ink-2);font-weight:500}
 </style>
 </head>
 <body>
@@ -533,7 +544,9 @@ footer::before{content:"";position:absolute;inset:auto 0 0 0;height:62%;z-index:
           <label class="field"><span>Account name</span><input class="input" name="acctName"></label>
         </div>
         <div class="row2"><label class="field"><span>Your name</span><input class="input" name="oname" placeholder="Guests will see this"></label>
-        <label class="field"><span>Your WhatsApp</span><input class="input" name="ophone" type="tel" inputmode="tel" placeholder="0803 000 0000"></label></div>
+        <label class="field"><span>Your WhatsApp</span><input class="input" name="ophone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 000 0000"></label></div>
+        <label class="field"><span>Choose a password</span><span class="pwf"><input class="input" name="opw" type="password" autocomplete="new-password" placeholder="At least 6 characters"><button type="button" class="pweye" aria-label="Show password">Show</button></span></label>
+        <p class="muted hint">You log in with your WhatsApp number and this password, on any phone.</p>
       </div>
       <div class="nav2"><button type="button" class="btn" id="back" style="visibility:hidden">Back</button><button type="button" class="btn dark" id="next">Next</button></div>
     </form>
@@ -703,6 +716,8 @@ function valid(n) {
     if (!f.online.checked && !f.transfer.checked) { toast('Turn on at least one way to pay', 'bad'); return false; }
     if (!f.pk.checked && !f.door.checked) { toast('Turn on pickup, delivery or both', 'bad'); return false; }
     if (f.transfer.checked && (!f.bank.value.trim() || f.acct.value.replace(/\D/g, '').length !== 10 || !f.acctName.value.trim())) { toast('Add the bank, a 10-digit account number and the account name', 'bad'); return false; }
+    if (f.ophone.value.replace(/\D/g, '').length < 10) { toast('Add your WhatsApp number so you can log in on any phone', 'bad'); f.ophone.focus(); return false; }
+    if (f.opw.value.length < 6) { toast('Choose a password of at least 6 characters', 'bad'); f.opw.focus(); return false; }
   }
   return true;
 }
@@ -716,9 +731,10 @@ async function create() {
       payModes: { online: f.online.checked, transfer: f.transfer.checked },
       delivery: { pickup: f.pk.checked, door: f.door.checked, fee: Number(String(f.dfee.value).replace(/\D/g, '')) || 0, note: f.dnote.value },
       bank: { bank: f.bank.value, number: f.acct.value, name: f.acctName.value },
-      organiser: { name: f.oname.value, phone: f.ophone.value },
+      organiser: { name: f.oname.value, phone: f.ophone.value }, password: f.opw.value,
     } });
     localStorage.setItem('asopay.key.' + r.slug, r.key);
+    if (f.oname.value.trim()) localStorage.setItem('asopay.name', f.oname.value.trim().split(/\s+/)[0]);
     try { const tl = JSON.parse(localStorage.getItem('asopay.titles') || '{}'); tl[r.slug] = f.title.value.trim(); localStorage.setItem('asopay.titles', JSON.stringify(tl)); } catch {}
     const admin = `${location.origin}/a/${r.slug}#k=${r.key}`, guest = `${location.origin}/e/${r.slug}`;
     const bare = (u) => u.replace(/^https?:\/\//, '');
@@ -726,9 +742,10 @@ async function create() {
       <p class="muted" style="margin-bottom:10px">Share this with guests:</p>
       <div class="linkbox"><code>${esc(bare(guest))}</code><button class="btn sm" id="cG">Copy</button></div>
       <a class="btn wa wide" style="margin-top:10px" target="_blank" rel="noopener" href="${waLink('', `Aso-ebi for ${f.title.value} is open! Pick your package and pay here: ${guest}`)}">Share on WhatsApp</a>
-      <p class="muted" style="margin:18px 0 10px">Your private organiser link. Save it, it's how you get back in:</p>
-      <div class="linkbox"><code>${esc(bare(admin))}</code><button class="btn sm" id="cA">Copy</button></div>
-      <div class="warnbox" style="margin-top:10px">Don't share the organiser link. Anyone with it can manage your event.</div>`,
+      <div class="lgok"><b>To manage it later</b>Tap <b>Log in</b> on AsoPay and use <b>${esc(f.ophone.value.trim())}</b> with your password. Works on any phone.</div>
+      <details class="lgmore"><summary>Or keep your private organiser link</summary>
+        <div class="linkbox" style="margin-top:10px"><code>${esc(bare(admin))}</code><button class="btn sm" id="cA">Copy</button></div>
+        <p class="muted" style="margin-top:8px;font-size:13px">Don't share it. Anyone with it can manage your event.</p></details>`,
       `<a class="btn pri" href="${admin}">Open my dashboard</a>`);
     $('#cG').onclick = () => navigator.clipboard.writeText(guest).then(() => toast('Copied', 'ok'));
     $('#cA').onclick = () => navigator.clipboard.writeText(admin).then(() => toast('Copied', 'ok'));
@@ -773,19 +790,48 @@ const rowHTML = (x) => `<div class="evrow" data-s="${esc(x.slug)}">
 function loginSheet(e) {
   e?.preventDefault();
   $('#nav').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
-  const mine = savedEvents();
+  const mine = savedEvents(), who = localStorage.getItem('asopay.name') || '';
+  const pwForm = `<form id="pwf" class="lgform" novalidate>
+      <label class="field"><span>WhatsApp number</span><input class="input" id="lgPh" type="tel" inputmode="tel" autocomplete="tel" placeholder="0803 000 0000"></label>
+      <label class="field"><span>Password</span><span class="pwf"><input class="input" id="lgPw" type="password" autocomplete="current-password" placeholder="The one you chose"><button type="button" class="pweye" aria-label="Show password">Show</button></span></label>
+      <div class="lgst" id="pwst" aria-live="polite"></div>
+      <button class="btn pri" id="pwGo">Log in</button>
+      <p class="lgdemo">Just looking? <button type="button" class="linkish" id="lgDemo">Use the demo account</button></p></form>`;
   const form = `<form id="lgf" style="display:grid;gap:10px">
       <input class="input" id="lgl" placeholder="Paste it here: asopayapp.vercel.app/a/…#k=…" autocomplete="off" spellcheck="false" aria-describedby="lgst">
       <div class="lgst" id="lgst" aria-live="polite"></div>
       <button class="btn pri" id="lgGo" disabled>Log in</button></form>`;
-  sheet(mine.length ? 'Welcome back' : 'Log in to your dashboard', mine.length ? `
+  const paste = `<div><button type="button" class="linkish" id="pasteT" aria-expanded="false">Forgot your password? Use your organiser link</button></div>
+    <div id="pasteBox" hidden style="margin-top:12px"><p class="muted" style="margin-bottom:10px;font-size:13.5px">Paste the private link you got when you created your event.</p>${form}</div>`;
+  sheet(mine.length ? (who ? `Welcome back, ${who}` : 'Welcome back') : 'Log in', mine.length ? `
     <p class="muted" style="margin:-4px 0 14px">Pick an event to open its dashboard.</p>
     <div class="evlist">${mine.map(rowHTML).join('')}</div>
-    <button type="button" class="linkish" id="pasteT" aria-expanded="false">Have an organiser link from another device?</button>
-    <div id="pasteBox" hidden style="margin-top:12px">${form}</div>`
-    : `<p class="muted" style="margin:-4px 0 14px">Paste the private organiser link you got when you created your event. It is in the chat or note where you saved it.</p>${form}`,
-    `<p class="lgfoot">New here? <a href="#create" id="lgNew">Create your link</a><span>·</span><a href="/a/tola-and-dami#k=demo-2026">Try the demo dashboard</a></p>`);
+    <div><button type="button" class="linkish" id="pwT" aria-expanded="false">Log in with another number</button></div>
+    <div id="pwBox" hidden style="margin-top:12px">${pwForm}</div>${paste}`
+    : `<p class="muted" style="margin:-4px 0 16px">Use the WhatsApp number and password you chose when you created your link.</p>${pwForm}<div class="lgor">or</div>${paste}`,
+    `<p class="lgfoot">New here? <a href="#create" id="lgNew">Create your link</a></p>`);
   $('#lgNew').onclick = () => closeSheet();
+
+  // number + password
+  $('#pwT')?.addEventListener('click', (ev2) => { const b = $('#pwBox'); b.hidden = !b.hidden; ev2.target.setAttribute('aria-expanded', !b.hidden); if (!b.hidden) $('#lgPh').focus(); });
+  const pst = (cls, txt) => { const el = $('#pwst'); el.className = 'lgst ' + cls; el.textContent = txt; };
+  $('#lgPh').oninput = $('#lgPw').oninput = () => pst('', '');
+  $('#lgDemo').onclick = () => { $('#lgPh').value = '0803 000 0000'; $('#lgPw').value = 'demo2026'; $('#pwf').requestSubmit(); };
+  $('#pwf').onsubmit = async (ev2) => {
+    ev2.preventDefault();
+    const phone = $('#lgPh').value.trim(), password = $('#lgPw').value, go = $('#pwGo');
+    if (phone.replace(/\D/g, '').length < 10) { pst('bad', 'Enter your WhatsApp number'); return $('#lgPh').focus(); }
+    if (!password) { pst('bad', 'Enter your password'); return $('#lgPw').focus(); }
+    go.disabled = true; go.innerHTML = '<span class="spin"></span>'; pst('', '');
+    try {
+      const r = await api('/login', { method: 'POST', body: { phone, password } });
+      for (const x of r.events) { localStorage.setItem('asopay.key.' + x.slug, x.key); saveTitle(x.slug, x.title); }
+      if (r.name && !r.demo) localStorage.setItem('asopay.name', r.name.split(/\s+/)[0]);
+      if (!r.events.length) { pst('bad', 'No events on this number yet. Create your link first.'); go.disabled = false; go.textContent = 'Log in'; return; }
+      if (r.events.length === 1) { pst('ok', `✓ Opening ${r.events[0].title}`); location.href = `/a/${r.events[0].slug}#k=${r.events[0].key}`; return; }
+      loginSheet(); toast(`${r.events.length} events found`, 'ok');
+    } catch (err) { pst('bad', err.message); go.disabled = false; go.textContent = 'Log in'; }
+  };
 
   // fill each saved event with live details; dead links can be removed
   for (const x of mine) {
@@ -831,8 +877,14 @@ function loginSheet(e) {
     localStorage.setItem('asopay.key.' + found[1], found[2]);
     location.href = `/a/${found[1]}#k=${found[2]}`;
   };
-  if (!mine.length) setTimeout(() => $('#lgl')?.focus(), 150);
+  if (!mine.length) setTimeout(() => $('#lgPh')?.focus(), 150);
 }
+// show / hide password, anywhere on the page
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.pweye'); if (!b) return;
+  const inp = b.previousElementSibling, show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+});
 $('#loginBtn').onclick = loginSheet;
 $('#loginBtn2').onclick = loginSheet;
 if (location.hash === '#login') loginSheet();

@@ -31,8 +31,9 @@ const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/$/, '');
 const ALLOWED = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
 const DEMO_SLUG = 'tola-and-dami';
 const DEMO_KEY = 'demo-2026';
+const DEMO_PHONE = '2348030000000', DEMO_PW = 'demo2026'; // demo organiser log in: 0803 000 0000 / demo2026
 
-for (const d of ['events', 'images', 'proofs']) await fs.mkdir(path.join(DATA, d), { recursive: true });
+for (const d of ['events', 'images', 'proofs', 'accounts']) await fs.mkdir(path.join(DATA, d), { recursive: true });
 
 // ---------------- small helpers ----------------
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -241,6 +242,20 @@ async function adminEvent(req, slug, keyParam) {
   return ev;
 }
 
+// organiser accounts: WhatsApp number + password -> the events they created
+// 0803 123 4567, 803..., +234 803... all become 2348031234567
+function normPhone(v) {
+  let d = String(v ?? '').replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '0') d = '234' + d.slice(1);
+  else if (d.length === 10 && /^[789]/.test(d)) d = '234' + d;
+  return d.length >= 10 && d.length <= 15 ? d : '';
+}
+const acctFile = (ph) => path.join(DATA, 'accounts', sha('acct:' + ph).slice(0, 40) + '.json');
+async function getAccount(ph) { try { return JSON.parse(await fs.readFile(acctFile(ph), 'utf8')); } catch { return null; } }
+async function saveAccount(a) { const f = acctFile(a.phone), tmp = `${f}.${rid(6)}.tmp`; await fs.writeFile(tmp, JSON.stringify(a)); await fs.rename(tmp, f); }
+const pwHash = (pw, salt) => new Promise((ok, no) => crypto.scrypt(String(pw), salt, 32, { N: 16384, r: 8, p: 1 }, (e, k) => (e ? no(e) : ok(k.toString('hex')))));
+async function pwOk(a, pw) { return safeEq(await pwHash(pw, a.salt), a.hash); }
+
 // ---------------- demo event ----------------
 const NAMES = ['Bisi Adeyemi', 'Chioma Okafor', 'Funke Bello', 'Tolu Ajayi', 'Ngozi Eze', 'Kemi Ogunleye', 'Yetunde Bakare', 'Amaka Nwosu', 'Halima Sule', 'Sade Oyelaran',
   'Ifeoma Obi', 'Ronke Alabi', 'Zainab Musa', 'Titi Fashola', 'Ada Umeh', 'Bukola Adebayo', 'Joy Etim', 'Grace Okon', 'Lola Akande', 'Nkechi Ibe',
@@ -388,10 +403,54 @@ async function api(req, res, url) {
     };
     if (ev.payModes.transfer && !(ev.bank.number.length === 10 && ev.bank.bank && ev.bank.name)) throw fail(400, 'bank_details');
     if (!ev.payModes.online && !ev.payModes.transfer) throw fail(400, 'pay_mode');
+    // a password links the event to the organiser's number so they can log in anywhere
+    const pw = b.password == null ? null : String(b.password);
+    const ph = normPhone(b.organiser?.phone);
+    if (pw != null) {
+      if (pw.length < 6 || pw.length > 72) throw fail(400, 'password');
+      if (!ph) throw fail(400, 'org_phone');
+      if (ph === DEMO_PHONE) throw fail(400, 'demo_phone');
+    }
     const img = decodeImage(b.image, 1.6 * 1024 * 1024);
-    if (img) { await fs.writeFile(path.join(DATA, 'images', `${slug}.${img.ext}`), img.buf); ev.image = { ext: img.ext, v: rid(4) }; }
-    await locked(slug, () => saveEvent(ev));
-    return send(res, 201, { slug, key });
+    const make = async () => {
+      if (img) { await fs.writeFile(path.join(DATA, 'images', `${slug}.${img.ext}`), img.buf); ev.image = { ext: img.ext, v: rid(4) }; }
+      await locked(slug, () => saveEvent(ev));
+    };
+    if (pw == null) { await make(); return send(res, 201, { slug, key }); }
+    if (limited(ph, 'acct', 20, 3600e3)) throw fail(429, 'slow_down');
+    const out = await locked('acct:' + ph, async () => {
+      let a = await getAccount(ph);
+      if (a && !(await pwOk(a, pw))) throw fail(409, 'account_password');
+      if (!a) { const salt = rid(16); a = { phone: ph, name: ev.organiser.name, salt, hash: await pwHash(pw, salt), createdAt: now(), events: [] }; }
+      await make();
+      a.events.push({ slug, key, at: now() });
+      if (ev.organiser.name) a.name = ev.organiser.name;
+      await saveAccount(a);
+      return { slug, key, account: true, events: a.events.length };
+    });
+    return send(res, 201, out);
+  }
+
+  // organiser log in: number + password -> every event on the account, with its organiser key
+  if (p === '/login' && method === 'POST') {
+    const b = await json(req, 4096);
+    const ph = normPhone(b.phone), pw = String(b.password ?? '');
+    if (limited(ip, 'login', 12, 600e3) || (ph && limited(ph, 'loginph', 10, 3600e3))) throw fail(429, 'slow_down');
+    if (!ph) throw fail(400, 'phone');
+    if (ph === DEMO_PHONE && pw === DEMO_PW) {
+      const ev = await getEvent(DEMO_SLUG);
+      return send(res, 200, { name: 'Bisola', demo: true, events: [{ slug: DEMO_SLUG, key: DEMO_KEY, title: ev.title, date: ev.date, createdAt: ev.createdAt }] });
+    }
+    const a = await getAccount(ph);
+    if (!a) { await pwHash(pw, 'x'.repeat(16)); throw fail(401, 'bad_login'); } // same time either way
+    if (!(await pwOk(a, pw))) throw fail(401, 'bad_login');
+    const events = [];
+    for (const x of a.events) {
+      const ev = await getEvent(x.slug);
+      if (ev && safeEq(sha(x.key), ev.adminHash)) events.push({ slug: x.slug, key: x.key, title: ev.title, date: ev.date, createdAt: ev.createdAt });
+    }
+    events.sort((x, y) => y.createdAt - x.createdAt);
+    return send(res, 200, { name: a.name || '', events });
   }
 
   // public event

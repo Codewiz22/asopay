@@ -131,6 +131,31 @@ try {
   r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'Late Guest', phone: '08030000001', items: [{ packageId: fab.id, qty: 1 }] } });
   ok(r.status === 409, 'closed event takes no new orders');
 
+  // organiser accounts: number + password
+  const evb = (title) => ({ title, packages: [{ name: 'Fabric', price: 20000 }], organiser: { name: 'Funmi Ade', phone: '0805 555 1234' } });
+  r = await call('/events', { method: 'POST', body: { ...evb('Short pw'), password: '123' } });
+  ok(r.status === 400 && r.json.error === 'password', 'password needs 6+ characters');
+  r = await call('/events', { method: 'POST', body: { ...evb('Demo number'), organiser: { phone: '0803 000 0000' }, password: 'secret12' } });
+  ok(r.status === 400 && r.json.error === 'demo_phone', 'demo number cannot own events');
+  const a1 = await call('/events', { method: 'POST', body: { ...evb('Funmi first party'), password: 'secret12' } });
+  ok(a1.status === 201 && a1.json.account === true, 'event linked to a new account');
+  r = await call('/events', { method: 'POST', body: { ...evb('Wrong pw party'), password: 'other999' } });
+  ok(r.status === 409 && r.json.error === 'account_password', 'same number, wrong password is refused');
+  const a2 = await call('/events', { method: 'POST', body: { ...evb('Funmi second party'), organiser: { name: 'Funmi', phone: '+234 805 555 1234' }, password: 'secret12' } });
+  ok(a2.status === 201 && a2.json.events === 2, 'second event joins the same account (+234 form)');
+  r = await call('/login', { method: 'POST', body: { phone: '08055551234', password: 'nope-nope' } });
+  ok(r.status === 401 && r.json.error === 'bad_login', 'wrong password cannot log in');
+  r = await call('/login', { method: 'POST', body: { phone: '08099999999', password: 'secret12' } });
+  ok(r.status === 401 && r.json.error === 'bad_login', 'unknown number gives the same answer');
+  r = await call('/login', { method: 'POST', body: { phone: '0805 555 1234', password: 'secret12' } });
+  ok(r.status === 200 && r.json.events.length === 2 && r.json.events[0].slug === a2.json.slug && r.json.events.every((x) => x.key) && r.json.name === 'Funmi', 'log in returns both events with keys');
+  r = await call('/admin/' + r.json.events[1].slug, { key: r.json.events[1].key });
+  ok(r.status === 200 && r.json.event.title === 'Funmi first party', 'returned key opens the dashboard');
+  r = await call('/login', { method: 'POST', body: { phone: '0803 000 0000', password: 'demo2026' } });
+  ok(r.status === 200 && r.json.demo && r.json.events[0].key === 'demo-2026', 'demo account logs in');
+  r = await call('/login', { method: 'POST', origin: 'https://evil.example', body: { phone: '0803 000 0000', password: 'demo2026' } });
+  ok(r.status === 403, 'blocks cross-site log in');
+
   // demo reset
   r = await call('/demo/reset', { method: 'POST' });
   r = await call('/events/tola-and-dami');

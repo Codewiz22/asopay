@@ -13,6 +13,9 @@ const ERR = {
   slow_down: 'Too many tries. Wait a minute and try again', image_too_big: 'That photo is too big', not_an_image: 'That file is not a photo', no_code: 'No order has that pickup code',
   not_paid: 'This order is not fully paid yet', already_collected: 'This order has already been collected', origin: 'Request blocked', paystack_error: 'Payment could not start. Try again',
   address: 'Add your delivery address', no_delivery: 'This event does not offer delivery', delivery_only: 'This event only offers delivery',
+  password: 'Choose a password of at least 6 characters', org_phone: 'Add your WhatsApp number so you can log in on any phone',
+  account_password: 'This number already has an AsoPay account. Use the same password as before',
+  bad_login: 'That number and password do not match', demo_phone: 'That is the demo number. Use your own WhatsApp number', no_account: 'No events for that number yet',
   pickup_or_delivery: 'Turn on pickup, delivery or both', no_instalments: 'Instalments are not available for this order', amount: 'Enter an amount between ₦500 and what you owe',
 };
 export async function api(path, { method = 'GET', body, key } = {}) {
