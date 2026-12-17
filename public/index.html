@@ -700,7 +700,7 @@ async function create() {
     localStorage.setItem('asopay.key.' + r.slug, r.key);
     const admin = `${location.origin}/a/${r.slug}#k=${r.key}`, guest = `${location.origin}/e/${r.slug}`;
     const bare = (u) => u.replace(/^https?:\/\//, '');
-    sheet('Your aso-ebi link is ready 🎉', `
+    sheet('Your aso-ebi link is ready', `
       <p class="muted" style="margin-bottom:10px">Share this with guests:</p>
       <div class="linkbox"><code>${esc(bare(guest))}</code><button class="btn sm" id="cG">Copy</button></div>
       <a class="btn wa wide" style="margin-top:10px" target="_blank" rel="noopener" href="${waLink('', `Aso-ebi for ${f.title.value} is open! Pick your package and pay here: ${guest}`)}">Share on WhatsApp</a>
