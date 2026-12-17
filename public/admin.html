@@ -4,90 +4,168 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Organiser · AsoPay</title>
-<meta name="theme-color" content="#0f6b4f">
+<meta name="theme-color" content="#2d3702">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/app.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap">
 <style>
-body{background:var(--bg)}
-.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.bar .wrap{display:flex;align-items:center;gap:12px;height:64px}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;text-decoration:none}
-.logo img{width:30px;height:30px;border-radius:9px}
-.bar .t{flex:1;min-width:0;font-family:var(--display);font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar .t small{font-family:var(--body);font-weight:600;font-size:12px;color:var(--ink-3);display:block}
-.icon{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);background:#fff}
-.icon svg{width:19px;height:19px}
-.demo{background:var(--b-soft);border-bottom:1px solid color-mix(in srgb,var(--b) 40%,transparent);font-size:13.5px}
-.demo .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-top:8px;padding-bottom:8px}
-main.wrap{padding-top:22px;padding-bottom:80px}
-.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+/* Same tokens, type and buttons as the landing page */
+:root{--olive-ink:#1f2508;--olive:#2d3702;--olive-2:#3b4610;--night:#1b2006;--lime:#dff56b;--lime-2:#eef7c8;--sky:#d8e8ec;--lilac:#e3e5fb;
+  --bg:#fff;--bg-2:#f4f4f0;--card:#fff;--line:#e6e7e0;--ink:#1c2107;--ink-2:#4b4f3e;--ink-3:#8b8e80;
+  --a:#2d3702;--a-ink:#fff;--a-soft:#eef7c8;--a-deep:#1f2508;--b:#dff56b;--b-ink:#1f2508;--b-soft:#f6fbdc;
+  --ok:#4a6b10;--ok-bg:#eef7c8;--bad:#a2352a;--bad-bg:#fbe5e1;--info:#24515e;--info-bg:#d8e8ec;
+  --body:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;--display:'Geist',system-ui,sans-serif;--shadow:none}
+body{background:var(--bg-2);font-family:var(--body);color:var(--ink);letter-spacing:-.005em}
+.display{letter-spacing:-.045em;font-weight:500}
+.wrap{max-width:1240px;padding:0 32px}
+@media (max-width:640px){.wrap{padding:0 16px}}
+
+/* pills */
+.btn{border-radius:99px;font-weight:500;letter-spacing:-.01em;border-color:#d9dbd0;padding:11px 18px;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.sm{padding:8px 14px;border-radius:99px;font-size:13.5px}
+.btn.big{border-radius:99px}
+.btn.pri,.btn.dark{background:var(--olive);border-color:var(--olive);color:#fff}
+.btn.pri:hover,.btn.dark:hover{background:var(--olive-2)}
+.btn.gold{background:var(--lime);border-color:var(--lime);color:var(--olive-ink)}
+.btn.wa{background:#e6f5d6;border-color:#cde8b4;color:#2f5a12}
+.btn.bad{background:#fff;border-color:#efcfc9;color:var(--bad)}
+.input{border-radius:14px;border-color:#d9dbd0;padding:12px 15px}
+.input:focus{border-color:var(--olive);box-shadow:0 0 0 4px rgba(45,55,2,.1)}
+.check{border-radius:16px;border-color:var(--line)}
+.check input{accent-color:var(--olive)}
+.field>span{font-weight:500}
+.badge{font-weight:500;padding:4px 10px;letter-spacing:-.005em}
+.badge i{display:none}
+.s-paid{background:var(--lime-2);color:#3b4610}
+.s-awaiting{background:var(--sky);color:#24515e}
+.s-part{background:#fbefd5;color:#8a5a00}
+.s-unpaid{background:#fbe5e1;color:#a2352a}
+.s-collected{background:var(--lilac);color:#454a9c}
+.card{border:0;border-radius:20px;box-shadow:none}
+.sheet{background:#fff;color:var(--ink)}
+.sheet .sh h3{font-family:var(--body);font-weight:500;font-size:24px;letter-spacing:-.045em}
+.sheet .x{border-radius:50%;border-color:var(--line)}
+.sheet .grab{background:#d9dbd0}
+.sheet .sf{border-color:var(--line)}
+.toast{background:var(--olive);border-radius:99px;font-weight:500;padding:12px 20px}
+.toast.ok{background:var(--olive);color:var(--lime)}
+.skeleton{background:linear-gradient(90deg,var(--bg-2),#fff,var(--bg-2));background-size:200% 100%}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;height:72px}
+.logo{display:flex;align-items:center;gap:7px;color:var(--ink);text-decoration:none;font-size:21px;font-weight:700;letter-spacing:-.055em}
+.logo svg{width:28px;height:28px;flex:none}
+.bar .sep{width:1px;height:26px;background:var(--line)}
+.bar .t{flex:1;min-width:0;font-weight:500;font-size:16px;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t small{font-weight:400;font-size:12.5px;letter-spacing:-.005em;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.sw{display:inline-flex}.sw i{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;margin-right:-3px;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.icon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:1px solid #d9dbd0;background:#fff}
+.icon svg{width:18px;height:18px}
+@media (max-width:640px){.logo span,.bar .sep{display:none}#pickupBtn span{display:none}#pickupBtn{padding:11px 13px}}
+.demo{background:var(--lime);color:var(--olive-ink);font-size:13.5px}
+.demo .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-top:9px;padding-bottom:9px}
+.demo .btn{background:var(--olive);border-color:var(--olive);color:#fff}
+
+/* layout */
+main.wrap{padding-top:28px;padding-bottom:80px}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .grid > *{min-width:0}
 @media (min-width:960px){.grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}.span2{grid-column:span 2}}
-@media (max-width:520px){.hero .big{font-size:42px}}
-.hero{position:relative;overflow:hidden;border-radius:26px;padding:22px;color:var(--a-ink);background:var(--a);box-shadow:var(--shadow)}
-.hero .fab{position:absolute;inset:0;background-size:cover;opacity:.22}
-.hero > *{position:relative}
-.hero small{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
-.hero .big{font-family:var(--display);font-size:52px;font-weight:800;line-height:1;margin:8px 0 4px;letter-spacing:-.02em}
-.hero .of{opacity:.85;font-size:14.5px}
-.prog{height:12px;border-radius:99px;background:rgba(255,255,255,.22);margin:16px 0 10px;overflow:hidden}
-.prog i{display:block;height:100%;border-radius:99px;background:var(--b);transition:width .6s}
-.hero .share{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.hero .share .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
-.hero .share .btn.gold{background:var(--b);border-color:var(--b);color:var(--b-ink)}
-.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{padding:16px;border-radius:20px;background:#fff;border:1px solid var(--line);text-align:left}
-.tile small{font-size:12.5px;color:var(--ink-3);font-weight:600}
-.tile b{display:block;font-family:var(--display);font-size:28px;font-weight:700;margin-top:2px}
-.tile span{font-size:12.5px;color:var(--ink-3)}
-.tile.hot{background:var(--info-bg);border-color:#c9d7f7}
-.tile.hot b{color:var(--info)}
-.sec{padding:18px}
-.sec h2{font-family:var(--display);font-size:20px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.sec h2 .btn{font-family:var(--body)}
-.claim{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--bg);margin-bottom:10px}
-.claim .pf{width:52px;height:52px;border-radius:12px;background:#e9e1d2 center/cover;flex:none;display:grid;place-items:center;font-size:11px;color:var(--ink-3);cursor:zoom-in}
+
+/* money card: the landing page's dark card + its "Live dashboard" bar */
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:28px;color:#fff;background:var(--night);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(90% 70% at 10% 0%,rgba(223,245,107,.13),transparent 60%),radial-gradient(60% 60% at 100% 100%,rgba(223,245,107,.06),transparent 70%)}
+.hero .hl{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero small{font-size:13px;color:rgba(255,255,255,.62)}
+.hero .tag{font-size:12px;padding:5px 11px;border-radius:99px;background:rgba(223,245,107,.12);color:var(--lime);white-space:nowrap}
+.hero .big{font-size:60px;font-weight:500;line-height:1;margin:14px 0 8px;letter-spacing:-.055em;color:var(--lime)}
+@media (max-width:520px){.hero{padding:22px}.hero .big{font-size:44px}}
+.hero .of{color:rgba(255,255,255,.62);font-size:14px}
+.hero .of b{color:#fff;font-weight:500}
+.dbar{display:flex;height:12px;margin:22px 0 12px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.12)}
+.dbar i{height:100%;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.lgd{display:flex;gap:22px;flex-wrap:wrap;font-size:12px;color:rgba(255,255,255,.7);margin-bottom:18px}
+.lgd span{display:grid;gap:2px}
+.lgd i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.lgd em{font-style:normal;color:#fff;padding-left:12px;font-variant-numeric:tabular-nums}
+.hero .share{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.hero .share .btn{background:transparent;border-color:rgba(255,255,255,.26);color:#fff}
+.hero .share .btn:hover{background:rgba(255,255,255,.08)}
+.hero .share .btn.gold{background:var(--lime);border-color:var(--lime);color:var(--olive-ink)}
+
+/* stat tiles in the landing page's soft colours */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{padding:20px;border-radius:20px;background:#fff;text-align:left;display:flex;flex-direction:column;min-height:150px;transition:transform .2s}
+.tile:hover{transform:translateY(-2px)}
+.tile small{font-size:13px;color:var(--ink-2)}
+.tile b{display:block;font-size:36px;font-weight:500;letter-spacing:-.05em;margin-top:auto;padding-top:14px;line-height:1.05}
+.tile span{font-size:12.5px;color:var(--ink-3);margin-top:4px}
+.tile.t2{background:var(--sky)}
+.tile.t3{background:var(--lilac)}
+.tile.hot{background:var(--lime)}
+.tile.hot span{color:var(--olive-ink)}
+
+/* sections */
+.sec{padding:24px}
+.sec h2{font-size:22px;font-weight:500;letter-spacing:-.045em;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sec h2 .btn{font-family:var(--body);letter-spacing:-.01em}
+.claim{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--bg-2);margin-bottom:10px}
+.claim .pf{width:52px;height:52px;border-radius:12px;background:#e6e7e0 center/cover;flex:none;display:grid;place-items:center;font-size:11px;color:var(--ink-3);cursor:zoom-in}
 .claim .m{flex:1;min-width:0}
-.claim .m b{display:block}
+.claim .m b{display:block;font-weight:500}
 .claim .m small{color:var(--ink-3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .claim .acts{display:flex;gap:6px}
-.vendor div{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line)}
+.vendor div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line)}
 .vendor div:last-child{border:0}
-.vendor .total{font-weight:700}
+.vendor div b{font-weight:600}
+.vendor .total{font-weight:500;background:var(--lime-2);border-radius:12px;padding:12px 14px!important;margin-top:8px;border:0!important}
 .filters{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-.filters button{padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;color:var(--ink-2);white-space:nowrap}
-.filters button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.filters button span{opacity:.6;margin-left:4px}
-.tools{display:flex;gap:10px;margin:12px 0}
-.tools .input{flex:1}
-.ord{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
-.ord:last-child{border:0}
-.ord:hover{background:color-mix(in srgb,var(--bg) 60%,#fff)}
-.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13.5px;background:var(--a-soft);color:var(--a-deep)}
-.ord .m b{display:block;font-weight:600}
+.filters button{padding:8px 14px;border-radius:99px;border:1px solid #d9dbd0;background:#fff;font-size:13.5px;font-weight:500;color:var(--ink-2);white-space:nowrap;letter-spacing:-.01em}
+.filters button.on{background:var(--olive);border-color:var(--olive);color:#fff}
+.filters button span{opacity:.55;margin-left:5px}
+.tools{display:flex;gap:10px;margin:14px 0 6px}
+.tools .input{flex:1;border-radius:99px;padding-left:18px}
+.ord{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:13px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:12px}
+.ord:last-child{border-bottom:0}
+.ord:hover{background:var(--bg-2)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:500;font-size:13.5px;background:var(--sky);color:var(--ink);flex:none}
+.ord:nth-child(3n+2) .av{background:var(--lilac)}
+.ord:nth-child(3n) .av{background:var(--lime-2)}
+.ord .m b{display:block;font-weight:500}
 .ord .m small{color:var(--ink-3);font-size:13px;display:block}
-.ord .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.ord .r .amt{font-weight:700}
+.ord .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.ord .r .amt{font-weight:500;letter-spacing:-.02em}
 .ord .r .badges{display:flex;gap:4px}
 .empty{padding:28px;text-align:center;color:var(--ink-3)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:4px 0 14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;margin:4px 0 14px}
 .kv dt{color:var(--ink-3)}
-.hist div{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.hist div{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
 video{width:100%;border-radius:18px;background:#111;aspect-ratio:1/1;object-fit:cover}
 .scanframe{position:relative}
-.scanframe::after{content:"";position:absolute;inset:18%;border:3px solid var(--b);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
-.found{padding:16px;border-radius:20px;border:2px solid var(--line);margin-top:12px}
-.found.ok{border-color:var(--ok);background:var(--ok-bg)}
-.found.bad{border-color:var(--bad);background:var(--bad-bg)}
-.found b{font-family:var(--display);font-size:22px;display:block}
-.login{max-width:420px;margin:12vh auto;padding:26px}
+.scanframe::after{content:"";position:absolute;inset:18%;border:3px solid var(--lime);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.25)}
+.found{padding:16px;border-radius:18px;border:1.5px solid var(--line);margin-top:12px}
+.found.ok{border-color:#b9d36a;background:var(--lime-2)}
+.found.bad{border-color:#efcfc9;background:var(--bad-bg)}
+.found b{font-size:22px;font-weight:500;letter-spacing:-.04em;display:block}
+@media (max-width:560px){
+  .tile{padding:16px;min-height:132px}.tile b{font-size:clamp(22px,7vw,30px)}
+  .sec{padding:18px}
+  .claim{flex-wrap:wrap}.claim .m{flex:1 1 calc(100% - 64px)}.claim .acts{width:100%;justify-content:flex-end}
+}
+.login{max-width:440px;margin:12vh auto;padding:30px}
+.login .logo{font-size:22px}
 </style>
 </head>
 <body>
 <div id="app"><div class="login card"><div class="skeleton" style="height:120px"></div></div></div>
 <script type="module">
-import { $, $$, esc, naira, initials, api, toast, dateLong, daysLeft, ago, when, applyTheme, cover, waLink, sheet, closeSheet, loadScript, firstName } from '/common.js';
+import { $, $$, esc, naira, initials, api, toast, dateLong, daysLeft, ago, when, waLink, sheet, closeSheet, loadScript, firstName } from '/common.js';
+
+const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#2d3702" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#dff56b" d="M12 11h2v10h-2zM18 13.5l3.5 2.5-3.5 2.5z"/></svg>`;
 
 const slug = location.pathname.split('/')[2];
 const KEYN = 'asopay.key.' + slug;
@@ -109,7 +187,7 @@ async function load(quiet) {
     const newlyPaid = lastPaid ? d.orders.filter((o) => o.status === 'paid' && !lastPaid.has(o.id)) : [];
     ev = d.event; orders = d.orders;
     lastPaid = new Set(orders.filter((o) => o.status === 'paid').map((o) => o.id));
-    if (!quiet || !$('#hero')) { applyTheme(ev.colors); document.title = `${ev.title} · Organiser · AsoPay`; shell(); }
+    if (!quiet || !$('#hero')) { document.title = `${ev.title} · Organiser · AsoPay`; shell(); }
     paint();
     newlyPaid.slice(0, 2).forEach((o) => toast(`${firstName(o.name)} just paid ${naira(o.amount)}`, 'ok'));
   } catch (e) {
@@ -120,8 +198,8 @@ async function load(quiet) {
 }
 
 function login(msg = '') {
-  $('#app').innerHTML = `<div class="login card"><a class="logo" href="/"><img src="/icon.svg" alt="">AsoPay</a>
-    <h1 class="display" style="font-size:26px;margin:18px 0 6px">Organiser login</h1>
+  $('#app').innerHTML = `<div class="login card"><a class="logo" href="/">${LOGO}AsoPay.</a>
+    <h1 class="display" style="font-size:30px;margin:22px 0 6px">Organiser login</h1>
     <p class="muted" style="margin-bottom:16px">Open the private organiser link you got when you created the event, or paste your organiser key.</p>
     ${msg ? `<p style="color:var(--bad);margin-bottom:10px">${esc(msg)}</p>` : ''}
     <form id="lf" style="display:grid;gap:12px"><input class="input" id="lk" placeholder="Organiser key" autocomplete="off"><button class="btn pri">Open dashboard</button></form></div>`;
@@ -131,8 +209,8 @@ function login(msg = '') {
 function shell() {
   $('#app').innerHTML = `
   <div class="bar"><div class="wrap">
-    <a class="logo" href="/"><img src="/icon.svg" alt=""></a>
-    <div class="t">${esc(ev.title)}<small>Organiser dashboard</small></div>
+    <a class="logo" href="/" aria-label="AsoPay home">${LOGO}<span>AsoPay.</span></a><span class="sep"></span>
+    <div class="t">${esc(ev.title)}<small>${ev.colors ? `<span class="sw"><i style="background:${esc(ev.colors.a)}"></i><i style="background:${esc(ev.colors.b)}"></i></span>` : ''}Organiser dashboard</small></div>
     <button class="btn dark" id="pickupBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></svg><span>Pickup</span></button>
     <button class="icon" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
   </div></div>
@@ -176,20 +254,26 @@ function paint() {
   const c = counts();
   const pct = expected ? Math.round((collected / expected) * 100) : 0;
   const left = daysLeft(ev.deadline);
-  $('#hero').innerHTML = `<div class="fab" style="background-image:url('${cover(ev)}')"></div>
-    <small>Money collected</small>
+  // split what came in by how it was paid, like the landing page's "Live dashboard" card
+  const paidBy = { online: 0, transfer: 0, cash: 0 };
+  for (const o of orders) for (const p of o.payments) paidBy[p.method === 'transfer' ? 'transfer' : p.method === 'cash' ? 'cash' : 'online'] += p.amount;
+  const share = (n) => (expected ? Math.round((n / expected) * 100) : 0);
+  const parts = [['Online', paidBy.online, 'var(--lime)'], ['Transfer', paidBy.transfer, '#a9b46a'], ['Cash', paidBy.cash, '#e9edd2']];
+  $('#hero').innerHTML = `
+    <div class="hl"><small>Money collected</small><span class="tag">${ev.closed ? 'Orders closed' : left == null ? 'No deadline set' : left <= 0 ? 'Orders close today' : `Closes in ${left} day${left > 1 ? 's' : ''}`}</span></div>
     <div class="big num">${naira(collected)}</div>
-    <div class="of">of ${naira(expected)} ordered · ${c.paid} of ${c.all} guests fully paid</div>
-    <div class="prog"><i style="width:${pct}%"></i></div>
-    <div class="of">${ev.closed ? 'Orders are closed' : left == null ? 'No deadline set' : left <= 0 ? 'Orders close today' : `Orders close in ${left} day${left > 1 ? 's' : ''} · ${esc(dateLong(ev.deadline))}`}</div>
+    <div class="of">of <b>${naira(expected)}</b> ordered · <b>${c.paid} of ${c.all}</b> guests fully paid · ${pct}%</div>
+    <div class="dbar">${parts.map(([, n, col]) => `<i style="width:${share(n)}%;background:${col}"></i>`).join('')}</div>
+    <div class="lgd">${parts.filter(([, n]) => n).map(([l, n, col]) => `<span><span><i style="background:${col}"></i>${l}</span><em class="num">${naira(n)}</em></span>`).join('')}<span><span><i style="background:rgba(255,255,255,.25)"></i>Owing</span><em class="num">${naira(owing)}</em></span></div>
+    ${ev.deadline && !ev.closed ? `<div class="of">Orders close ${esc(dateLong(ev.deadline))}</div>` : ''}
     <div class="share"><button class="btn gold sm" id="shareWa">Share guest link</button><button class="btn sm" id="copyLink">Copy link</button><a class="btn sm" href="/e/${slug}" target="_blank" rel="noopener">Open guest page</a></div>`;
   $('#shareWa').onclick = () => window.open(waLink('', `Aso-ebi for ${ev.title} is open! Pick your package and pay here, you'll get a pickup code: ${guestLink()}${ev.deadline ? `\nOrders close ${dateLong(ev.deadline)}.` : ''}`), '_blank');
   $('#copyLink').onclick = async () => { try { await navigator.clipboard.writeText(guestLink()); toast('Guest link copied', 'ok'); } catch { toast(guestLink()); } };
 
   $('#tiles').innerHTML = `
     <button class="tile ${c.awaiting ? 'hot' : ''}" data-go="awaiting"><small>Transfers to confirm</small><b class="num">${c.awaiting}</b><span>${c.awaiting ? 'Tap to check' : 'All clear'}</span></button>
-    <button class="tile" data-go="owing"><small>Still owing</small><b class="num">${naira(owing)}</b><span>${c.owing} guest${c.owing === 1 ? '' : 's'}</span></button>
-    <button class="tile" data-go="ready"><small>Ready for pickup</small><b class="num">${c.ready}</b><span>paid, not collected</span></button>
+    <button class="tile t2" data-go="owing"><small>Still owing</small><b class="num">${naira(owing)}</b><span>${c.owing} guest${c.owing === 1 ? '' : 's'}</span></button>
+    <button class="tile t3" data-go="ready"><small>Ready for pickup</small><b class="num">${c.ready}</b><span>paid, not collected</span></button>
     <button class="tile" data-go="collected"><small>Collected</small><b class="num">${c.collected}</b><span>of ${c.paid} paid</span></button>`;
   $$('#tiles [data-go]').forEach((b) => (b.onclick = () => { view.f = b.dataset.go; list(); $('#ordersSec').scrollIntoView({ behavior: 'smooth' }); }));
 
