@@ -328,10 +328,26 @@ footer::before{content:"";position:absolute;inset:auto 0 0 0;height:62%;z-index:
   #top .bg{scale:1}.track,.cr{animation:none}
 }
 /* log in sheet */
-.evrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s}
+.evlist{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-height:min(46vh,360px);overflow:auto;padding:1px}
+.evrow{display:flex;align-items:center;border:1px solid var(--line);border-radius:18px;background:#fff;transition:border-color .15s,background .15s}
 .evrow:hover{border-color:var(--olive);background:var(--lime-3)}
-.evrow b{font-weight:500;text-transform:capitalize}
-.evrow span{font-size:13.5px;color:var(--ink-3)}
+.evmain{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:10px;text-decoration:none;color:var(--ink)}
+.evimg{width:48px;height:48px;border-radius:13px;background:var(--bg-2) center/cover;flex:none}
+.evt{flex:1;min-width:0}
+.evt b{display:block;font-weight:500;letter-spacing:-.01em;line-height:1.3}
+.evt small{display:block;font-size:12.5px;line-height:1.4;color:var(--ink-3);margin-top:2px}
+@media (max-width:560px){.evgo{display:none}.evx{margin-right:4px}}
+.evtag{font-style:normal;font-size:11px;font-weight:500;padding:2px 8px;border-radius:99px;background:var(--lilac);color:var(--done);margin-left:8px;vertical-align:2px}
+.evtag.off{background:var(--bg-2);color:var(--ink-3)}
+.evgo{color:var(--ink-3);font-size:22px;line-height:1;padding:0 2px}
+.evx{width:34px;height:34px;border-radius:50%;margin-right:8px;color:var(--ink-4);font-size:20px;display:grid;place-items:center;flex:none}
+.evx:hover{background:var(--bg-2);color:var(--bad)}
+.evrow.gone,.evrow.gone:hover{background:var(--bg-hover);border-color:var(--line);border-style:dashed}
+.evrow.gone .evmain{cursor:default}.evrow.gone .evimg{opacity:.35}.evrow.gone .evgo{display:none}.evrow.gone .evx{color:var(--bad)}
+.linkish{background:none;border:0;padding:0;margin-top:18px;color:var(--ink-2);font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lgst{font-size:13px;min-height:18px;color:var(--ink-3)}.lgst.ok{color:var(--ok);font-weight:500}.lgst.bad{color:var(--bad)}
+.lgfoot{width:100%;text-align:center;font-size:13.5px;color:var(--ink-3)}
+.lgfoot a{color:var(--ink);font-weight:500}.lgfoot span{margin:0 8px}
 </style>
 </head>
 <body>
@@ -724,39 +740,98 @@ $('#next').onclick = () => { if (!valid(step)) return; if (step < 2) go(step + 1
 $('#back').onclick = () => go(Math.max(0, step - 1));
 $('#addPk').onclick = () => { if (pks.length < 8) { pks.push({ name: '', price: '', yards: '' }); pkRows(); } };
 $('#wiz').title.oninput = preview;
-// ---------- organiser log in: events saved on this phone, or paste the organiser link ----------
+// ---------- organiser log in: events saved on this device, or paste the organiser link ----------
+const TK = 'asopay.titles';
+const readTitles = () => { try { return JSON.parse(localStorage.getItem(TK) || '{}'); } catch { return {}; } };
+const saveTitle = (slug, title) => { const t = readTitles(); t[slug] = title; localStorage.setItem(TK, JSON.stringify(t)); };
 function savedEvents() {
-  let titles = {}; try { titles = JSON.parse(localStorage.getItem('asopay.titles') || '{}'); } catch {}
-  const out = [];
+  const titles = readTitles(), out = [];
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (!k.startsWith('asopay.key.') || !localStorage.getItem(k)) continue;
     const slug = k.slice(11);
-    out.push({ slug, title: titles[slug] || slug.replace(/-[a-z0-9]{4}$/, '').replace(/-/g, ' ') });
+    out.push({ slug, key: localStorage.getItem(k), title: titles[slug] || '' });
   }
-  return out;
+  return out.sort((a, b) => (a.slug === 'tola-and-dami') - (b.slug === 'tola-and-dami')); // demo last
 }
+const forget = (slug) => { localStorage.removeItem('asopay.key.' + slug); const t = readTitles(); delete t[slug]; localStorage.setItem(TK, JSON.stringify(t)); };
+const dayTxt = (d) => (d ? new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '');
+// check one saved event against the server: real name, date, how much is in
+async function eventInfo(slug, key) {
+  try {
+    const { event: e, orders: os } = await api('/admin/' + slug, { key });
+    saveTitle(slug, e.title);
+    const paid = os.filter((o) => o.status === 'paid').length, money = os.reduce((s, o) => s + o.paid, 0);
+    return { ok: true, title: e.title, demo: e.demo, closed: e.closed, img: e.image || fabricURL(e.colors.a, e.colors.b, e.slug, { w: 120, h: 120 }),
+      line: [dayTxt(e.date), os.length ? `${paid} of ${os.length} paid · ${naira(money)} in` : 'No orders yet'].filter(Boolean).join(' · ') };
+  } catch (err) { return { ok: false, gone: err.status === 401 || err.status === 404 }; }
+}
+const rowHTML = (x) => `<div class="evrow" data-s="${esc(x.slug)}">
+  <a class="evmain" href="/a/${esc(x.slug)}"><span class="evimg skeleton"></span><span class="evt"><b>${x.title ? esc(x.title) : '<span class="skeleton" style="display:block;height:15px;width:60%"></span>'}</b><small>Checking…</small></span><span class="evgo" aria-hidden="true">›</span></a>
+  <button type="button" class="evx" aria-label="Remove from this device" title="Remove from this device">×</button></div>`;
+
 function loginSheet(e) {
   e?.preventDefault();
   $('#nav').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
   const mine = savedEvents();
-  sheet('Log in to your dashboard', `
-    ${mine.length ? `<p class="muted" style="margin-bottom:10px">Your events on this device</p>
-      <div style="display:grid;gap:8px">${mine.map((x) => `<a class="evrow" href="/a/${esc(x.slug)}"><b>${esc(x.title)}</b><span>Open ›</span></a>`).join('')}</div>
-      <p class="muted" style="margin:20px 0 10px">Or paste your organiser link</p>`
-    : '<p class="muted" style="margin-bottom:12px">Paste the private organiser link you saved when you created your event.</p>'}
-    <form id="lgf" style="display:grid;gap:10px"><input class="input" id="lgl" placeholder="asopayapp.vercel.app/a/your-event#k=…" autocomplete="off" spellcheck="false"><button class="btn pri">Log in</button></form>
-    <p class="muted" style="font-size:13px;margin-top:14px">No event yet? <a href="#create" id="lgNew">Create your link</a> · or <a href="/a/tola-and-dami#k=demo-2026">open the demo dashboard</a></p>`);
+  const form = `<form id="lgf" style="display:grid;gap:10px">
+      <input class="input" id="lgl" placeholder="Paste it here: asopayapp.vercel.app/a/…#k=…" autocomplete="off" spellcheck="false" aria-describedby="lgst">
+      <div class="lgst" id="lgst" aria-live="polite"></div>
+      <button class="btn pri" id="lgGo" disabled>Log in</button></form>`;
+  sheet(mine.length ? 'Welcome back' : 'Log in to your dashboard', mine.length ? `
+    <p class="muted" style="margin:-4px 0 14px">Pick an event to open its dashboard.</p>
+    <div class="evlist">${mine.map(rowHTML).join('')}</div>
+    <button type="button" class="linkish" id="pasteT" aria-expanded="false">Have an organiser link from another device?</button>
+    <div id="pasteBox" hidden style="margin-top:12px">${form}</div>`
+    : `<p class="muted" style="margin:-4px 0 14px">Paste the private organiser link you got when you created your event. It is in the chat or note where you saved it.</p>${form}`,
+    `<p class="lgfoot">New here? <a href="#create" id="lgNew">Create your link</a><span>·</span><a href="/a/tola-and-dami#k=demo-2026">Try the demo dashboard</a></p>`);
   $('#lgNew').onclick = () => closeSheet();
-  $('#lgf').onsubmit = async (ev2) => {
-    ev2.preventDefault();
-    const m = $('#lgl').value.trim().match(/\/a\/([a-z0-9-]+)[^#]*#k=([A-Za-z0-9-]+)/);
-    if (!m) { toast('Paste the whole organiser link, with the #k= part', 'bad'); return; }
-    const b = $('#lgf button'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
-    try { await api('/admin/' + m[1], { key: m[2] }); location.href = `/a/${m[1]}#k=${m[2]}`; }
-    catch (err) { toast(err.status === 401 || err.status === 404 ? 'That link did not work. Check you copied all of it' : err.message, 'bad'); b.disabled = false; b.textContent = 'Log in'; }
+
+  // fill each saved event with live details; dead links can be removed
+  for (const x of mine) {
+    const row = $(`.evrow[data-s="${CSS.escape(x.slug)}"]`);
+    row.querySelector('.evx').onclick = () => { forget(x.slug); row.remove(); if (!$('.evrow')) loginSheet(); else toast('Removed from this device', 'ok'); };
+    eventInfo(x.slug, x.key).then((i) => {
+      if (!row.isConnected) return;
+      const img = row.querySelector('.evimg'), t = row.querySelector('.evt');
+      img.classList.remove('skeleton');
+      if (i.ok) {
+        img.style.backgroundImage = `url("${i.img}")`;
+        t.innerHTML = `<b>${esc(i.title)}${i.demo ? '<i class="evtag">Demo</i>' : i.closed ? '<i class="evtag off">Closed</i>' : ''}</b><small>${esc(i.line)}</small>`;
+      } else if (i.gone) {
+        row.classList.add('gone'); row.querySelector('.evmain').removeAttribute('href');
+        t.innerHTML = `<b>${esc(x.title || x.slug)}</b><small>This event is no longer available. Remove it?</small>`;
+      } else t.querySelector('small').textContent = 'Could not check right now. Tap to open';
+    });
+  }
+
+  // paste a link: check it as soon as it looks right
+  const box = $('#pasteBox');
+  $('#pasteT')?.addEventListener('click', (ev2) => { box.hidden = !box.hidden; ev2.target.setAttribute('aria-expanded', !box.hidden); if (!box.hidden) $('#lgl').focus(); });
+  let found = null, timer = 0, seq = 0;
+  const st = (cls, txt) => { const el = $('#lgst'); el.className = 'lgst ' + cls; el.textContent = txt; };
+  $('#lgl').oninput = () => {
+    clearTimeout(timer); found = null; $('#lgGo').disabled = true; $('#lgGo').textContent = 'Log in';
+    const v = $('#lgl').value.trim();
+    if (!v) return st('', '');
+    const m = v.match(/\/a\/([a-z0-9-]+)[^#]*#k=([A-Za-z0-9-]+)/);
+    if (!m) return st('bad', 'That is not a full organiser link. It ends with #k= and a code.');
+    st('', 'Checking the link…');
+    const my = ++seq;
+    timer = setTimeout(async () => {
+      const i = await eventInfo(m[1], m[2]);
+      if (my !== seq) return;
+      if (i.ok) { found = m; st('ok', `✓ Found ${i.title}`); $('#lgGo').disabled = false; $('#lgGo').textContent = `Open ${i.title}`; }
+      else st('bad', i.gone ? 'That link did not work. Check you copied all of it.' : 'Could not check the link. Try again.');
+    }, 350);
   };
-  setTimeout(() => $('#lgl')?.focus(), 150);
+  $('#lgf').onsubmit = (ev2) => {
+    ev2.preventDefault();
+    if (!found) return;
+    localStorage.setItem('asopay.key.' + found[1], found[2]);
+    location.href = `/a/${found[1]}#k=${found[2]}`;
+  };
+  if (!mine.length) setTimeout(() => $('#lgl')?.focus(), 150);
 }
 $('#loginBtn').onclick = loginSheet;
 $('#loginBtn2').onclick = loginSheet;

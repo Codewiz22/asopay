@@ -412,6 +412,7 @@ async function load(quiet) {
     const d = await api('/admin/' + slug, { key });
     const newlyPaid = lastPaid ? d.orders.filter((o) => o.status === 'paid' && !lastPaid.has(o.id)) : [];
     ev = d.event; orders = d.orders; loadedAt = Date.now();
+    try { const tl = JSON.parse(localStorage.getItem('asopay.titles') || '{}'); tl[slug] = ev.title; localStorage.setItem('asopay.titles', JSON.stringify(tl)); } catch {}
     lastPaid = new Set(orders.filter((o) => o.status === 'paid').map((o) => o.id));
     if (!$('#side')) { document.title = `${ev.title} · Organiser · AsoPay`; shell(); go(); }
     else refresh();
