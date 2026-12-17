@@ -4,78 +4,90 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aso-ebi · AsoPay</title>
-<meta name="theme-color" content="#0f6b4f">
+<meta name="theme-color" content="#15120d">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/app.css">
 <style>
-body{background:var(--bg)}
+/* Guest page: the landing page's photo scene on the left, the order on white */
 .page{display:grid;min-height:100vh}
-.cover{position:relative;min-height:330px;background:var(--a) center/cover no-repeat;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 20px 64px;overflow:hidden}
-.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.72) 100%)}
-.cover > *{position:relative;z-index:1}
-.brand{position:absolute;top:16px;left:16px;display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:99px;background:rgba(255,255,255,.92);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none;z-index:2}
-.brand img{width:22px;height:22px;border-radius:7px}
-.kicker{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
-.cover h1{font-family:var(--display);font-weight:700;font-size:38px;line-height:1.02;letter-spacing:-.02em;margin:6px 0 12px;text-wrap:balance}
+.cover{position:relative;min-height:440px;background:#15120d center 30%/cover no-repeat;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 20px 70px;overflow:hidden;isolation:isolate}
+.cover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(12,10,6,.78) 0%,rgba(12,10,6,.2) 45%,rgba(12,10,6,0) 60%),linear-gradient(180deg,rgba(12,10,6,.45) 0%,rgba(12,10,6,0) 22%)}
+.brand{position:absolute;top:22px;left:20px;display:flex;align-items:center;gap:7px;color:#fff;text-decoration:none;font-size:22px;font-weight:700;letter-spacing:-.055em;z-index:2}
+.brand svg{width:27px;height:27px}
+.safe{position:absolute;top:18px;right:18px;display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:99px;background:rgba(12,11,8,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-size:13px;z-index:2}
+.safe svg{width:14px;height:14px;color:var(--lime)}
+.kicker{font-size:15px;color:rgba(255,255,255,.62);letter-spacing:-.01em}
+.cover h1{font-weight:500;font-size:42px;line-height:1;letter-spacing:-.055em;margin:8px 0 18px;text-wrap:balance}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.25)}
-.chip.hot{background:var(--b);color:var(--b-ink);border-color:var(--b)}
-.main{position:relative;margin:-40px auto 0;width:100%;max-width:600px;padding:0 14px 140px}
-.panel{background:var(--card);border-radius:26px;box-shadow:var(--shadow);border:1px solid var(--line);padding:18px}
-.proof{display:flex;align-items:center;gap:12px;padding:2px 2px 16px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;background:rgba(12,11,8,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font-size:13.5px;font-weight:500}
+.chip.hot{background:var(--lime);color:var(--olive-ink)}
+.main{position:relative;margin:-28px auto 0;width:100%;max-width:620px;padding:0 0 150px;background:#fff;border-radius:26px 26px 0 0}
+.panel{padding:26px 20px 0}
+.proof{display:flex;align-items:center;gap:12px;padding:0 0 20px;border-bottom:1px solid var(--line);margin-bottom:24px}
 .stack{display:flex}
-.stack span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;border:2.5px solid #fff;margin-left:-9px;background:var(--a-soft);color:var(--a-deep)}
+.stack span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:500;border:2.5px solid #fff;margin-left:-9px;background:var(--sky);color:var(--ink)}
 .stack span:first-child{margin-left:0}
-.stack span:nth-child(2n){background:var(--b-soft);color:#6b4b00}
-.proof b{display:block;font-size:15px}
+.stack span:nth-child(3n+2){background:var(--lilac)}.stack span:nth-child(3n){background:var(--lime-2)}
+.proof b{display:block;font-size:15px;font-weight:500}
 .proof small{color:var(--ink-3);font-size:13px;display:block;min-height:18px;transition:opacity .3s}
-h2{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.01em;margin:4px 0 12px}
-.pk{display:flex;align-items:center;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:18px;margin-bottom:10px;background:#fff;transition:border-color .15s,background .15s}
-.pk.on{border-color:var(--a);background:var(--a-soft)}
-.pk .sw{width:48px;height:48px;border-radius:14px;background:var(--a) center/cover;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+h2{font-size:26px;font-weight:500;letter-spacing:-.05em;margin:0 0 14px}
+.pk{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid var(--line);border-radius:18px;margin-bottom:10px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.pk:hover{border-color:var(--line-2)}
+.pk.on{border-color:var(--olive);background:var(--lime-3);box-shadow:inset 0 0 0 1px var(--olive)}
+.pk .sw{width:54px;height:54px;border-radius:13px;background:var(--olive) center/cover;flex:none}
 .pk .t{flex:1;min-width:0}
-.pk .t b{display:block;font-weight:700}
+.pk .t b{display:block;font-weight:500;letter-spacing:-.02em}
 .pk .t small{display:block;color:var(--ink-3);font-size:13px}
-.pk .t .price{font-family:var(--display);font-weight:700;font-size:18px;color:var(--a-deep);margin-top:2px}
-.step{display:flex;align-items:center;gap:2px;background:var(--bg);border-radius:12px;padding:3px;border:1px solid var(--line)}
-.step button{width:34px;height:34px;border-radius:10px;font-size:20px;font-weight:600;display:grid;place-items:center}
+.pk .t .price{font-weight:500;font-size:19px;letter-spacing:-.04em;margin-top:3px}
+.step{display:flex;align-items:center;gap:2px;background:var(--bg-2);border-radius:99px;padding:3px}
+.step button{width:34px;height:34px;border-radius:50%;font-size:19px;display:grid;place-items:center;color:var(--ink-2)}
 .step button:hover{background:#fff}
-.step b{min-width:22px;text-align:center;font-weight:700}
-.form{display:grid;gap:12px;margin-top:22px}
-.info{margin-top:18px;display:grid;gap:10px}
-.info div{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--bg)}
-.info svg{width:20px;height:20px;flex:none;color:var(--a);margin-top:1px}
-.info b{display:block;font-size:13px;color:var(--ink-3);font-weight:600}
+.pk.on .step button[data-d="1"]{background:var(--olive);color:#fff}
+.step b{min-width:22px;text-align:center;font-weight:500}
+.form{display:grid;gap:14px;margin-top:30px}
+.info{margin-top:26px;display:grid;gap:10px}
+.info div{display:flex;gap:12px;align-items:flex-start;padding:16px;border-radius:16px;background:var(--sky);font-size:14.5px}
+.info div:nth-child(2){background:var(--lilac)}.info div:nth-child(3){background:var(--lime-2)}
+.info svg{width:20px;height:20px;flex:none;color:var(--olive);margin-top:1px}
+.info b{display:block;font-size:13px;color:var(--ink-2);font-weight:500}
 .paybar{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 14px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
-.paybar .in{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:22px;padding:10px 10px 10px 18px;pointer-events:auto;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);transform:translateY(130%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.paybar .in{max-width:600px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--night);color:#fff;border-radius:99px;padding:8px 8px 8px 24px;pointer-events:auto;box-shadow:0 18px 40px -16px rgba(0,0,0,.5);transform:translateY(130%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .paybar.on .in{transform:none}
 .paybar:not(.on) .in{pointer-events:none}
 .paybar .tot{flex:1}
-.paybar .tot small{display:block;font-size:12px;opacity:.7}
-.paybar .tot b{font-family:var(--display);font-size:22px}
-.paybar .btn{background:var(--b);border-color:var(--b);color:var(--b-ink);padding:14px 18px}
-.alt{display:block;margin:16px auto 0;color:var(--ink-2);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.bankbox{background:var(--b-soft);border:1px dashed color-mix(in srgb,var(--b) 70%,#000 0%);border-radius:18px;padding:14px 16px;margin-bottom:12px}
-.bankbox .n{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:.04em}
-.mine{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--a-soft);margin-bottom:14px;text-decoration:none}
-.mine b{flex:1}
-.closed{padding:14px;border-radius:16px;background:var(--bad-bg);color:var(--bad);font-weight:600;margin-bottom:14px}
+.paybar .tot small{display:block;font-size:12px;color:rgba(255,255,255,.6)}
+.paybar .tot b{font-size:22px;font-weight:500;letter-spacing:-.045em;color:var(--lime)}
+.paybar .btn{background:var(--lime);border-color:var(--lime);color:var(--olive-ink);padding:14px 22px}
+.alt{display:block;margin:16px auto 0;color:var(--ink-2);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.bankbox{background:var(--lime);color:var(--olive-ink);border-radius:20px;padding:20px 20px 18px;margin-bottom:14px}
+.bankbox .muted{color:var(--ink-2)!important}
+.bankbox .n{font-size:34px;font-weight:500;letter-spacing:-.02em;margin:8px 0 2px}
+.bankbox .btn{background:var(--olive);border-color:var(--olive);color:#fff}
+.mine{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:16px;background:var(--lime-2);margin-bottom:16px;text-decoration:none}
+.mine b{flex:1;font-weight:500}
+.closed{padding:14px 16px;border-radius:16px;background:var(--bad-bg);color:var(--bad);font-weight:500;margin-bottom:16px}
 .testnote{font-size:12.5px;color:var(--ink-3);text-align:center;margin-top:10px}
-.upload{display:flex;align-items:center;gap:10px;padding:12px;border:1.5px dashed var(--line);border-radius:14px;cursor:pointer;color:var(--ink-2);font-weight:600}
+.upload{display:flex;align-items:center;gap:10px;padding:14px;border:1.5px dashed var(--line-2);border-radius:16px;cursor:pointer;color:var(--ink-2);font-weight:500}
 .upload img{width:44px;height:44px;object-fit:cover;border-radius:9px}
+.note{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--sky);color:#24515e;font-size:13.5px}
 @media (min-width:980px){
-  .page{grid-template-columns:minmax(0,1fr) 560px;align-items:start}
-  .cover{position:sticky;top:0;height:100vh;padding:48px 48px 56px}
-  .cover h1{font-size:60px;max-width:620px}
-  .main{margin:0;padding:40px 36px 140px;max-width:none}
-  .paybar{left:auto;width:560px;padding-left:36px;padding-right:36px}
+  .page{grid-template-columns:minmax(0,1fr) 600px;align-items:start}
+  .cover{position:sticky;top:0;height:100vh;padding:48px 48px 52px}
+  .brand{top:40px;left:48px;font-size:25px}.brand svg{width:30px;height:30px}
+  .safe{top:34px;right:40px}
+  .cover h1{font-size:clamp(52px,5vw,80px);max-width:720px}
+  .main{margin:0;padding:0 0 150px;max-width:none;border-radius:0}
+  .panel{padding:52px 44px 0}
+  .paybar{left:auto;width:600px;padding-left:40px;padding-right:40px}
 }
 </style>
 </head>
 <body>
 <div class="page">
   <header class="cover" id="cover">
-    <a class="brand" href="/"><img src="/icon.svg" alt="">AsoPay</a>
+    <a class="brand" href="/" aria-label="AsoPay home"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#16170f" d="M12 11h2v10h-2zM18 13.5l3.5 2.5-3.5 2.5z"/></svg>AsoPay.</a>
+    <span class="safe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Secure checkout</span>
     <div class="kicker" id="kicker">Aso-ebi</div>
     <h1 id="title"><span class="skeleton" style="display:block;height:40px;width:70%"></span></h1>
     <div class="chips" id="chips"></div>
@@ -91,7 +103,7 @@ h2{font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.01
 <div class="paybar" id="paybar"><div class="in"><div class="tot"><small id="pbLabel">Total</small><b class="num" id="pbTotal">₦0</b></div><button class="btn" id="pbPay">Continue</button></div></div>
 
 <script type="module">
-import { $, $$, esc, naira, initials, api, toast, dateLong, daysLeft, ago, applyTheme, cover, fabricURL, sheet, closeSheet, shrinkImage, waLink, firstName } from '/common.js';
+import { $, $$, esc, naira, initials, api, toast, dateLong, daysLeft, ago, fabricURL, sheet, closeSheet, shrinkImage, waLink, firstName } from '/common.js';
 
 const slug = location.pathname.split('/')[2];
 let ev, qty = {}, busy = false, proof = null;
@@ -100,9 +112,10 @@ const store = () => { try { return JSON.parse(localStorage.getItem('asopay.order
 async function load() {
   try { ev = await api('/events/' + slug); }
   catch (e) { $('#title').textContent = 'Event not found'; $('#panel').innerHTML = `<p>${esc(e.message)}</p><a class="btn pri" style="margin-top:14px" href="/">Go to AsoPay</a>`; return; }
-  applyTheme(ev.colors);
   document.title = `Aso-ebi for ${ev.title} · AsoPay`;
-  $('#cover').style.backgroundImage = `url("${cover(ev)}")`;
+  const SCENES = ['hero-1600', 'pink-1600', 'crowd-1600'];
+  const scene = ev.image || `/img/scenes/${SCENES[[...ev.slug].reduce((a, c) => a + c.charCodeAt(0), 0) % SCENES.length]}.jpg`;
+  $('#cover').style.backgroundImage = `url("${scene}")`;
   $('#kicker').textContent = 'Aso-ebi for';
   $('#title').textContent = ev.title;
   const left = daysLeft(ev.deadline);
@@ -235,11 +248,11 @@ function testCheckout(d) {
   sheet('Demo checkout', `
     <div style="text-align:center;padding:6px 0 4px">
       <div class="muted" style="font-size:13px">Paying for</div>
-      <div class="display" style="font-size:20px;font-weight:700">${esc(ev.title)}</div>
-      <div class="display num" style="font-size:44px;font-weight:800;margin:8px 0 4px">${naira(t)}</div>
+      <div class="display" style="font-size:20px">${esc(ev.title)}</div>
+      <div class="display num" style="font-size:48px;margin:8px 0 4px">${naira(t)}</div>
       <div class="muted" style="font-size:13.5px">${ev.packages.filter((p) => qty[p.id]).map((p) => `${qty[p.id]} × ${esc(p.name)}`).join(' · ')}</div>
     </div>
-    <div style="margin-top:16px;padding:14px;border-radius:16px;background:var(--info-bg);color:#1d3f99;font-size:13.5px">This site is in demo mode, so no real money moves. With a Paystack key, this step opens Paystack checkout (card, bank transfer or USSD).</div>`,
+    <div class="note">This site is in demo mode, so no real money moves. With a Paystack key, this step opens Paystack checkout (card, bank transfer or USSD).</div>`,
     `<button class="btn" id="tcCancel">Cancel</button><button class="btn pri" id="tcPay">Pay ${naira(t)}</button>`);
   $('#tcCancel').onclick = closeSheet;
   $('#tcPay').onclick = async () => {

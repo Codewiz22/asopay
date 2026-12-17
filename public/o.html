@@ -4,55 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Your aso-ebi ticket · AsoPay</title>
-<meta name="theme-color" content="#0f6b4f">
+<meta name="theme-color" content="#1b2006">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="/app.css">
 <style>
-body{background:var(--a);min-height:100vh;background-image:var(--fab);background-size:cover;background-attachment:fixed}
-body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55));z-index:0}
-.wrap{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:20px 16px 40px}
-.top{display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:16px}
-.brand{display:inline-flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:99px;background:rgba(255,255,255,.92);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none}
-.brand img{width:22px;height:22px;border-radius:7px}
-.top a.back{color:#fff;font-weight:600;font-size:14px;text-decoration:none;opacity:.9}
-.ticket{background:#fffdf8;border-radius:26px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.55)}
-.t-head{padding:22px 22px 18px;background:var(--a);color:var(--a-ink);position:relative;background-image:var(--fab);background-size:340px;}
-.t-head::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,color-mix(in srgb,var(--a) 92%,transparent),color-mix(in srgb,var(--a-deep) 80%,transparent))}
-.t-head > *{position:relative}
-.t-head small{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;opacity:.85}
-.t-head h1{font-family:var(--display);font-size:26px;line-height:1.08;margin-top:4px}
-.t-head .d{font-size:13.5px;opacity:.9;margin-top:6px}
-.tear{position:relative;height:22px;background:#fffdf8}
-.tear::before,.tear::after{content:"";position:absolute;top:0;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--a) 70%,#000)}
+/* Ticket: the landing page's dark olive card with a lime ticket head */
+body{background:var(--night);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(80% 50% at 15% 0%,rgba(223,245,107,.14),transparent 60%),radial-gradient(60% 50% at 100% 100%,rgba(223,245,107,.07),transparent 70%);z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:470px;margin:0 auto;padding:22px 16px 44px}
+.top{display:flex;justify-content:space-between;align-items:center;color:#fff;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:7px;color:#fff;text-decoration:none;font-size:22px;font-weight:700;letter-spacing:-.055em}
+.brand svg{width:27px;height:27px}
+.top a.back{color:#fff;font-weight:500;font-size:14px;text-decoration:none;padding:9px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.22)}
+.ticket{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.6)}
+.t-head{padding:22px 22px 20px;background:var(--lime);color:var(--olive-ink);display:flex;gap:14px;align-items:flex-start}
+.t-head > div{flex:1;min-width:0}
+.t-head small{font-size:13px;color:var(--ink-2)}
+.t-head h1{font-size:28px;font-weight:500;line-height:1.05;letter-spacing:-.05em;margin-top:6px}
+.t-head .d{font-size:13.5px;color:var(--ink-2);margin-top:8px}
+.t-head .fsw{width:56px;height:56px;border-radius:14px;background:var(--olive) center/cover;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.5)}
+.tear{position:relative;height:22px;background:#fff}
+.tear::before,.tear::after{content:"";position:absolute;top:0;width:22px;height:22px;border-radius:50%;background:var(--night)}
 .tear::before{left:-11px}.tear::after{right:-11px}
-.tear i{position:absolute;left:18px;right:18px;top:10px;border-top:2px dashed #e3d8c6}
+.tear i{position:absolute;left:18px;right:18px;top:10px;border-top:2px dashed var(--line-2)}
 .t-body{padding:4px 22px 22px}
 .who{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.who b{font-family:var(--display);font-size:24px;line-height:1.1;display:block}
-.who small{color:var(--ink-3)}
-.items{margin:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0}
+.who b{font-size:26px;font-weight:500;line-height:1.1;letter-spacing:-.05em;display:block;margin-top:2px}
+.who small{color:var(--ink-3);font-size:13px}
+.items{margin:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
 .items div{display:flex;justify-content:space-between;padding:5px 0;font-size:14.5px}
-.items .sum{font-weight:700;font-size:16px;padding-top:9px}
-.qr{display:flex;gap:16px;align-items:center;padding:14px;border-radius:20px;background:var(--bg);margin-top:4px}
-.qr .code{width:124px;height:124px;flex:none;border-radius:12px;background:#fff;padding:4px}
+.items .sum{font-weight:500;font-size:17px;padding-top:10px;letter-spacing:-.02em}
+.qr{display:flex;gap:16px;align-items:center;padding:14px;border-radius:18px;background:var(--bg-2);margin-top:4px}
+.qr .code{width:124px;height:124px;flex:none;border-radius:12px;background:#fff;padding:5px;border:1px solid var(--line)}
 .qr .code svg{width:100%;height:100%;display:block}
 .qr.locked .code{filter:blur(5px);opacity:.5}
-.qr .pc{font-family:var(--display);font-size:28px;font-weight:800;letter-spacing:.12em}
+.qr .pc{font-size:30px;font-weight:500;letter-spacing:.14em;margin:2px 0}
 .qr p{font-size:13px;color:var(--ink-3)}
-.steps{display:flex;margin:18px 0 6px}
-.steps div{flex:1;text-align:center;position:relative;font-size:12px;font-weight:600;color:var(--ink-3)}
-.steps div::before{content:"";display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 6px;background:#eee6d8;border:3px solid #fffdf8;box-shadow:0 0 0 1px #e3d8c6;position:relative;z-index:1}
-.steps div::after{content:"";position:absolute;top:12px;left:-50%;right:50%;height:3px;background:#eee6d8}
+.steps{display:flex;margin:22px 0 6px}
+.steps div{flex:1;text-align:center;position:relative;font-size:12.5px;font-weight:500;color:var(--ink-3)}
+.steps div::before{content:"";display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 7px;background:#e8e9e1;border:3px solid #fff;box-shadow:0 0 0 1px var(--line-2);position:relative;z-index:1}
+.steps div::after{content:"";position:absolute;top:12px;left:-50%;right:50%;height:3px;background:#e8e9e1}
 .steps div:first-child::after{display:none}
 .steps div.done{color:var(--ink)}
-.steps div.done::before{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 0 0 1px var(--ok)}
-.steps div.done::after{background:var(--ok)}
-.steps div.now::before{background:var(--b);box-shadow:0 0 0 1px var(--b),0 0 0 6px color-mix(in srgb,var(--b) 25%,transparent)}
-.msg{padding:12px 14px;border-radius:16px;font-size:14px;font-weight:500;margin-top:14px}
-.msg.ok{background:var(--ok-bg);color:#0e5a35}.msg.info{background:var(--info-bg);color:#1d3f99}.msg.warn{background:var(--warn-bg);color:#7a4a00}.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.steps div.done::before{background:var(--olive) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dff56b' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/14px no-repeat;box-shadow:0 0 0 1px var(--olive)}
+.steps div.done::after{background:var(--olive)}
+.steps div.now::before{background:var(--lime);box-shadow:0 0 0 1px #c9df4f,0 0 0 6px rgba(223,245,107,.45)}
+.msg{padding:13px 16px;border-radius:16px;font-size:14px;margin-top:16px}
+.msg.ok{background:var(--lime-2);color:#3b4610}.msg.info{background:var(--sky);color:#24515e}.msg.warn{background:#fbefd5;color:#7a5200}.msg.bad{background:var(--bad-bg);color:var(--bad)}
 .acts{display:grid;gap:10px;margin-top:16px}
-.pick{margin-top:16px;padding:14px;border-radius:16px;border:1px solid var(--line);font-size:14px}
-.pick b{display:block;font-size:12px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:2px}
+.pick{margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--bg-2);font-size:14px}
+.pick b{display:block;font-size:12.5px;color:var(--ink-3);font-weight:500;margin-bottom:2px}
+.bankbox{background:var(--lime);color:var(--olive-ink);border-radius:20px;padding:18px 20px;margin-bottom:14px}
+.bankbox .n{font-size:32px;font-weight:500;letter-spacing:-.02em;margin:6px 0 2px}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -60,11 +64,11 @@ body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a class="brand" href="/"><img src="/icon.svg" alt="">AsoPay</a><a class="back" id="back" href="#">Event page →</a></div>
+  <div class="top"><a class="brand" href="/" aria-label="AsoPay home"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#dff56b" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#1b2006" d="M12 11h2v10h-2zM18 13.5l3.5 2.5-3.5 2.5z"/></svg>AsoPay.</a><a class="back" id="back" href="#">Event page</a></div>
   <div class="ticket" id="ticket"><div style="padding:24px"><div class="skeleton" style="height:120px;margin-bottom:12px"></div><div class="skeleton" style="height:200px"></div></div></div>
 </div>
 <script type="module">
-import { $, esc, naira, api, toast, dateLong, applyTheme, fabricURL, waLink, qrSVG, when, sheet, closeSheet, shrinkImage, firstName } from '/common.js';
+import { $, esc, naira, api, toast, dateLong, fabricURL, waLink, qrSVG, when, sheet, closeSheet, shrinkImage, firstName } from '/common.js';
 
 const [, , slug, id] = location.pathname.split('/');
 const q = new URLSearchParams(location.search);
@@ -73,10 +77,8 @@ let data, poll = 0;
 
 async function load(first) {
   try { data = await api(`/orders/${slug}/${id}?k=${encodeURIComponent(k)}`); }
-  catch (e) { $('#ticket').innerHTML = `<div style="padding:24px"><h2 class="display">Ticket not found</h2><p class="muted" style="margin-top:6px">${esc(e.message)}. Open the link from your WhatsApp again.</p></div>`; return; }
+  catch (e) { $('#ticket').innerHTML = `<div style="padding:24px"><h2 class="display" style="font-size:26px">Ticket not found</h2><p class="muted" style="margin-top:6px">${esc(e.message)}. Open the link from your WhatsApp again.</p></div>`; return; }
   if (first) {
-    applyTheme(data.event.colors);
-    document.documentElement.style.setProperty('--fab', `url("${data.event.image || fabricURL(data.event.colors.a, data.event.colors.b, data.event.slug)}")`);
     $('#back').href = `/e/${slug}`;
     // remember it on this phone
     try { const l = JSON.parse(localStorage.getItem('asopay.orders') || '[]'); if (!l.some((x) => x.id === id)) { l.push({ slug, id, token: k, title: data.event.title, at: Date.now() }); localStorage.setItem('asopay.orders', JSON.stringify(l.slice(-30))); } } catch {}
@@ -103,7 +105,7 @@ async function render() {
   const qr = await qrSVG(`ASOPAY:${slug}:${o.code}`).catch(() => '');
   const shareText = `My aso-ebi ticket for ${ev.title}: ${location.origin}/o/${slug}/${o.id}?k=${k}`;
   $('#ticket').innerHTML = `
-    <div class="t-head"><small>Aso-ebi ticket</small><h1>${esc(ev.title)}</h1><div class="d">${esc(dateLong(ev.date))}${ev.venue ? ' · ' + esc(ev.venue) : ''}</div></div>
+    <div class="t-head"><div><small>Aso-ebi ticket</small><h1>${esc(ev.title)}</h1><div class="d">${esc(dateLong(ev.date))}${ev.venue ? ' · ' + esc(ev.venue) : ''}</div></div><span class="fsw" style="background-image:url('${ev.image || fabricURL(ev.colors.a, ev.colors.b, ev.slug, { w: 160, h: 160 })}')"></span></div>
     <div class="tear"><i></i></div>
     <div class="t-body">
       <div class="who"><div><small>Guest</small><b>${esc(o.name)}</b></div><span class="badge ${collected ? 's-collected' : 's-' + o.status}"><i></i>${collected ? 'Collected' : { paid: 'Paid', awaiting: 'Checking', part: 'Part paid', unpaid: 'Not paid' }[o.status]}</span></div>
@@ -146,8 +148,8 @@ function transfer() {
   const due = o.amount - o.paid;
   let proof = null;
   sheet('Pay by bank transfer', `
-    <div style="background:var(--b-soft);border-radius:18px;padding:14px 16px;margin-bottom:12px"><div class="muted" style="font-size:13px">Send <b style="color:var(--ink)">${naira(due)}</b> to</div>
-      <div class="display num" style="font-size:26px;font-weight:700;letter-spacing:.04em">${esc(ev.bank.number)}</div><div><b>${esc(ev.bank.bank)}</b> · ${esc(ev.bank.name)}</div></div>
+    <div class="bankbox"><div style="font-size:13px;color:var(--ink-2)">Send <b style="color:var(--ink)">${naira(due)}</b> to</div>
+      <div class="n num">${esc(ev.bank.number)}</div><div><b>${esc(ev.bank.bank)}</b> · ${esc(ev.bank.name)}</div></div>
     <div style="display:grid;gap:12px">
       <label class="field"><span>Amount you sent</span><input class="input num" id="amt" inputmode="numeric" value="${due}"></label>
       <label class="field"><span>Screenshot <span class="muted">(optional)</span></span><input class="input" type="file" accept="image/*" id="pf"></label>
@@ -166,7 +168,7 @@ function transfer() {
 function celebrate() {
   const { colors } = data.event;
   const box = document.createElement('div'); box.className = 'confetti';
-  const cols = [colors.a, colors.b, '#ffffff', '#ffd76a'];
+  const cols = ['#dff56b', '#2d3702', '#ffffff', '#d8e8ec', colors.a];
   for (let i = 0; i < 90; i++) {
     const c = document.createElement('i');
     c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
