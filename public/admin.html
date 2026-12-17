@@ -982,7 +982,7 @@ function list() {
   $$('#pg [data-pg]').forEach((b) => (b.onclick = () => { view.p = +b.dataset.pg; list(); $('#seg').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
 }
 const pick = (f) => (o) =>
-  f === 'awaiting' ? o.status === 'awaiting' : f === 'owing' ? o.status !== 'paid' : f === 'instal' ? !!o.plan && o.status !== 'paid' : f === 'door' ? isDoor(o) : f === 'paid' ? o.status === 'paid'
+  f === 'awaiting' ? o.status === 'awaiting' : f === 'owing' ? o.status !== 'paid' : f === 'instal' ? (!!o.plan || o.status === 'part') && o.status !== 'paid' : f === 'door' ? isDoor(o) : f === 'paid' ? o.status === 'paid'
   : f === 'ready' ? o.status === 'paid' && !o.collectedAt : f === 'collected' ? !!o.collectedAt : true;
 const lastAt = (o) => Math.max(o.createdAt, o.collectedAt || 0, ...o.payments.map((p) => p.at), ...o.claims.map((c) => c.at));
 function dateTxt(o) {

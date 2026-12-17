@@ -73,6 +73,12 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(80% 50
 .plan li.late small{color:var(--bad)}
 .plan li.done b{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
 .linkbtn{background:none;border:0;color:var(--ink-2);font-weight:500;text-decoration:underline;text-underline-offset:3px;padding:4px;cursor:pointer}
+.pickamt{display:grid;gap:8px;padding:14px;border-radius:18px;background:var(--bg-2)}
+.pickamt[hidden]{display:none}
+.amtin{position:relative;display:block}
+.amtin i{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:500;color:var(--ink-3)}
+.amtin .input{padding-left:34px;font-size:18px;width:100%;background:#fff}
+.pickh{font-size:12.5px;color:var(--ink-3);line-height:1.4}.pickh.bad{color:var(--bad)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
@@ -148,7 +154,11 @@ async function render() {
       ${msg}
       <div class="acts">
         ${!paid && !pending && (ev.pay.paystack || ev.pay.test) && !ev.closed ? `<button class="btn pri big" id="payNow">${next ? `Pay part ${next.i + 1} · ${naira(payAmt)}` : `Pay ${naira(due)} now`}</button>
-          ${next && payAmt < due ? `<button class="linkbtn" id="payAll">Or pay all ${naira(due)} now</button>` : ''}` : ''}
+          ${next && payAmt < due ? `<button class="linkbtn" id="payAll">Or pay all ${naira(due)} now</button>` : ''}
+          ${ev.instal?.on !== false && due > 500 ? `<button class="linkbtn" id="payPick" aria-expanded="false">Pay a different amount</button>
+          <form class="pickamt" id="pickBox" hidden novalidate><label class="field"><span>How much are you paying now?</span><span class="amtin"><i>₦</i><input class="input num" id="pickIn" inputmode="numeric" autocomplete="off" placeholder="e.g. 10,000"></span></label>
+            <small class="pickh" id="pickH">Any amount from ₦500 up to ${naira(due)}. Your code unlocks once it is all paid.</small>
+            <button class="btn pri" id="pickGo" disabled>Pay</button></form>` : ''}` : ''}
         ${!paid && !pending && ev.pay.transfer && ev.bank && !ev.closed ? `<button class="btn" id="trNow">I paid by bank transfer</button>` : ''}
         <a class="btn wa" href="${waLink('', shareText)}" target="_blank" rel="noopener">Save this ticket to my WhatsApp</a>
       </div>
@@ -159,22 +169,38 @@ async function render() {
   if (pn) pn.onclick = () => payNow(false);
   const pa = $('#payAll');
   if (pa) pa.onclick = () => payNow(true);
+  const pp = $('#payPick');
+  if (pp) {
+    let amt = 0;
+    pp.onclick = () => { const b = $('#pickBox'); b.hidden = !b.hidden; pp.setAttribute('aria-expanded', !b.hidden); if (!b.hidden) $('#pickIn').focus(); };
+    $('#pickIn').oninput = (e) => {
+      amt = Number(e.target.value.replace(/\D/g, '')) || 0;
+      e.target.value = amt ? amt.toLocaleString('en-NG') : '';
+      const ok = amt >= 500 && amt <= due, h = $('#pickH'), g = $('#pickGo');
+      h.classList.toggle('bad', !!amt && !ok);
+      h.textContent = !amt ? `Any amount from ₦500 up to ${naira(due)}. Your code unlocks once it is all paid.` : !ok ? `Enter between ₦500 and ${naira(due)}` : amt === due ? 'That clears everything. Your code unlocks now.' : `${naira(due - amt)} will be left after this.`;
+      g.disabled = !ok; g.textContent = ok ? `Pay ${naira(amt)}` : 'Pay';
+    };
+    $('#pickBox').onsubmit = (e) => { e.preventDefault(); if (amt >= 500 && amt <= due) payNow({ amount: amt }, $('#pickGo')); };
+  }
   const tn = $('#trNow');
   if (tn) tn.onclick = transfer;
   clearTimeout(poll);
   if (!paid && (pending || q.get('reference') || q.get('trxref'))) poll = setTimeout(() => load(false), 8000);
 }
 
-async function payNow(full) {
+// full: true = everything left, an object = { amount }, otherwise the next instalment (or the balance)
+async function payNow(full, btn) {
   const { order: o, event: ev } = data;
-  const b = full ? $('#payAll') : $('#payNow'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  const b = btn || (full === true ? $('#payAll') : $('#payNow')); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
   try {
-    const p = await api(`/orders/${slug}/${o.id}/pay?k=${encodeURIComponent(k)}`, { method: 'POST', body: full ? { full: true } : {} });
+    const body = full === true ? { full: true } : full && typeof full === 'object' ? full : {};
+    const p = await api(`/orders/${slug}/${o.id}/pay?k=${encodeURIComponent(k)}`, { method: 'POST', body });
     if (p.url) { location.href = p.url; return; }
     await load(false);
     const d = data.order;
     if (d.status === 'paid') { celebrate(); toast(ev.pay.test ? 'Demo payment done. You are fully paid' : 'Payment received', 'ok'); }
-    else toast(`Part ${d.plan?.done || ''} paid. ${naira(d.amount - d.paid)} left`, 'ok');
+    else toast(d.plan ? `Part ${d.plan.done} paid. ${naira(d.amount - d.paid)} left` : `${naira(d.paid)} paid so far. ${naira(d.amount - d.paid)} left`, 'ok');
   } catch (e) { toast(e.message, 'bad'); b.disabled = false; b.textContent = 'Try again'; }
 }
 

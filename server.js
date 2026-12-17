@@ -524,6 +524,7 @@ async function api(req, res, url) {
     const b = await json(req);
     const asked = b.amount == null ? null : Math.round(Number(b.amount));
     if (asked != null && !(asked >= Math.min(500, left) && asked <= left)) throw fail(400, 'amount');
+    if (asked != null && asked < left && !instalOf(ev).on) throw fail(400, 'no_instalments'); // part payments are the organiser's choice
     const due = asked ?? (b.full ? left : planView(o)?.next?.amount ?? left);
     if (!PSK) {
       // demo payment: no real money moves; only possible when no Paystack key is configured

@@ -85,6 +85,13 @@ h2{font-size:26px;font-weight:500;letter-spacing:-.05em;margin:0 0 14px}
 .sched span{flex:1}
 .sched em{font-style:normal;font-size:12px;color:var(--ink-3);margin-left:6px}
 .planfoot{font-size:13px;color:var(--ink-3);margin-top:10px}
+.plan.anyp{margin-top:10px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.anyp>span{display:grid;gap:3px}
+.anyf{margin-top:10px}
+.amtin{position:relative;display:block}
+.amtin i{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:500;color:var(--ink-3)}
+.amtin .input{padding-left:34px;font-size:18px;width:100%}
+.anyh{font-size:12.5px;color:var(--ink-3);line-height:1.4}.anyh.bad{color:var(--bad)}
 .note{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--info-bg);color:var(--info);font-size:13.5px}
 @media (min-width:980px){
   .page{grid-template-columns:minmax(0,1fr) 600px;align-items:start}
@@ -202,7 +209,7 @@ function renderFul() {
 }
 
 // instalments: the same split the server makes (part 1 today, last part on the closing date)
-let parts = 1;
+let parts = 1, anyAmt = 0; // parts 0 = the guest types how much they pay today
 const DAY = 864e5, isoDay = (t) => new Date(t).toISOString().slice(0, 10);
 const shortDay = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 function planFor(amount, n) {
@@ -216,32 +223,60 @@ function planFor(amount, n) {
   return Array.from({ length: n }, (_, i) => ({ amount: i === 0 ? amount - base * (n - 1) : base, by: isoDay(i === n - 1 ? end : s + i * step * DAY) }));
 }
 const plan = () => (parts > 1 ? planFor(total(), parts) : null);
-const today = () => plan()?.[0].amount ?? total();
+const minAny = () => Math.min(500, total());
+const anyOk = () => anyAmt >= minAny() && anyAmt <= total();
+const today = () => (parts === 0 ? Math.min(anyAmt, total()) : plan()?.[0].amount ?? total());
+const byTxt = () => (ev.deadline ? `by ${shortDay(ev.deadline)}` : 'before pickup');
+function anyHint() {
+  const h = $('#anyHint'); if (!h) return;
+  const t = total(), bad = anyAmt && !anyOk();
+  h.classList.toggle('bad', !!bad);
+  h.textContent = bad ? `Enter between ${naira(minAny())} and ${naira(t)}`
+    : anyAmt ? (anyAmt >= t ? 'That is the full amount. Your code unlocks now.' : `${naira(t - anyAmt)} left to pay ${byTxt()}. Pay the rest from your ticket, in any amounts.`)
+    : `Any amount from ${naira(minAny())}. Pay the rest ${byTxt()}.`;
+}
 function renderPlan() {
   const box = $('#planBox'); if (!box) return;
   const t = total();
   const opts = t && !ev.closed ? [1, 2, 3, 4].map((n) => ({ n, p: n === 1 ? null : planFor(t, n) })).filter((o) => o.n === 1 || o.p) : [];
   if (opts.length < 2) { box.innerHTML = ''; parts = 1; return; }
-  if (!opts.some((o) => o.n === parts)) parts = 1;
+  if (parts !== 0 && !opts.some((o) => o.n === parts)) parts = 1;
   const cur = plan();
+  const any = `<button type="button" class="plan anyp ${parts === 0 ? 'on' : ''}" data-n="0"><span><b>Pay any amount</b><small>Pay what you can today, the rest ${byTxt()}</small></span><span class="num" id="anyShow">${parts === 0 && anyAmt ? naira(Math.min(anyAmt, t)) : '₦ …'}</span></button>
+    ${parts === 0 ? `<label class="field anyf"><span>How much are you paying today?</span><span class="amtin"><i>₦</i><input class="input num" id="anyIn" inputmode="numeric" autocomplete="off" placeholder="e.g. 10,000" value="${anyAmt ? anyAmt.toLocaleString('en-NG') : ''}"></span><small class="anyh" id="anyHint"></small></label>` : ''}`;
   box.innerHTML = `<h2 style="margin-top:26px">How do you want to pay?</h2>
     <div class="plans" style="--n:${opts.length}">${opts.map((o) => `<button type="button" class="plan ${o.n === parts ? 'on' : ''}" data-n="${o.n}">
       <b>${o.n === 1 ? 'Pay in full' : `${o.n} parts`}</b><span class="num">${naira(o.n === 1 ? t : o.p[0].amount)}</span>
       <small>${o.n === 1 ? 'One payment, code unlocks now' : o.n === 2 ? `today, then ${naira(o.p[1].amount)} later` : `today, then ${o.n - 1} × ${naira(o.p[1].amount)}`}</small></button>`).join('')}</div>
     ${cur ? `<ol class="sched">${cur.map((p, i) => `<li><i>${i + 1}</i><span>${i === 0 ? 'Today' : shortDay(p.by)}${i === cur.length - 1 ? '<em>last day to pay</em>' : ''}</span><b class="num">${naira(p.amount)}</b></li>`).join('')}</ol>
-      <p class="planfoot">No extra fee. Your pickup code unlocks once the last part is paid.</p>` : ''}`;
+      <p class="planfoot">No extra fee. Your pickup code unlocks once the last part is paid.</p>` : ''}${any}`;
+  const inp = $('#anyIn');
+  if (inp) {
+    anyHint();
+    inp.oninput = () => {
+      anyAmt = Number(inp.value.replace(/\D/g, '')) || 0;
+      inp.value = anyAmt ? anyAmt.toLocaleString('en-NG') : '';
+      $('#anyShow').textContent = anyAmt ? naira(Math.min(anyAmt, total())) : '₦ …';
+      anyHint(); payTexts();
+    };
+  }
 }
 
+function payTexts() {
+  const t = total(), now = today(), n = Object.values(qty).reduce((a, b) => a + b, 0);
+  const part = parts === 0 && now < t;
+  $('#pbTotal').textContent = naira(now);
+  $('#pbLabel').textContent = parts > 1 && plan() ? `Today · part 1 of ${parts}` : part ? `Today · ${naira(t - now)} left` : n ? `${n} item${n > 1 ? 's' : ''}` : 'Total';
+  const pb = $('#payBtn'); if (pb) pb.textContent = !t ? 'Pay now' : parts === 0 && !now ? 'Enter an amount' : `Pay ${naira(now)}${(parts > 1 && plan()) || part ? ' today' : ''}`;
+}
 function updateTotal() {
   const t = total();
-  const n = Object.values(qty).reduce((a, b) => a + b, 0);
   renderFul();
+  const focused = document.activeElement?.id === 'anyIn';
   renderPlan();
-  const now = today();
-  $('#pbTotal').textContent = naira(now);
-  $('#pbLabel').textContent = parts > 1 && plan() ? `Today · part 1 of ${parts}` : n ? `${n} item${n > 1 ? 's' : ''}` : 'Total';
+  if (focused) $('#anyIn')?.focus({ preventScroll: true });
+  payTexts();
   $('#paybar').classList.toggle('on', t > 0 && !ev.closed && !actsVisible);
-  const pb = $('#payBtn'); if (pb) pb.textContent = t ? `Pay ${naira(now)}${parts > 1 && plan() ? ' today' : ''}` : 'Pay now';
 }
 
 // the floating pay bar is only a shortcut: hide it while the form's own pay buttons are on screen
@@ -262,7 +297,7 @@ function wire() {
     };
   });
   $('#fulBox').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; fulfil = b.dataset.f; updateTotal(); if (fulfil === 'door') setTimeout(() => $('#form').address.focus({ preventScroll: true }), 50); };
-  $('#planBox').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; parts = +b.dataset.n; updateTotal(); };
+  $('#planBox').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; parts = +b.dataset.n; updateTotal(); if (parts === 0) $('#anyIn')?.focus({ preventScroll: true }); };
   $('#form').onsubmit = (e) => { e.preventDefault(); start('online'); };
   const tb = $('#transferBtn'); if (tb) tb.onclick = () => start('transfer');
   $('#pbPay').onclick = () => {
@@ -293,7 +328,8 @@ function details() {
   if (phone.replace(/\D/g, '').length < 10) { toast('Enter a working WhatsApp number'); f.phone.focus(); return null; }
   const address = f.address.value.trim();
   if (how() === 'door' && address.length < 8) { toast('Add your delivery address'); f.address.focus(); return null; }
-  return { name, phone, note: f.note.value.trim(), items, parts: plan() ? parts : 1, fulfil: how(), address: how() === 'door' ? address : '' };
+  if (parts === 0 && !anyOk()) { toast(`Enter an amount between ${naira(minAny())} and ${naira(total())}`); $('#anyIn')?.focus(); $('#anyIn')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return null; }
+  return { name, phone, note: f.note.value.trim(), items, parts: plan() ? parts : 1, fulfil: how(), address: how() === 'door' ? address : '', payAmount: parts === 0 && anyAmt < total() ? anyAmt : null };
 }
 async function createOrder(d) {
   const o = await api(`/events/${slug}/orders`, { method: 'POST', body: d });
@@ -312,7 +348,7 @@ async function start(mode) {
   busy = true; setBusy(true);
   try {
     const o = await createOrder(d);
-    const p = await api(`/orders/${slug}/${o.id}/pay?k=${o.token}`, { method: 'POST' });
+    const p = await api(`/orders/${slug}/${o.id}/pay?k=${o.token}`, { method: 'POST', body: d.payAmount ? { amount: d.payAmount } : {} });
     if (p.url) location.href = p.url; else location.href = ticket(o, '&new=1');
   } catch (e) { toast(e.message, 'bad'); busy = false; setBusy(false); }
 }
@@ -322,11 +358,12 @@ function testCheckout(d) {
   const t = today(), pl = plan();
   sheet('Demo checkout', `
     <div style="text-align:center;padding:6px 0 4px">
-      <div class="muted" style="font-size:13px">${pl ? `Part 1 of ${pl.length} for` : 'Paying for'}</div>
+      <div class="muted" style="font-size:13px">${pl ? `Part 1 of ${pl.length} for` : d.payAmount ? 'Part payment for' : 'Paying for'}</div>
       <div class="display" style="font-size:20px">${esc(ev.title)}</div>
       <div class="display num" style="font-size:48px;margin:8px 0 4px">${naira(t)}</div>
       <div class="muted" style="font-size:13.5px">${ev.packages.filter((p) => qty[p.id]).map((p) => `${qty[p.id]} × ${esc(p.name)}`).join(' · ')}${how() === 'door' ? ` · Delivery${fee() ? ' ' + naira(fee()) : ''}` : ''}</div>
       ${pl ? `<div class="muted" style="font-size:13.5px;margin-top:4px">Then ${pl.slice(1).map((p) => `${naira(p.amount)} by ${shortDay(p.by)}`).join(', ')}</div>` : ''}
+      ${d.payAmount ? `<div class="muted" style="font-size:13.5px;margin-top:4px">${naira(total() - d.payAmount)} left to pay ${byTxt()}</div>` : ''}
     </div>
     <div class="note">This site is in demo mode, so no real money moves. With a Paystack key, this step opens Paystack checkout (card, bank transfer or USSD).</div>`,
     `<button class="btn" id="tcCancel">Cancel</button><button class="btn pri" id="tcPay">Pay ${naira(t)}</button>`);
@@ -335,7 +372,7 @@ function testCheckout(d) {
     const b = $('#tcPay'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Paying…';
     try {
       const o = await createOrder(d);
-      await api(`/orders/${slug}/${o.id}/pay?k=${o.token}`, { method: 'POST' });
+      await api(`/orders/${slug}/${o.id}/pay?k=${o.token}`, { method: 'POST', body: d.payAmount ? { amount: d.payAmount } : {} });
       location.href = ticket(o, '&new=1');
     } catch (e) { toast(e.message, 'bad'); b.disabled = false; b.textContent = `Pay ${naira(t)}`; }
   };

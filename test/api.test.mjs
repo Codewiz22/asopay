@@ -131,6 +131,25 @@ try {
   r = await call(`/events/${slug}/orders`, { method: 'POST', body: { name: 'Late Guest', phone: '08030000001', items: [{ packageId: fab.id, qty: 1 }] } });
   ok(r.status === 409, 'closed event takes no new orders');
 
+  // guests pay any amount they choose
+  const fx = await call('/events', { method: 'POST', body: { title: 'Flex pay party', packages: [{ name: 'Fabric', price: 30000 }], deadline: '2099-01-01' } });
+  const fxEv = (await call('/events/' + fx.json.slug)).json;
+  r = await call(`/events/${fx.json.slug}/orders`, { method: 'POST', body: { name: 'Bit By Bit', phone: '08030001111', items: [{ packageId: fxEv.packages[0].id, qty: 1 }] } });
+  const fo = r.json;
+  r = await call(`/orders/${fx.json.slug}/${fo.id}/pay?k=${fo.token}`, { method: 'POST', body: { amount: 400 } });
+  ok(r.status === 400 && r.json.error === 'amount', 'custom amount under ₦500 is refused');
+  r = await call(`/orders/${fx.json.slug}/${fo.id}/pay?k=${fo.token}`, { method: 'POST', body: { amount: 12500 } });
+  ok(r.status === 200 && r.json.order.paid === 12500 && r.json.order.status === 'part' && !r.json.order.plan, 'guest pays ₦12,500 of ₦30,000');
+  r = await call(`/orders/${fx.json.slug}/${fo.id}/pay?k=${fo.token}`, { method: 'POST', body: { amount: 20000 } });
+  ok(r.status === 400 && r.json.error === 'amount', 'cannot pay more than is left');
+  r = await call(`/orders/${fx.json.slug}/${fo.id}/pay?k=${fo.token}`, { method: 'POST', body: { amount: 17500 } });
+  ok(r.status === 200 && r.json.paid === true, 'second amount clears the balance');
+  r = await call(`/admin/${fx.json.slug}`, { method: 'PATCH', key: fx.json.key, body: { instal: { on: false } } });
+  r = await call(`/events/${fx.json.slug}/orders`, { method: 'POST', body: { name: 'No Parts', phone: '08030002222', items: [{ packageId: fxEv.packages[0].id, qty: 1 }] } });
+  const fo2 = r.json;
+  r = await call(`/orders/${fx.json.slug}/${fo2.id}/pay?k=${fo2.token}`, { method: 'POST', body: { amount: 5000 } });
+  ok(r.status === 400 && r.json.error === 'no_instalments', 'part payments off: custom amount refused');
+
   // organiser accounts: number + password
   const evb = (title) => ({ title, packages: [{ name: 'Fabric', price: 20000 }], organiser: { name: 'Funmi Ade', phone: '0805 555 1234' } });
   r = await call('/events', { method: 'POST', body: { ...evb('Short pw'), password: '123' } });
