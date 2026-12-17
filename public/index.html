@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap">
 <link rel="stylesheet" href="/app.css">
 <style>
+.card{background:#fff;color:var(--olive-ink);border:0;border-radius:28px;display:flex;flex-direction:column}
 :root{--night:#0f0e0a;--olive-ink:#1f2508;--olive:#2d3702;--olive-2:#3b4610;--lime:#dff56b;--lime-2:#ecfaa8;--sky:#d8e8ec;--lilac:#e3e5fb;
   --bg:#fff;--bg-2:#f4f4f0;--line:#e6e7e0;--ink:#1c2107;--ink-2:#4b4f3e;--ink-3:#8b8e80;
   --body:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;--display:'Geist',system-ui,sans-serif}
@@ -74,31 +75,12 @@ body{background:#fff;font-family:var(--body);color:var(--ink)}
 .after{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
 .js .scene .big .wd{opacity:0;filter:blur(16px);transform:translateY(10px)}
 .js .scene .sub{opacity:0;filter:blur(10px)}
-.js .scene .card,.js .scene .after{opacity:0;transform:translateY(26px)}
+.js .scene .after{opacity:0;transform:translateY(26px)}
 .scene.in .big .wd{animation:focus 1.15s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i) * 120ms + .2s)}
 .scene.in .sub{animation:focus 1.2s 1.1s cubic-bezier(.2,.7,.2,1) forwards}
-.scene.in .card,.scene.in .after{animation:rise 1s .9s cubic-bezier(.2,.7,.2,1) forwards}
+.scene.in .after{animation:rise 1s .9s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes focus{to{opacity:1;filter:blur(0);transform:none}}
 @keyframes rise{to{opacity:1;transform:none}}
-
-/* hero card */
-.card{flex:none;width:316px;min-height:316px;background:#fff;color:var(--olive-ink);border:0;border-radius:28px;padding:26px 26px 22px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);display:flex;flex-direction:column}
-.card .hd{display:flex;align-items:center;gap:10px}
-.card .hd b{font-size:26px;font-weight:600;letter-spacing:-.045em}
-.chip{font-size:12.5px;font-weight:500;padding:5px 11px;border-radius:99px;background:var(--olive);color:var(--lime);white-space:nowrap}
-.card .hd i{margin-left:auto;display:grid;grid-template-columns:6px 6px;gap:4px;opacity:.2}
-.card .hd i::before,.card .hd i::after{content:"";width:6px;height:6px;border-radius:2px;background:var(--olive-ink);box-shadow:0 10px 0 var(--olive-ink)}
-.tabs{display:flex;gap:16px;margin-top:12px}
-.tabs button{border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:500;color:#c4c6bc;cursor:pointer;letter-spacing:-.01em}
-.tabs button:nth-child(2){color:#9fa196}
-.tabs button.on{color:var(--olive-ink);font-weight:600}
-.float{position:relative;flex:1;min-height:150px;margin-top:10px}
-.float .col{position:absolute;bottom:0;top:0;width:19%}
-.float .col:nth-child(1){left:0}.float .col:nth-child(2){left:27%}.float .col:nth-child(3){left:54%}.float .col:nth-child(4){left:81%}
-.float span{position:absolute;left:0;right:0;border-radius:5px;background:var(--olive);transition:bottom .9s cubic-bezier(.3,1.1,.4,1),height .9s cubic-bezier(.3,1.1,.4,1),opacity .4s;bottom:var(--b);height:var(--h)}
-.float span.ghost{background:#b9bcaa;height:3px!important;border-radius:2px;left:6%;right:6%}
-.float span.lime{background:var(--lime)}
-.float span.thin{border-radius:3px}
 
 /* ---------- light sections: headings ink in word by word ---------- */
 .sec{position:relative}
@@ -318,7 +300,6 @@ footer{background:var(--lime);padding:90px 24px 24px}
   .inner{position:relative;min-height:100svh;flex-direction:column;align-items:stretch;justify-content:flex-end;padding:120px 20px 28px;gap:26px}
   .big{font-size:42px}
   .big .ln{white-space:normal}
-  #top .card{display:none}
   .track{gap:40px}.track span{font-size:18px}
   .intro{padding:80px 0 70px}
   .duo{flex-direction:column;align-items:stretch}
@@ -342,7 +323,7 @@ footer{background:var(--lime);padding:90px 24px 24px}
   .fcols{margin-top:26px}
 }
 @media (prefers-reduced-motion:reduce){
-  .js .scene .big .wd,.js .scene .sub,.js .scene .card,.js .scene .after,.js [data-reveal] .wd,.js .sec .rv{opacity:1;filter:none;transform:none;color:var(--hc);animation:none!important}
+  .js .scene .big .wd,.js .scene .sub,.js .scene .after,.js [data-reveal] .wd,.js .sec .rv{opacity:1;filter:none;transform:none;color:var(--hc);animation:none!important}
   #top .bg{scale:1}.track,.cr{animation:none}
 }
 </style>
@@ -368,10 +349,6 @@ footer{background:var(--lime);padding:90px 24px 24px}
       <p class="sub">One link for your aso-ebi: guests pick, pay and get a pickup code.</p>
       <div class="after"><a class="b lime ar" href="#create">Get started</a></div>
     </div>
-    <div class="card" aria-label="Example: money collected for a demo wedding">
-      <div class="hd"><b id="cT">Collected</b><span class="chip" id="cC">+23%</span><i></i></div>
-      <div class="tabs" id="cTabs"><button class="on" data-k="weekly">Weekly</button><button data-k="monthly">Monthly</button><button data-k="event">Event</button></div>
-      <div class="float" id="float"></div>
     </div>
   </div>
 </header>
@@ -603,34 +580,6 @@ const countUp = (el, to, fmt, ms = 1400) => {
 const nav = $('#nav'), menuBtn = $('#menuBtn');
 menuBtn.addEventListener('click', (e) => { e.stopPropagation(); const o = nav.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', o); });
 document.addEventListener('click', (e) => { if (!e.target.closest('#drawer')) { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); } });
-
-// ---------- hero card: floating bars like the reference chart ----------
-(function heroCard() {
-  const SETS = {
-    weekly: { c: '+23%', cols: [[22, 3, 'thin'], [22, 11, '', 52], [32, 3, 'lime'], [28, 26, '']] },
-    monthly: { c: '+41%', cols: [[14, 16, ''], [30, 3, 'lime', 58], [26, 22, ''], [44, 30, '']] },
-    event: { c: '78%', cols: [[10, 30, ''], [36, 3, 'thin', 70], [30, 34, ''], [60, 3, 'lime']] },
-  };
-  const F = $('#float');
-  F.innerHTML = Array.from({ length: 4 }, () => '<div class="col"><span class="ghost"></span><span class="bar"></span></div>').join('');
-  const cols = $$('.col', F);
-  function show(k, first) {
-    const d = SETS[k];
-    $('#cC').textContent = d.c;
-    cols.forEach((c, i) => {
-      const [b, h, kind, g] = d.cols[i], bar = $('.bar', c), gh = $('.ghost', c);
-      bar.className = 'bar ' + kind;
-      bar.style.setProperty('--b', (first ? b + 10 : b) + '%'); bar.style.setProperty('--h', (first ? 0 : h) + '%');
-      gh.style.opacity = g ? 1 : 0; gh.style.setProperty('--b', (g || b) + '%');
-      if (first) setTimeout(() => { bar.style.setProperty('--b', b + '%'); bar.style.setProperty('--h', h + '%'); }, 1500 + i * 120);
-    });
-    $$('#cTabs button').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
-  }
-  let auto = !reduce, n = 0; const keys = Object.keys(SETS);
-  $$('#cTabs button').forEach((b) => b.addEventListener('click', () => { auto = false; show(b.dataset.k); }));
-  show('weekly', !reduce);
-  setInterval(() => { if (auto && !document.hidden) show(keys[++n % keys.length]); }, 4600);
-})();
 
 // ---------- "made for every owambe" strip ----------
 (function strip() {
