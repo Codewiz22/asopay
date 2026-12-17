@@ -12,286 +12,284 @@
 <meta property="og:description" content="Guests pick, pay and get a pickup code. You see who paid, who owes and who has collected.">
 <meta property="og:image" content="/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" as="image" href="/img/scenes/hero-2560.jpg" imagesrcset="/img/scenes/hero-1600.jpg 1600w, /img/scenes/hero-2560.jpg 2560w, /img/scenes/hero-3840.jpg 3840w" imagesizes="(max-aspect-ratio: 16/9) 178vh, 100vw">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap">
 <link rel="stylesheet" href="/app.css">
 <style>
-:root{--night:#11120c;--night-2:#191b12;--night-3:#23261a;--olive:#3a4520;--lime:#c8e264;--lime-2:#e3f2a6;--cream:#f2f0e8;--sand:#e7e3d6;
-  --bg:#fff;--bg-2:#f2f0e8;--line:#e5e2d8;--ink:#14160e;--ink-2:#4d5044;--ink-3:#85877c;
-  --display:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'Instrument Serif',Georgia,serif}
-body{background:var(--cream)}
-.btn{border-radius:99px}
-.btn.big{padding:15px 24px;font-size:15.5px}
+:root{--night:#0f0e0a;--olive-ink:#262a10;--olive:#2f3510;--lime:#d2ea74;--lime-2:#e6f5ab;
+  --bg:#fff;--bg-2:#f3f2ec;--line:#e7e6df;--ink:#16170f;--ink-2:#4c4e44;--ink-3:#8f9187;
+  --body:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;--display:'Geist',system-ui,sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--night);font-family:var(--body);color:#fff}
+.btn{border-radius:99px;font-weight:500}
 .btn.white{background:#fff;color:var(--ink);border-color:#fff}
-.btn.glass{background:rgba(20,22,14,.42);color:#fff;border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-right:7px}
-.btn .arr{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-style:normal;font-size:15px;margin-left:4px}
-.btn.lime{background:var(--lime);border-color:var(--lime);color:#1d2309}
-.btn.lime:hover{background:var(--lime-2)}
-/* two-tone headlines, as in the reference: second half in a softer tone */
-.soft{color:var(--ink-3)}
-.dark .soft,.hero .soft{color:rgba(255,255,255,.55)}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--ink-2)}
-.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(200,226,100,.25)}
-.dark .eyebrow{color:rgba(255,255,255,.7)}
+.btn.glass{background:rgba(12,11,8,.42);color:#fff;border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.btn.lime{background:var(--lime);border-color:var(--lime);color:var(--olive-ink)}
+.btn.dark{background:var(--olive-ink);border-color:var(--olive-ink)}
+.sheet{color:var(--ink)}
 
-/* ---------- nav: two glass pills and a centred logo ---------- */
-nav{position:absolute;left:0;right:0;top:0;z-index:20}
-nav .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:96px;max-width:1360px}
-.pillbar{display:flex;align-items:center;gap:2px;padding:5px;border-radius:99px;background:rgba(18,19,12,.42);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-.pillbar a{color:#fff;text-decoration:none;font-size:14px;font-weight:500;padding:9px 15px;border-radius:99px;white-space:nowrap}
-.pillbar a:hover{background:rgba(255,255,255,.1)}
-nav .left{justify-self:start}
-nav .right{justify-self:end}
-.pillbar a.signup{background:#fff;color:var(--ink);font-weight:600}
-.pillbar a.signup:hover{background:#f1f1ea}
-.menu{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
-.menu:hover{background:rgba(255,255,255,.1)}
-.menu svg{width:18px;height:18px}
-.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:21px;letter-spacing:-.04em;text-decoration:none;color:#fff}
-.logo img{width:30px;height:30px;border-radius:9px}
-.drawer{position:absolute;right:20px;top:86px;width:230px;padding:8px;border-radius:20px;background:rgba(18,19,12,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.1);display:none;flex-direction:column;z-index:21}
-.drawer a{color:#fff;text-decoration:none;padding:12px 14px;border-radius:12px;font-size:15px;font-weight:500}
-.drawer a:hover{background:rgba(255,255,255,.08)}
-nav.open .drawer{display:flex}
-@media (min-width:1360px){.drawer{right:calc((100vw - 1360px)/2 + 20px)}}
-@media (max-width:860px){nav .left{display:none}nav .wrap{grid-template-columns:auto 1fr;height:78px}.logo{justify-self:start}.pillbar .login{display:none}.drawer{top:72px}}
+/* ---------- nav (as in the reference) ---------- */
+.nav{position:absolute;left:0;right:0;top:0;z-index:30}
+.nav .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:104px;padding:0 48px;max-width:1600px;margin:0 auto}
+.pill{display:flex;align-items:center;gap:2px;padding:6px;border-radius:99px;background:rgba(12,11,8,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.pill a{color:#fff;text-decoration:none;font-size:15px;font-weight:500;padding:10px 16px;border-radius:99px;white-space:nowrap;letter-spacing:-.01em}
+.pill a:hover{background:rgba(255,255,255,.08)}
+.pill a.solid{background:#fff;color:var(--ink);padding:10px 18px}
+.pill a.solid:hover{background:#f0f0ea}
+.nav .left{justify-self:start;padding:6px 8px}
+.nav .right{justify-self:end;display:flex;gap:10px;align-items:center}
+.circle{width:50px;height:50px;border-radius:50%;border:0;background:rgba(12,11,8,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff;display:grid;place-items:center;cursor:pointer}
+.circle svg{width:18px;height:18px}
+.logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:25px;font-weight:700;letter-spacing:-.055em}
+.logo svg{width:30px;height:30px}
+.drawer{position:absolute;right:48px;top:96px;width:240px;padding:8px;border-radius:22px;background:rgba(12,11,8,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);display:none;flex-direction:column}
+.drawer a{color:#fff;text-decoration:none;padding:12px 14px;border-radius:14px;font-size:15px}
+.drawer a:hover{background:rgba(255,255,255,.07)}
+.nav.open .drawer{display:flex}
 
-/* ---------- hero: cinematic portrait, headline bottom-left, live widget bottom-right ---------- */
-.hero{position:relative;height:100svh;min-height:680px;max-height:1020px;overflow:hidden;background:#17160f;color:#fff}
-.hero .ph{position:absolute;inset:-2%;background:url(/img/hero/hero.jpg) 56% 20%/cover no-repeat;scale:1.08;transform:translate(calc(var(--px,0)*-10px),calc(var(--py,0)*-6px));transition:scale 2.8s cubic-bezier(.2,.7,.2,1)}
-.loaded .hero .ph{scale:1}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(90deg,rgba(14,13,8,.78) 0%,rgba(14,13,8,.35) 34%,rgba(14,13,8,0) 55%),linear-gradient(0deg,rgba(14,13,8,.75) 0%,rgba(14,13,8,0) 42%),linear-gradient(180deg,rgba(14,13,8,.45) 0%,rgba(14,13,8,0) 18%)}
-.hero .inner{position:absolute;inset:0;z-index:2;max-width:1360px;margin:0 auto;padding:0 32px 56px;display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
-.hero .copy{max-width:720px}
-h1{font-weight:500;font-size:clamp(42px,5.3vw,82px);line-height:.98;letter-spacing:-.055em;color:#fff}
-h1 .ln{display:block}
-@media (min-width:861px){h1 .ln{white-space:nowrap}.hero .copy{max-width:none}}
-h1 .wd{display:inline-block;white-space:nowrap}
-.anim h1 .wd{opacity:0;filter:blur(14px);transform:translateY(14px);animation:focus 1.1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i) * 110ms + .35s)}
+/* ---------- scenes: full-bleed photo, headline bottom-left, white card bottom-right ---------- */
+.scene{position:relative;height:100svh;min-height:700px;max-height:1000px;overflow:hidden;background:#15120d;color:#fff;isolation:isolate}
+.scene .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 30%);z-index:-2}
+.scene .bg.flip{transform:scaleX(-1)}
+.scene::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(12,10,6,.62) 0%,rgba(12,10,6,.22) 38%,rgba(12,10,6,0) 60%),linear-gradient(0deg,rgba(12,10,6,.7) 0%,rgba(12,10,6,.12) 34%,rgba(12,10,6,0) 50%),linear-gradient(180deg,rgba(12,10,6,.35) 0%,rgba(12,10,6,0) 16%)}
+#top .bg{scale:1.07;transition:scale 3s cubic-bezier(.2,.7,.2,1)}
+.loaded #top .bg{scale:1}
+.inner{position:absolute;inset:0;max-width:1600px;margin:0 auto;padding:0 48px 48px;display:flex;align-items:flex-end;justify-content:space-between;gap:48px}
+.big{font-weight:500;font-size:clamp(42px,5.5vw,86px);line-height:1;letter-spacing:-.05em}
+.big .ln{display:block;white-space:nowrap}
+.big .s1{color:rgba(255,255,255,.86)}
+.big .s2{color:rgba(255,255,255,.6)}
+.big .wd{display:inline-block}
+.sub{margin-top:24px;font-size:16px;color:rgba(255,255,255,.45);letter-spacing:-.005em}
+@media (min-width:861px){.sub{white-space:nowrap}}
+.js .scene .big .wd{opacity:0;filter:blur(16px);transform:translateY(10px)}
+.js .scene .sub{opacity:0;filter:blur(10px)}
+.js .scene .card,.js .scene .after{opacity:0;transform:translateY(26px)}
+.scene.in .big .wd{animation:focus 1.15s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i) * 120ms + .2s)}
+.scene.in .sub{animation:focus 1.2s 1.1s cubic-bezier(.2,.7,.2,1) forwards}
+.scene.in .card,.scene.in .after{animation:rise 1s .9s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes focus{to{opacity:1;filter:blur(0);transform:none}}
-.hero .lead{margin-top:22px;max-width:470px;font-size:16.5px;line-height:1.5;color:rgba(255,255,255,.72)}
-.anim .hero .lead{opacity:0;filter:blur(8px);animation:focus 1.2s 1.25s cubic-bezier(.2,.7,.2,1) forwards}
-.hero .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
-.anim .hero .cta{opacity:0;animation:focus 1s 1.5s cubic-bezier(.2,.7,.2,1) forwards}
-.trust{display:flex;align-items:center;gap:10px;margin-top:26px;font-size:13px;color:rgba(255,255,255,.6)}
-.trust .fs{display:flex}
-.trust .fs img{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid #1b1a12;margin-left:-8px}
-.trust .fs img:first-child{margin-left:0}
-.anim .trust{opacity:0;animation:focus 1s 1.7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
 
-/* the widget */
-.widget{flex:none;width:300px;background:#fff;color:var(--ink);border-radius:22px;padding:18px 18px 16px;box-shadow:0 30px 60px -24px rgba(0,0,0,.6)}
-.anim .widget{opacity:0;transform:translateY(24px);animation:wup 1s 1.1s cubic-bezier(.2,.7,.2,1) forwards}
-@keyframes wup{to{opacity:1;transform:none}}
-.widget .top{display:flex;align-items:center;gap:8px}
-.widget .top b{font-size:19px;font-weight:600;letter-spacing:-.035em}
-.widget .chip{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--olive);color:var(--lime)}
-.widget .top i{margin-left:auto;display:grid;grid-template-columns:5px 5px;gap:3px;opacity:.35}
-.widget .top i::before,.widget .top i::after{content:"";width:5px;height:5px;border-radius:1.5px;background:var(--ink);box-shadow:0 8px 0 var(--ink)}
-.widget .tabs{display:flex;gap:14px;margin-top:10px;font-size:12.5px}
-.widget .tabs button{border:0;background:none;padding:0;color:var(--ink-3);font-weight:500;cursor:pointer;font-size:12.5px}
-.widget .tabs button.on{color:var(--ink);font-weight:700}
-.widget .num{margin-top:14px;font-size:30px;font-weight:600;letter-spacing:-.045em;line-height:1}
-.widget .num small{font-size:13px;font-weight:500;color:var(--ink-3);letter-spacing:0;margin-left:4px}
-.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;align-items:end;height:96px;margin-top:16px}
-.bars span{display:block;border-radius:6px;background:var(--night-3);height:var(--h,10%);transition:height .8s cubic-bezier(.3,1.2,.4,1);transition-delay:calc(var(--k) * 45ms)}
-.bars span.hi{background:var(--lime)}
-.bars span.lo{background:#d9dccc}
-.widget .days{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:7px;font-size:10.5px;color:var(--ink-3);text-align:center}
-.widget .foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3)}
-.widget .foot b{color:var(--ink);font-weight:600}
-@media (max-width:980px){.widget{width:260px}}
-@media (max-width:860px){
-  .hero{min-height:760px;max-height:none}
-  .hero .ph{background-image:url(/img/hero/hero-m.jpg);background-position:50% 18%}
-  .hero::after{background:linear-gradient(0deg,rgba(14,13,8,.92) 0%,rgba(14,13,8,.55) 38%,rgba(14,13,8,0) 62%),linear-gradient(180deg,rgba(14,13,8,.5) 0%,rgba(14,13,8,0) 20%)}
-  .hero .inner{flex-direction:column;align-items:stretch;justify-content:flex-end;padding:0 20px 28px;gap:22px}
-  .widget{display:none}
-  .hero .lead{font-size:15.5px}
-}
+/* the white card */
+.card{flex:none;width:316px;min-height:316px;background:#fff;color:var(--olive-ink);border:0;border-radius:28px;padding:26px 26px 22px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.card .hd{display:flex;align-items:center;gap:10px}
+.card .hd b{font-size:26px;font-weight:600;letter-spacing:-.045em}
+.chip{font-size:12.5px;font-weight:500;padding:5px 11px;border-radius:99px;background:var(--olive);color:var(--lime);white-space:nowrap}
+.card .hd i{margin-left:auto;display:grid;grid-template-columns:6px 6px;gap:4px;opacity:.2}
+.card .hd i::before,.card .hd i::after{content:"";width:6px;height:6px;border-radius:2px;background:var(--olive-ink);box-shadow:0 10px 0 var(--olive-ink)}
+.tabs{display:flex;gap:16px;margin-top:12px}
+.tabs button{border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:500;color:#c4c6bc;cursor:pointer;letter-spacing:-.01em}
+.tabs button:nth-child(2){color:#9fa196}
+.tabs button.on{color:var(--olive-ink);font-weight:600}
+/* floating bars, as in the reference chart */
+.float{position:relative;flex:1;min-height:150px;margin-top:10px}
+.float .col{position:absolute;bottom:0;top:0;width:19%}
+.float .col:nth-child(1){left:0}.float .col:nth-child(2){left:27%}.float .col:nth-child(3){left:54%}.float .col:nth-child(4){left:81%}
+.float span{position:absolute;left:0;right:0;border-radius:5px;background:var(--olive-ink);transition:bottom .9s cubic-bezier(.3,1.1,.4,1),height .9s cubic-bezier(.3,1.1,.4,1),opacity .4s;bottom:var(--b);height:var(--h)}
+.float span.ghost{background:#b9bcaa;height:3px!important;border-radius:2px;left:6%;right:6%}
+.float span.lime{background:var(--lime)}
+.float span.thin{border-radius:3px}
+/* list rows */
+.rows{margin-top:16px;display:grid;gap:10px;flex:1}
+.rows div{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:-.01em;transition:opacity .3s}
+.rows .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none;background:#eef0e4;color:var(--olive-ink)}
+.rows .nm{flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rows .am{color:#8f9187;font-size:13px}
+.rows .st{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 3px rgba(210,234,116,.28)}
+.rows .st.o{background:#e8a33d;box-shadow:0 0 0 3px rgba(232,163,61,.2)}
+.rows .st.p{background:var(--olive-ink);box-shadow:none}
+/* transfer */
+.rcpt{margin-top:16px;display:flex;gap:12px;align-items:center}
+.rcpt .shot{width:54px;height:72px;border-radius:10px;background:linear-gradient(160deg,#eceee2,#d9dccb);position:relative;flex:none}
+.rcpt .shot::before{content:"";position:absolute;left:9px;right:9px;top:12px;height:5px;border-radius:3px;background:#b9bcaa;box-shadow:0 11px 0 #c9cbbd,0 22px 0 #c9cbbd,0 38px 0 var(--lime)}
+.rcpt b{display:block;font-size:17px;font-weight:600;letter-spacing:-.03em}
+.rcpt small{color:#8f9187;font-size:13px}
+.acts{display:flex;gap:8px;margin-top:auto;padding-top:18px}
+.acts button{flex:1;border-radius:99px;padding:11px 10px;font:inherit;font-size:13.5px;font-weight:500;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--olive-ink)}
+.acts button.ok{background:var(--olive-ink);border-color:var(--olive-ink);color:var(--lime)}
+/* pickup */
+.qrbox{display:flex;gap:14px;align-items:center;margin-top:16px;flex:1}
+.qrbox svg{width:112px;height:112px;flex:none}
+.qrbox b{display:block;font-size:20px;font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.qrbox small{display:block;color:#8f9187;font-size:12.5px;margin-top:4px;line-height:1.4}
 
-/* ---------- sections ---------- */
-.dark{background:var(--night);color:#fff}
-section.band{padding:120px 0}
-.band .wrap{max-width:1240px}
-.h2{font-weight:500;font-size:clamp(34px,4.6vw,62px);letter-spacing:-.05em;line-height:1;max-width:820px;margin-top:16px}
-.sub{color:var(--ink-3);font-size:16.5px;margin-top:18px;max-width:520px;line-height:1.5}
-.dark .sub{color:rgba(255,255,255,.6)}
+/* ---------- how it works ---------- */
+.how{background:var(--night);padding:140px 0 120px}
+.how .wrap{max-width:1600px;padding:0 48px}
+.how .head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap}
+.how .sub{margin-top:0;max-width:380px;white-space:normal}
+.steps{display:grid;gap:16px;margin-top:56px}
+@media (min-width:861px){.steps{grid-template-columns:repeat(3,1fr)}}
+.step{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/5;max-height:620px;width:100%;isolation:isolate}
+.step img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.step:hover img{transform:scale(1.04)}
+.step::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(12,10,6,.85) 0%,rgba(12,10,6,.1) 50%,rgba(12,10,6,0) 70%)}
+.step .n{position:absolute;left:22px;top:22px}
+.step .t{position:absolute;left:26px;right:26px;bottom:26px}
+.step .t b{display:block;font-size:30px;font-weight:500;letter-spacing:-.045em;line-height:1.05}
+.step .t p{color:rgba(255,255,255,.55);font-size:15px;margin-top:10px;line-height:1.45}
 
-/* community cluster */
-.crowd{padding:130px 0 120px;text-align:center;background:var(--cream)}
-.cluster{position:relative;width:min(520px,92vw);aspect-ratio:1;margin:0 auto}
-.cluster .c{position:absolute;border-radius:50%;overflow:hidden;box-shadow:0 8px 20px -10px rgba(30,30,10,.45);transform:scale(0);transition:transform .7s cubic-bezier(.3,1.4,.5,1)}
-.cluster .c img{width:100%;height:100%;object-fit:cover}
-.cluster.on .c{transform:scale(1)}
-.cluster .c:hover{transform:scale(1.12);z-index:2}
-.crowd h2{font-weight:500;font-size:clamp(34px,4.2vw,56px);letter-spacing:-.05em;line-height:1.02;margin:56px auto 0;max-width:760px}
-.crowd p{color:var(--ink-2);font-size:16px;max-width:480px;margin:16px auto 0;line-height:1.55}
-.crowd .btn{margin-top:32px}
-
-/* pains */
-.pains{display:grid;gap:12px;margin-top:56px}
-@media (min-width:800px){.pains{grid-template-columns:repeat(4,1fr)}}
-.pain{padding:24px;border-radius:22px;background:var(--night-2);border:1px solid rgba(255,255,255,.06);min-height:250px;display:flex;flex-direction:column;transition:background .3s,transform .3s}
-.pain:hover{background:var(--night-3);transform:translateY(-3px)}
-.pain .ix{width:34px;height:34px;border-radius:50%;background:rgba(200,226,100,.12);color:var(--lime);display:grid;place-items:center;font-size:12px;font-weight:700}
-.pain q{display:block;font-size:23px;font-weight:500;letter-spacing:-.04em;line-height:1.1;quotes:"“" "”";margin-top:22px}
-.pain p{color:rgba(255,255,255,.55);font-size:14px;margin-top:auto;padding-top:22px;line-height:1.5}
-.pain p b{color:var(--lime);font-weight:500}
-
-/* photo panel */
-.panelwrap{padding:0 0 120px}
-.panel{position:relative;max-width:1300px;margin:0 20px;border-radius:30px;overflow:hidden;min-height:640px;display:flex;align-items:flex-end;color:#fff;background:#111}
-@media (min-width:1340px){.panel{margin:0 auto}}
-.panel .ph{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr)}
-.panel .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.panel::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,13,8,.1) 0%,rgba(14,13,8,.4) 30%,rgba(14,13,8,.78) 55%,rgba(14,13,8,.94) 100%)}
-.panel .in{position:relative;z-index:1;width:100%;padding:0 40px 40px;display:flex;align-items:flex-end;justify-content:space-between;gap:40px;flex-wrap:wrap}
-.panel h2{font-weight:500;font-size:clamp(36px,4.8vw,66px);letter-spacing:-.055em;line-height:.98;max-width:640px}
-.panel p{max-width:460px;margin-top:16px;font-size:15.5px;color:rgba(255,255,255,.7);line-height:1.5}
-.panel .cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
-.kinds{display:flex;flex-direction:column;gap:10px;align-items:flex-end;font-size:14px}
-.kinds span{padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap}
-.kinds span:first-child{background:var(--lime);color:#1d2309;border-color:var(--lime);font-weight:600}
-@media (max-width:760px){.panel{min-height:700px}.panel .in{padding:0 22px 28px}.panel .ph{grid-template-columns:1fr 1fr}.panel .ph img:nth-child(n+3){display:none}.kinds{flex-direction:row;flex-wrap:wrap;align-items:flex-start}}
-
-/* steps */
-.how{display:grid;gap:16px;margin-top:56px}
-@media (min-width:800px){.how{grid-template-columns:repeat(3,1fr)}}
-.how > div{background:#fff;border-radius:24px;padding:10px 10px 24px}
-.how img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:var(--sand)}
-.how small{display:inline-grid;place-items:center;min-width:34px;height:24px;padding:0 8px;border-radius:99px;background:var(--ink);color:var(--lime);font-size:11.5px;font-weight:700;margin:20px 14px 0}
-.how b{display:block;font-size:22px;font-weight:500;letter-spacing:-.04em;margin:12px 14px 0}
-.how p{color:var(--ink-3);font-size:14.5px;margin:8px 14px 0;line-height:1.5}
-
-/* create */
-.create{display:grid;gap:32px;align-items:start}
-@media (min-width:980px){.create{grid-template-columns:.85fr 1.15fr}}
-.wiz{color:var(--ink);padding:26px;border-radius:26px;border:0;box-shadow:0 1px 2px rgba(0,0,0,.04),0 40px 80px -50px rgba(20,22,14,.45)}
-.card{border-radius:18px}
+/* ---------- create ---------- */
+.scene.create{height:auto;max-height:none;min-height:100svh;padding:150px 0 48px}
+.scene.create .inner{position:relative;inset:auto;align-items:flex-end}
+.scene.create::after{background:linear-gradient(90deg,rgba(12,10,6,.75) 0%,rgba(12,10,6,.3) 45%,rgba(12,10,6,.2) 100%),linear-gradient(0deg,rgba(12,10,6,.6),rgba(12,10,6,0) 40%)}
+.after{display:flex;gap:10px;flex-wrap:wrap;margin-top:30px}
+.after .btn{padding:14px 22px;font-size:15px}
+.wiz.card{width:min(540px,100%);min-height:0;padding:28px;color:var(--ink)}
 .dots{display:flex;gap:6px;margin-bottom:18px}
-.dots i{flex:1;height:4px;border-radius:9px;background:var(--sand)}
-.dots i.on{background:var(--ink)}
-.wiz h3{font-size:24px;font-weight:500;letter-spacing:-.04em;margin-bottom:14px}
+.dots i{flex:1;height:4px;border-radius:9px;background:#ecece5}
+.dots i.on{background:var(--olive-ink)}
+.wiz h3{font-size:26px;font-weight:600;letter-spacing:-.045em;margin-bottom:14px;color:var(--olive-ink)}
 .stepw{display:none;gap:14px}
 .stepw.on{display:grid}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
-.swatch{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:600}
-.swatch.on{border-color:var(--ink)}
+.swatch{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:500;color:var(--ink)}
+.swatch.on{border-color:var(--olive-ink)}
 .swatch i{width:26px;height:26px;border-radius:50%;flex:none}
-.prev{height:150px;border-radius:16px;background-size:cover;background-position:center;position:relative;display:flex;align-items:flex-end;padding:14px;color:#fff;overflow:hidden}
+.prev{height:140px;border-radius:18px;background-size:cover;background-position:center;position:relative;display:flex;align-items:flex-end;padding:14px;color:#fff;overflow:hidden}
 .prev::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.65))}
 .prev b{position:relative;z-index:1;font-size:21px;font-weight:600;letter-spacing:-.03em}
 .pkrow{display:grid;grid-template-columns:1.6fr 1fr .7fr auto;gap:8px;align-items:end}
 .pkrow .x{width:40px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink-3)}
 .nav2{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
-.demo{padding:24px;margin-top:30px;background:var(--night-2);border:1px solid rgba(255,255,255,.07);color:#fff;border-radius:24px}
-.demo b{font-size:20px;font-weight:500;letter-spacing:-.035em}
-.demo .muted{color:rgba(255,255,255,.6)!important}
-.demo .btn:not(.lime){background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.14)}
-footer{padding:44px 0 60px;color:rgba(255,255,255,.5);font-size:13px;background:var(--night)}
-footer .wrap{max-width:1240px}
-footer .fl{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;padding-bottom:26px;margin-bottom:22px;border-bottom:1px solid rgba(255,255,255,.08)}
-footer .fl .logo{font-size:19px}
-footer p+p{margin-top:8px;font-size:11.5px}
 .linkbox{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:13.5px;word-break:break-all}
 .linkbox code{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
 .warnbox{padding:12px 14px;border-radius:14px;background:var(--warn-bg);color:#7a4a00;font-size:13.5px}
-@media (max-width:640px){
-  section.band{padding:84px 0}
-  .crowd{padding:84px 0}
-  .pain{min-height:0}
+
+/* ---------- footer (mirrors the nav) ---------- */
+footer{background:var(--night);padding:40px 0 48px;color:rgba(255,255,255,.42);font-size:13px}
+footer .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;max-width:1600px;margin:0 auto;padding:0 48px}
+footer .right{justify-self:end}
+footer .left{justify-self:start}
+footer .pill{background:rgba(255,255,255,.06)}
+footer .base{max-width:1600px;margin:36px auto 0;padding:24px 48px 0;border-top:1px solid rgba(255,255,255,.07);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer .base p{max-width:760px;line-height:1.6}
+
+/* ---------- phones ---------- */
+@media (max-width:860px){
+  .nav .row{grid-template-columns:auto 1fr;padding:0 18px;height:84px}
+  .nav .left{display:none}
+  .logo{justify-self:start;font-size:22px}
+  .nav .right .pill a:not(.solid){display:none}
+  .circle{width:46px;height:46px}
+  .drawer{right:18px;top:80px}
+  .scene{height:auto;max-height:none;min-height:100svh}
+  .scene .bg{object-position:var(--mpos,50% 30%)}
+  .scene::after{background:linear-gradient(0deg,rgba(12,10,6,.92) 0%,rgba(12,10,6,.55) 42%,rgba(12,10,6,0) 66%),linear-gradient(180deg,rgba(12,10,6,.4) 0%,rgba(12,10,6,0) 18%)}
+  .inner{position:relative;min-height:100svh;flex-direction:column;align-items:stretch;justify-content:flex-end;padding:120px 20px 28px;gap:26px}
+  .big{font-size:42px}
+  .big .ln{white-space:normal}
+  .card{width:100%;min-height:0}
+  #top .card{display:none}
+  .float{min-height:120px}
+  .how{padding:90px 0 70px}.how .wrap{padding:0 20px}
+  .step{aspect-ratio:4/4.4}
+  .scene.create{padding:110px 0 24px}
+  .scene.create .inner{padding-top:0}
+  footer .row{grid-template-columns:1fr;gap:18px;padding:0 20px}
+  footer .row > *{justify-self:start!important}
+  footer .base{padding:22px 20px 0}
 }
-@media (prefers-reduced-motion:reduce){.cluster .c,.hero .ph,.bars span{transition:none}}
+@media (prefers-reduced-motion:reduce){.js .scene .big .wd,.js .scene .sub,.js .scene .card,.js .scene .after{opacity:1;filter:none;transform:none;animation:none!important}#top .bg{scale:1}}
 </style>
 </head>
 <body>
-<nav id="nav"><div class="wrap">
-  <div class="pillbar left"><a href="#guests">Guests</a><a href="#how">How it works</a><a href="#demo">Live demo</a></div>
-  <a class="logo" href="/"><img src="/icon.svg" alt="">AsoPay</a>
-  <div class="pillbar right"><a class="login" href="#demo">Try demo</a><a class="signup" href="#create">Create a link</a>
-    <button class="menu" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
+<nav class="nav" id="nav">
+  <div class="row">
+    <div class="pill left"><a href="#how">How it works</a><a href="#guests">For organisers</a><a href="#pickup">Pickup</a></div>
+    <a class="logo" href="/" aria-label="AsoPay home"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#16170f" d="M19 9.5h2v3h-2zM19 14.5h2v3h-2zM19 19.5h2v3h-2z"/></svg>AsoPay.</a>
+    <div class="right">
+      <div class="pill"><a href="#create">Demo</a><a class="solid" href="#create">Create link</a></div>
+      <button class="circle" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8h12M6 12h12M6 16h12"/></svg></button>
+    </div>
   </div>
-  <div class="drawer" id="drawer"><a href="#guests">Guests</a><a href="#how">How it works</a><a href="#demo">Live demo</a><a href="#create">Create your link</a><a href="/e/tola-and-dami" target="_blank" rel="noopener">See a guest page ↗</a></div>
+  <div class="drawer" id="drawer"><a href="#how">How it works</a><a href="#guests">For organisers</a><a href="#transfers">Transfers</a><a href="#pickup">Pickup</a><a href="#create">Create your link</a><a href="/e/tola-and-dami" target="_blank" rel="noopener">See a guest page ↗</a></div>
 </nav>
 
-<header class="hero" id="hero">
-  <div class="ph" role="img" aria-label="A guest in olive aso-ebi and gele, smiling"></div>
+<header class="scene" id="top" style="--pos:58% 30%;--mpos:62% 30%">
+  <img class="bg" src="/img/scenes/hero-2560.jpg" srcset="/img/scenes/hero-1600.jpg 1600w, /img/scenes/hero-2560.jpg 2560w, /img/scenes/hero-3840.jpg 3840w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="A smiling guest in pink aso-ebi and gele" fetchpriority="high">
   <div class="inner">
-    <div class="copy">
-      <h1 id="h1"><span class="ln">Collect aso-ebi money</span><span class="ln soft">without the wahala</span></h1>
-      <p class="lead">One link for your guests. They pick a package, pay and get a pickup code. You see who paid, who owes and who has collected.</p>
-      <div class="cta"><a class="btn white big" href="#create">Create your aso-ebi link</a><a class="btn glass big" href="#demo">See the live demo <i class="arr">↗</i></a></div>
-      <div class="trust"><span class="fs"><img src="/img/guests/g03.jpg" alt=""><img src="/img/guests/g11.jpg" alt=""><img src="/img/guests/g19.jpg" alt=""><img src="/img/guests/g27.jpg" alt=""></span>Paystack payments confirm by themselves</div>
+    <div>
+      <h1 class="big" data-split><span class="ln">Collect aso-ebi money</span><span class="ln"><span class="s1">without</span> <span class="s2">the wahala</span></span></h1>
+      <p class="sub">One link for your aso-ebi: guests pick, pay and get a pickup code.</p>
     </div>
-    <div class="widget" aria-label="Example dashboard card">
-      <div class="top"><b id="wT">Collected</b><span class="chip" id="wC">+23%</span><i></i></div>
-      <div class="tabs" role="tablist"><button class="on" data-k="paid" role="tab">Paid</button><button data-k="owing" role="tab">Owing</button><button data-k="picked" role="tab">Picked up</button></div>
-      <div class="num" id="wN">₦1,240,000<small>of ₦1.6m</small></div>
-      <div class="bars" id="bars"></div>
-      <div class="days"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
-      <div class="foot"><span>Tola &amp; Dami · demo</span><b id="wF">31 of 38 guests</b></div>
+    <div class="card" aria-label="Example: money collected for a demo wedding">
+      <div class="hd"><b id="cT">Collected</b><span class="chip" id="cC">+23%</span><i></i></div>
+      <div class="tabs" id="cTabs"><button class="on" data-k="weekly">Weekly</button><button data-k="monthly">Monthly</button><button data-k="event">Event</button></div>
+      <div class="float" id="float"></div>
     </div>
   </div>
 </header>
 
-<section class="crowd" id="guests">
-  <div class="cluster" id="cluster" aria-hidden="true"></div>
-  <h2>One fabric. Every guest. <span class="soft">No wahala.</span></h2>
-  <p>From the bride's friends to the groom's uncles, everyone picks, pays and collects through one link, and you see it all in one place.</p>
-  <a class="btn dark big" href="#create">Start collecting</a>
-</section>
-
-<section class="band dark">
-  <div class="wrap">
-    <span class="eyebrow">The problem</span>
-    <h2 class="h2">Every aso‑ebi organiser <span class="soft">knows this stress.</span></h2>
-    <div class="pains">
-      <div class="pain"><span class="ix">01</span><q>Who has paid?</q><p>Screenshots buried in WhatsApp. <b>AsoPay keeps one list, updated live.</b></p></div>
-      <div class="pain"><span class="ix">02</span><q>Abeg, I sent it.</q><p>Fake alerts and "it will reflect". <b>Paystack payments confirm themselves. Transfers wait for your OK.</b></p></div>
-      <div class="pain"><span class="ix">03</span><q>How many yards?</q><p>Counting orders by hand for the vendor. <b>We add it up for you.</b></p></div>
-      <div class="pain"><span class="ix">04</span><q>She collected twice.</q><p>Chaos on pickup day. <b>Each guest gets a one-time pickup code.</b></p></div>
-    </div>
-  </div>
-</section>
-
-<section class="panelwrap dark">
-  <div class="panel">
-    <div class="ph"><img src="/img/guests/grp046.jpg" alt="" loading="lazy"><img src="/img/guests/grp053.jpg" alt="" loading="lazy"><img src="/img/guests/grp097.jpg" alt="" loading="lazy"><img src="/img/guests/grp048.jpg" alt="" loading="lazy"></div>
-    <div class="in">
-      <div>
-        <h2>Your aso‑ebi collection, <span class="soft">reimagined.</span></h2>
-        <p>Online payments that confirm themselves, bank transfers you approve in one tap, and pickup codes nobody can fake.</p>
-        <div class="cta"><a class="btn white big" href="#create">Create your link</a><a class="btn glass big" href="#how">How it works <i class="arr">↗</i></a></div>
-      </div>
-      <div class="kinds"><span>Owambe</span><span>Weddings</span><span>Birthdays</span><span>Burials</span><span>Naming</span><span>Send-forths</span></div>
-    </div>
-  </div>
-</section>
-
-<section class="band" id="how">
-  <div class="wrap">
-    <span class="eyebrow">How it works</span>
-    <h2 class="h2">Three steps. <span class="soft">No spreadsheet.</span></h2>
-    <div class="how">
-      <div><img src="/img/fab1.jpg" alt="Folded ankara fabric" loading="lazy"><small>01</small><b>Create your link</b><p>Add the fabric photo, packages and prices, and how guests should pay.</p></div>
-      <div><img src="/img/esan.jpg" alt="Guests at a traditional wedding" loading="lazy"><small>02</small><b>Share on WhatsApp</b><p>Guests pick, pay and get a ticket with a pickup code. Remind anyone owing in one tap.</p></div>
-      <div><img src="/img/smile.jpg" alt="A fabric vendor with stacks of ankara" loading="lazy"><small>03</small><b>Hand out fabric</b><p>Scan the code at pickup. Paid? Hand it over. Already collected? You'll know.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="band dark" id="create">
-  <div class="wrap create">
+<section class="scene" id="guests" style="--pos:50% 30%;--mpos:42% 30%">
+  <img class="bg" src="/img/scenes/crowd-2560.jpg" srcset="/img/scenes/crowd-1600.jpg 1600w, /img/scenes/crowd-2560.jpg 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="Guests in matching aso-ebi at a party" loading="lazy">
+  <div class="inner">
     <div>
-      <span class="eyebrow">Start now</span><h2 class="h2">Create your <span class="soft">aso‑ebi link.</span></h2>
-      <p class="sub">Takes about two minutes. You get a guest link to share and a private organiser link to manage everything.</p>
-      <div id="demo" class="demo">
-        <b>Just looking? Try the demo.</b>
-        <p class="muted" style="margin:6px 0 14px">A wedding with 38 guests, some paid, some owing, some waiting for confirmation.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn lime" href="/e/tola-and-dami" target="_blank" rel="noopener">Guest page</a><a class="btn" id="demoAdmin" href="/a/tola-and-dami#k=demo-2026" target="_blank" rel="noopener">Organiser dashboard</a></div>
-      </div>
+      <h2 class="big" data-split><span class="ln">Every guest pays</span><span class="ln"><span class="s1">through</span> <span class="s2">one link</span></span></h2>
+      <p class="sub">Packages, prices and yards in one place. No more screenshots in the group chat.</p>
+    </div>
+    <div class="card">
+      <div class="hd"><b>Guests</b><span class="chip" id="gC">31 / 38</span><i></i></div>
+      <div class="tabs" id="gTabs"><button class="on" data-k="paid">Paid</button><button data-k="owing">Owing</button><button data-k="picked">Picked up</button></div>
+      <div class="rows" id="gRows"></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="transfers" style="--pos:40% 30%;--mpos:44% 25%">
+  <img class="bg flip" src="/img/scenes/transfer-2560.jpg" srcset="/img/scenes/transfer-1600.jpg 1600w, /img/scenes/transfer-2560.jpg 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="A guest in a red gele looking to the side" loading="lazy">
+  <div class="inner">
+    <div>
+      <h2 class="big" data-split><span class="ln">No more</span><span class="ln"><span class="s1">“abeg,</span> <span class="s2">I sent it”</span></span></h2>
+      <p class="sub">Paystack payments confirm themselves. Bank transfers wait for your one-tap OK.</p>
+    </div>
+    <div class="card">
+      <div class="hd"><b>Transfer</b><span class="chip" id="tC">Awaiting</span><i></i></div>
+      <div class="tabs"><button class="on" type="button">Today</button><button type="button">This week</button><button type="button">All</button></div>
+      <div class="rcpt"><span class="shot" aria-hidden="true"></span><div><b>Tolu Bakare</b><small>₦40,000 · GTBank<br>Fabric + Gele</small></div></div>
+      <div class="acts"><button class="ok" id="tOk" type="button">Confirm</button><button id="tNo" type="button">Not received</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="pickup" style="--pos:62% 30%;--mpos:58% 30%">
+  <img class="bg" src="/img/scenes/pickup-2560.jpg" srcset="/img/scenes/pickup-1600.jpg 1600w, /img/scenes/pickup-2560.jpg 2560w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="Two friends in matching red gele, smiling" loading="lazy">
+  <div class="inner">
+    <div>
+      <h2 class="big" data-split><span class="ln">Pickup day,</span><span class="ln"><span class="s1">without</span> <span class="s2">the chaos</span></span></h2>
+      <p class="sub">Every guest gets a one-time code. Scan it, hand over the fabric.</p>
+    </div>
+    <div class="card">
+      <div class="hd"><b>Pickup</b><span class="chip" id="pC">Paid</span><i></i></div>
+      <div class="tabs"><button class="on" type="button">Scan</button><button type="button">Code</button><button type="button">History</button></div>
+      <div class="qrbox"><svg id="qr" viewBox="0 0 29 29" shape-rendering="crispEdges" aria-hidden="true"></svg><div><b>HR2J RY3E</b><small>Bisi Adeyemi<br>Fabric + Gele · 5 yards</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="big"><span class="ln">Three steps.</span><span class="ln"><span class="s1">No</span> <span class="s2">spreadsheet.</span></span></h2>
+      <p class="sub">From the first WhatsApp message to the last bundle of fabric, in one place.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><img src="/img/scenes/step1.jpg" alt="An organiser in a dark gele, smiling" loading="lazy"><span class="chip n">01</span><div class="t"><b>Create your link</b><p>Add the fabric photo, packages and prices, and how guests should pay.</p></div></div>
+      <div class="step"><img src="/img/scenes/step2.jpg" alt="A guest in blue lace and a silver gele" loading="lazy"><span class="chip n">02</span><div class="t"><b>Share on WhatsApp</b><p>Guests pick, pay and get a ticket with a pickup code. Remind anyone owing in one tap.</p></div></div>
+      <div class="step"><img src="/img/scenes/step3.jpg" alt="A guest in purple aso-ebi holding her clutch" loading="lazy"><span class="chip n">03</span><div class="t"><b>Hand out fabric</b><p>Scan the code at pickup. Paid? Hand it over. Already collected? You'll know.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="scene create" id="create" style="--pos:50% 30%;--mpos:50% 20%">
+  <img class="bg" src="/img/scenes/create-2400.jpg" srcset="/img/scenes/create-1600.jpg 1600w, /img/scenes/create-2400.jpg 2400w" sizes="(max-aspect-ratio: 16/9) 178vh, 100vw" alt="A guest in an emerald gele holding a fan" loading="lazy">
+  <div class="inner">
+    <div id="demo">
+      <h2 class="big" data-split><span class="ln">Create your</span><span class="ln"><span class="s1">aso‑ebi</span> <span class="s2">link</span></span></h2>
+      <p class="sub">Two minutes. A guest link to share, and a private link to manage it all.</p>
+      <div class="after"><a class="btn white" href="/e/tola-and-dami" target="_blank" rel="noopener">See a guest page</a><a class="btn glass" id="demoAdmin" href="/a/tola-and-dami#k=demo-2026" target="_blank" rel="noopener">Organiser dashboard ↗</a></div>
     </div>
     <form class="card wiz" id="wiz" novalidate>
       <div class="dots"><i class="on"></i><i></i><i></i></div>
@@ -329,93 +327,112 @@ footer p+p{margin-top:8px;font-size:11.5px}
   </div>
 </section>
 
-<footer><div class="wrap"><div class="fl"><a class="logo" href="/"><img src="/icon.svg" alt="">AsoPay</a><a class="btn lime" href="#create">Create your link</a></div>
-  <p>AsoPay · built for Zura Hack: Beta Edition · Payments by Paystack</p>
-  <p>Guest photos: aso-ebi looks shared on Pinterest boards, used here as demo imagery. Step photos from Wikimedia Commons: Lyndadelz, Pictureperfect photography, Daniel Anya (CC BY-SA 4.0), cropped.</p>
-</div></footer>
+<footer>
+  <div class="row">
+    <div class="pill left"><a href="#how">How it works</a><a href="#guests">For organisers</a><a href="#pickup">Pickup</a></div>
+    <a class="logo" href="#top" aria-label="Back to top"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 9.5A3.5 3.5 0 0 1 7.5 6h17A3.5 3.5 0 0 1 28 9.5v3.2a3.4 3.4 0 0 0 0 6.6v3.2a3.5 3.5 0 0 1-3.5 3.5h-17A3.5 3.5 0 0 1 4 22.5v-3.2a3.4 3.4 0 0 0 0-6.6z"/><path fill="#0f0e0a" d="M19 9.5h2v3h-2zM19 14.5h2v3h-2zM19 19.5h2v3h-2z"/></svg>AsoPay.</a>
+    <div class="right"><div class="pill"><a href="/e/tola-and-dami" target="_blank" rel="noopener">Demo</a><a class="solid" href="#create">Create link</a></div></div>
+  </div>
+  <div class="base">
+    <p>AsoPay · built for Zura Hack: Beta Edition · Payments by Paystack</p>
+    <p>Photos from Pexels (free licence), colour-graded and cropped. Type: Geist.</p>
+  </div>
+</footer>
 
 <script type="module">
 import { $, $$, esc, api, toast, applyTheme, fabricURL, shrinkImage, sheet, waLink } from '/common.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const GUESTS = Array.from({ length: 35 }, (_, i) => `/img/guests/g${String(i).padStart(2, '0')}.jpg`);
+document.documentElement.classList.add('js');
 
-// ---------- headline: words come into focus one by one ----------
-(function splitHeadline() {
-  const h = $('#h1'); let i = 0;
+// ---------- headlines: words come into focus one by one when a scene arrives ----------
+$$('[data-split]').forEach((h) => {
+  let i = 0;
   h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
-  $$('.ln', h).forEach((ln) => {
-    ln.setAttribute('aria-hidden', 'true');
-    ln.innerHTML = ln.textContent.trim().split(/\s+/).map((w) => `<span class="wd" style="--i:${i++}">${esc(w)}</span>`).join(' ');
+  const walk = (node) => [...node.childNodes].forEach((n) => {
+    if (n.nodeType === 3) {
+      const parts = n.textContent.split(/(\s+)/);
+      const frag = document.createDocumentFragment();
+      parts.forEach((p) => {
+        if (!p) return;
+        if (/^\s+$/.test(p)) { frag.append(' '); return; }
+        const s = document.createElement('span'); s.className = 'wd'; s.style.setProperty('--i', i++); s.textContent = p; frag.append(s);
+      });
+      n.replaceWith(frag);
+    } else walk(n);
   });
-  if (!reduce) document.documentElement.classList.add('anim');
-})();
-const hpic = new Image();
-hpic.onload = () => requestAnimationFrame(() => document.documentElement.classList.add('loaded'));
-hpic.src = matchMedia('(max-width:860px)').matches ? '/img/hero/hero-m.jpg' : '/img/hero/hero.jpg';
+  walk(h);
+  $$('.ln', h).forEach((l) => l.setAttribute('aria-hidden', 'true'));
+});
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.35 });
+$$('.scene').forEach((s) => io.observe(s));
+const heroImg = $('#top .bg');
+const ready = () => requestAnimationFrame(() => document.documentElement.classList.add('loaded'));
+heroImg.complete ? ready() : heroImg.addEventListener('load', ready);
 
 // ---------- menu ----------
 const nav = $('#nav'), menuBtn = $('#menuBtn');
 menuBtn.addEventListener('click', (e) => { e.stopPropagation(); const o = nav.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', o); });
 document.addEventListener('click', (e) => { if (!e.target.closest('#drawer')) { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); } });
-$$('#drawer a').forEach((a) => a.addEventListener('click', () => nav.classList.remove('open')));
 
-// ---------- hero widget: a week of the demo wedding ----------
-(function widget() {
-  const DATA = {
-    paid: { t: 'Collected', c: '+23%', n: '₦1,240,000<small>of ₦1.6m</small>', f: '31 of 38 guests', v: [22, 38, 30, 64, 46, 100, 58], hi: 5 },
-    owing: { t: 'Still owing', c: '7 guests', n: '₦360,000<small>to collect</small>', f: 'Reminders sent: 5', v: [70, 62, 55, 41, 36, 24, 18], hi: 0 },
-    picked: { t: 'Picked up', c: '19 codes', n: '19<small>of 31 paid guests</small>', f: 'Pickup: Saturday', v: [0, 0, 8, 12, 20, 86, 40], hi: 5 },
+// ---------- hero card: floating bars like the reference chart ----------
+(function heroCard() {
+  // each column: [bottom %, height %, kind] plus an optional ghost line [bottom %]
+  const SETS = {
+    weekly: { c: '+23%', cols: [[22, 3, 'thin'], [22, 11, '', 52], [32, 3, 'lime'], [28, 26, '']] },
+    monthly: { c: '+41%', cols: [[14, 16, ''], [30, 3, 'lime', 58], [26, 22, ''], [44, 30, '']] },
+    event: { c: '78%', cols: [[10, 30, ''], [36, 3, 'thin', 70], [30, 34, ''], [60, 3, 'lime']] },
   };
-  const bars = $('#bars');
-  bars.innerHTML = Array.from({ length: 7 }, (_, k) => `<span style="--k:${k}"></span>`).join('');
-  const spans = $$('span', bars);
-  function show(key) {
-    const d = DATA[key];
-    $('#wT').textContent = d.t; $('#wC').textContent = d.c; $('#wN').innerHTML = d.n; $('#wF').textContent = d.f;
-    spans.forEach((s, k) => { s.style.setProperty('--h', Math.max(4, d.v[k]) + '%'); s.className = k === d.hi ? 'hi' : d.v[k] < 15 ? 'lo' : ''; });
-    $$('.widget .tabs button').forEach((b) => b.classList.toggle('on', b.dataset.k === key));
+  const F = $('#float');
+  F.innerHTML = Array.from({ length: 4 }, () => '<div class="col"><span class="ghost"></span><span class="bar"></span></div>').join('');
+  const cols = $$('.col', F);
+  function show(k, first) {
+    const d = SETS[k];
+    $('#cC').textContent = d.c;
+    cols.forEach((c, i) => {
+      const [b, h, kind, g] = d.cols[i], bar = $('.bar', c), gh = $('.ghost', c);
+      bar.className = 'bar ' + kind;
+      bar.style.setProperty('--b', (first ? b + 10 : b) + '%'); bar.style.setProperty('--h', (first ? 0 : h) + '%');
+      gh.style.opacity = g ? 1 : 0; gh.style.setProperty('--b', (g || b) + '%');
+      if (first) setTimeout(() => { bar.style.setProperty('--b', b + '%'); bar.style.setProperty('--h', h + '%'); }, 1500 + i * 120);
+    });
+    $$('#cTabs button').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
   }
-  $$('.widget .tabs button').forEach((b) => b.addEventListener('click', () => { show(b.dataset.k); auto = false; }));
-  // bars grow in after the card arrives, then the tabs rotate until someone clicks one
-  spans.forEach((s) => s.style.setProperty('--h', '4%'));
-  let auto = !reduce; const keys = Object.keys(DATA); let n = 0;
-  setTimeout(() => show('paid'), reduce ? 0 : 1700);
-  if (auto) setInterval(() => { if (auto && !document.hidden) show(keys[++n % keys.length]); }, 4200);
+  let auto = !reduce, n = 0; const keys = Object.keys(SETS);
+  $$('#cTabs button').forEach((b) => b.addEventListener('click', () => { auto = false; show(b.dataset.k); }));
+  show('weekly', !reduce);
+  setInterval(() => { if (auto && !document.hidden) show(keys[++n % keys.length]); }, 4600);
 })();
-// ---------- hero depth: guests up front drift more than the room behind ----------
-const hero = $('#hero');
-if (!reduce && matchMedia('(pointer:fine)').matches) {
-  let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-  const step = () => {
-    cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
-    hero.style.setProperty('--px', cx.toFixed(3)); hero.style.setProperty('--py', cy.toFixed(3));
-    raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 ? requestAnimationFrame(step) : 0;
-  };
-  hero.addEventListener('pointermove', (e) => {
-    const r = hero.getBoundingClientRect();
-    tx = (e.clientX - r.left) / r.width - 0.5; ty = (e.clientY - r.top) / r.height - 0.5;
-    if (!raf) raf = requestAnimationFrame(step);
-  });
-}
 
+// ---------- guests card ----------
+(function guestsCard() {
+  const G = [['Bisi Adeyemi', 40000, 'picked'], ['Kunle Ojo', 25000, 'paid'], ['Tolu Bakare', 40000, 'owing'], ['Ada Nwosu', 8000, 'picked'], ['Femi Alabi', 25000, 'owing'], ['Zainab Bello', 40000, 'paid']];
+  const C = { paid: '31 / 38', owing: '7 owing', picked: '19 collected' };
+  const naira = (n) => '₦' + n.toLocaleString('en-NG');
+  function show(k) {
+    const list = G.filter(([, , s]) => (k === 'paid' ? s !== 'owing' : s === k)).slice(0, 4);
+    $('#gRows').innerHTML = list.map(([nm, am, s]) => `<div><span class="av">${nm.split(' ').map((w) => w[0]).join('')}</span><span class="nm">${esc(nm)}</span><span class="am">${naira(am)}</span><span class="st ${s === 'owing' ? 'o' : s === 'picked' ? 'p' : ''}"></span></div>`).join('');
+    $('#gC').textContent = C[k];
+    $$('#gTabs button').forEach((b) => b.classList.toggle('on', b.dataset.k === k));
+  }
+  $$('#gTabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.k)));
+  show('paid');
+})();
 
-// ---------- community cluster: small faces in the middle, bigger ones outside ----------
-(function cluster() {
-  const C = $('#cluster');
-  // concentric rings in fractions of the square: count, ring radius, circle diameter
-  const RINGS = [[1, 0, 0.085], [6, 0.145, 0.085], [11, 0.29, 0.115], [17, 0.43, 0.14]];
-  const nodes = []; let n = 0;
-  RINGS.forEach(([count, rad, dia], ring) => {
-    for (let k = 0; k < count; k++) {
-      const ang = (k / count) * Math.PI * 2 + ring * 0.7, wob = ring ? ((n * 37) % 9 - 4) * 0.0035 : 0;
-      nodes.push({ src: GUESTS[n % GUESTS.length], d: dia * (1 + ((n * 13) % 5 - 2) * 0.03), x: 0.5 + Math.cos(ang) * (rad + wob), y: 0.5 + Math.sin(ang) * (rad + wob), ring });
-      n++;
-    }
-  });
-  C.innerHTML = nodes.map((p, i) => `<div class="c" style="left:${(p.x - p.d / 2) * 100}%;top:${(p.y - p.d / 2) * 100}%;width:${p.d * 100}%;height:${p.d * 100}%;transition-delay:${reduce ? 0 : p.ring * 140 + i * 12}ms"><img src="${p.src}" alt="" loading="lazy"></div>`).join('');
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { C.classList.add('on'); o.disconnect(); } }, { threshold: 0.25 }).observe(C);
+// ---------- transfer card ----------
+$('#tOk').addEventListener('click', () => { $('#tC').textContent = 'Confirmed'; $('#tOk').textContent = 'Confirmed ✓'; });
+$('#tNo').addEventListener('click', () => { $('#tC').textContent = 'Flagged'; $('#tOk').textContent = 'Confirm'; });
+
+// ---------- pickup card: a decorative code pattern ----------
+(function qr() {
+  const N = 29; let r = 7, cells = '';
+  const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  const finder = (x, y) => `<path d="M${x} ${y}h7v7h-7z M${x + 1} ${y + 1}v5h5v-5z" fill-rule="evenodd"/><path d="M${x + 2} ${y + 2}h3v3h-3z"/>`;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const inF = (x < 8 && y < 8) || (x > N - 9 && y < 8) || (x < 8 && y > N - 9);
+    if (!inF && rnd() > 0.52) cells += `M${x} ${y}h1v1h-1z`;
+  }
+  $('#qr').innerHTML = `<g fill="#262a10">${finder(0, 0)}${finder(N - 7, 0)}${finder(0, N - 7)}<path d="${cells}"/></g>`;
 })();
 
 // ---------- create wizard ----------
